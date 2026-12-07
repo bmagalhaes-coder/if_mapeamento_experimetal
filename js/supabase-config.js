@@ -3,5 +3,5 @@
  */
 window.IFM_SUPABASE_CONFIG = {
   url: 'COLE_A_URL_DO_PROJETO_SUPABASE',
-  anonKey: 'COLE_A_CHAVE_ANON_PUBLIC'
+  anonKey: 'sb_publishable_Or8Yl-KbAOfZ-fulH-g6tA_V5pQVbVW'
 };
