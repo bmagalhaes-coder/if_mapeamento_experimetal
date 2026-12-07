@@ -1,0 +1,32 @@
+/* Camada de "paredes" desenhadas manualmente por cima do mapa.
+   Fica acima dos quadradinhos de sala/corredor (.camada-salas,
+   z-index: 2) e abaixo dos botões verdes, igual à camada-salas. */
+.camada-paredes {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+}
+
+/* Traço com a mesma grossura da borda dos quadradinhos (1px solid),
+   por usar a mesma técnica. Não usamos background-color com 1px fixo
+   porque, com posição em %, o navegador antialiasa e o traço fica
+   borrado/mais grosso — border não sofre disso. */
+.parede-mapa {
+    position: absolute;
+    pointer-events: none;
+}
+
+/* Parede na horizontal: comprimento em % (largura), altura zerada,
+   a "grossura" é só a borda de cima. */
+.parede-mapa.parede-horizontal {
+    height: 0;
+    border-top: 1px solid #111;
+}
+
+/* Parede na vertical: comprimento em % (altura), largura zerada,
+   a "grossura" é só a borda da esquerda. */
+.parede-mapa.parede-vertical {
+    width: 0;
+    border-left: 1px solid #111;
+}

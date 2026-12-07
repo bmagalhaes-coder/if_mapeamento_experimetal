@@ -1,0 +1,23 @@
+/* Estilo do quadradinho destacado (roxo transparente) */
+.sala-mapa.destaque-roxo {
+    background-color: rgba(128, 0, 128, 0.6) !important;
+    /* Só a cor da borda, nunca "border" inteiro: com !important o
+       atalho sobrescreveria até os lados que o JS deixou "none" via
+       semBorda, fazendo a costura entre quadradinhos da mesma sala
+       (ex.: Camarim) aparecer ao destacar. */
+    border-color: #6a0dad !important;
+    /* SEM box-shadow: um "glow" em cada quadradinho de uma sala com
+       vários pedaços criaria uma linha visível bem na costura interna
+       entre eles. */
+    transition: all 0.3s ease;
+}
+
+/* Estilo extra para o botão "Voltar ao normal" (já estilizado via JS, mas pode sobrescrever aqui) */
+#btnVoltarNormal {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    letter-spacing: 0.5px;
+}
+#btnVoltarNormal:hover {
+    background-color: #7b1fa2 !important;
+    transform: scale(1.05);
+}

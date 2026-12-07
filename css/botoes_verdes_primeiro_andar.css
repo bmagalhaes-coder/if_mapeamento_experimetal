@@ -1,0 +1,33 @@
+/* Wrapper do mapa (âncora para os botões absolutos). container-type
+   faz 1cqw = 1% da largura real do mapa, usado no tamanho da fonte
+   dos botões (.ponto-mapa, estilo em css/elementos_comuns_mapas.css) — veja
+   botoes_verdes_primeiro_andar.js. */
+.mapa-wrapper {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+    container-type: inline-size;
+}
+
+/* Texto do botão, num <span> à parte (ver .js) só para poder ser
+   girado de volta independente do botão em telas grandes. */
+.ponto-mapa-texto {
+    display: inline-block;
+}
+
+/* Mapa girado (telas >= 768px): o wrapper já gira -90°, o que deixaria
+   o botão "de lado". Aqui giramos o botão mais -90° (fica deitado de
+   novo) e o texto de dentro +180° para cancelar a rotação e ficar legível. */
+@media (min-width: 768px) {
+    .mapa-wrapper.rotacionar .ponto-mapa {
+        transform: translate(-50%, -50%) rotate(-90deg);
+    }
+
+    .mapa-wrapper.rotacionar .ponto-mapa:hover {
+        transform: translate(-50%, -50%) rotate(-90deg) scale(1.05);
+    }
+
+    .mapa-wrapper.rotacionar .ponto-mapa-texto {
+        transform: rotate(180deg);
+    }
+}

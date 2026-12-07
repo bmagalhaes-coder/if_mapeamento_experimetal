@@ -1,1 +1,482 @@
+:root {
+    --primary-green: #32CD32;
+    --dark-green: #28a728;
+    --bg-gray: #f0f2f5;
+}
 
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+/* Remove o quadradinho/retângulo azulado que o navegador desenha
+   em cima dos botões ao clicar/tocar e segurar (contorno de foco
+   padrão + realce de toque do celular). Continua acessível: quem
+   navega pelo teclado (Tab) ainda vê um contorno, só que discreto
+   e no estilo do site, via :focus-visible logo abaixo. */
+button {
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+}
+
+button:focus-visible {
+    outline: 2px solid var(--dark-green);
+    outline-offset: 2px;
+}
+
+/* Mesma limpeza acima, mas para os <a> que embrulham os botões
+   "Térreo"/"1º andar" (troca de página) — é o <a>, não o <button>
+   de dentro, quem recebe o toque/clique e mostra o quadradinho
+   azulado padrão do navegador ao segurar. */
+a {
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+}
+
+a:focus-visible {
+    outline: 2px solid var(--dark-green);
+    outline-offset: 2px;
+}
+
+body {
+    background-color: var(--bg-gray);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 10px;
+}
+
+.container {
+    width: 100%;
+    max-width: 1000px;
+    background: #ffffff;
+    border-radius: 20px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: fit-content;
+    max-height: 95vh;
+}
+
+.header {
+    padding: 15px;
+    background: white;
+    border-bottom: 1px solid #eee;
+    flex-shrink: 0;
+}
+
+.header-content {
+    display: flex;
+    align-items: center;
+    background: #f0f0f0;
+    padding: 8px 12px;
+    border-radius: 15px;
+    gap: 10px;
+}
+
+.logo-container {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+}
+
+.if-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.campo-pesquisa {
+    /* "position: relative" posiciona a dica visual (.placeholder-visual)
+       por cima do campo, alinhada com o texto. Ela substitui o
+       atributo "placeholder" nativo, que alguns leitores de tela
+       liam junto com o aria-label — a frase saía duplicada. */
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+#searchInput {
+    width: 100%;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    outline: none;
+    padding: 5px;
+    position: relative;
+    z-index: 1;
+}
+
+.placeholder-visual {
+    position: absolute;
+    left: 5px;
+    right: 5px;
+    color: #767676;
+    font-size: 14px;
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.placeholder-visual.escondida {
+    display: none;
+}
+
+.clear-btn {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #f00000;
+    cursor: pointer;
+    padding: 0 10px;
+    display: flex !important;
+    align-items: center;
+}
+
+.menu-list {
+    padding: 20px;
+    display: grid;
+    gap: 12px;
+    overflow-y: auto;
+    grid-template-columns: 1fr;
+    align-content: start;
+}
+
+@media (min-width: 768px) {
+    .menu-list {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (min-width: 1024px) {
+    .menu-list {
+        grid-template-columns: repeat(3, 1fr);
+    }
+    .container {
+        max-width: 95%;
+    }
+}
+
+.menu-item {
+    background-color: var(--primary-green);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    height: 55px;
+    width: 100%;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 5px;
+}
+
+.menu-item:hover {
+    background-color: var(--dark-green);
+}
+
+.menu-item:active {
+    background-color: #1f8a1f;
+}
+
+.hidden { display: none !important; }
+
+.sem-resultados {
+    text-align: center;
+    padding: 20px;
+    color: #666;
+    grid-column: 1 / -1;
+}
+
+/* Esconde visualmente sem esconder do leitor de tela (NUNCA usar
+   display:none pra isso, o leitor de tela ignora o texto também).
+   Duplicada aqui (a mesma classe também é injetada por
+   js/acessibilidade_sr_only.js) pra já existir no primeiro desenho da
+   página, sem depender de esperar o JS rodar — usada no <label> da
+   barra de pesquisa. */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 100000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+    align-items: center;
+    justify-content: center;
+}
+
+.modal-content {
+    background-color: white;
+    width: 90%;
+    max-width: 500px;
+    border-radius: 20px;
+    box-shadow: 0 5px 30px rgba(0,0,0,0.3);
+    animation: slideIn 0.3s ease;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-header {
+    background-color: var(--primary-green);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px 20px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    /* Sem "position: sticky" de propósito: cabeçalho fixo por cima do
+       corpo com rolagem própria é causa conhecida de leitor de tela
+       confundir os limites entre título e conteúdo ao explorar por
+       toque. Sem sticky, cada elemento fica bem separado. */
+}
+
+.modal-header h2 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0;
+    min-width: 0;
+}
+
+.close-modal {
+    color: white;
+    font-size: 32px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+    flex-shrink: 0;
+    margin-left: 10px;
+}
+
+.close-modal:hover {
+    color: #f0f0f0;
+}
+
+.modal-body {
+    padding: 20px;
+}
+
+.modal-section {
+    margin-bottom: 18px;
+}
+
+.modal-section h3 {
+    color: var(--dark-green);
+    font-size: 16px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #f0f0f0;
+    padding-bottom: 5px;
+}
+
+.modal-section h4 {
+    color: var(--dark-green);
+    margin: 0 0 8px 0;
+    font-size: 15px;
+}
+
+.modal-section p {
+    color: #333;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    text-align: justify;
+    text-justify: inter-word;
+}
+
+.modal-section ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.modal-section li {
+    padding: 5px 0;
+    color: #333;
+    font-size: 14px;
+    line-height: 1.6;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.modal-section li strong {
+    color: var(--dark-green);
+    min-width: 120px;
+    flex-shrink: 0;
+    font-weight: 600;
+}
+
+.modal-section li.dia-atual,
+.modal-section li.dia-atual strong {
+    color: #ff0000 !important;
+}
+
+.modal-section li.dia-atual {
+    background-color: rgba(255, 0, 0, 0.03);
+    border-radius: 4px;
+    margin: 2px 0;
+}
+
+.modal-section .local {
+    background-color: #f8f9fa;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 10px;
+}
+
+.curso-card {
+    background: #f8f9fa;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    border-left: 4px solid var(--primary-green);
+}
+
+.curso-card h4 {
+    color: var(--dark-green);
+    margin: 0 0 10px 0;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.curso-card ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.curso-card li {
+    padding: 4px 0;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.curso-card li.dia-atual {
+    color: #ff0000;
+    font-weight: 600;
+    background-color: rgba(255, 0, 0, 0.05);
+    padding: 4px 8px;
+    border-radius: 4px;
+    margin: 2px -8px;
+}
+
+.badge-aberto {
+    background-color: #e8f5e9;
+    color: #2e7d32;
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    font-weight: bold;
+    border: 1px solid #c8e6c9;
+    }
+
+/* O pop-up de dados da sala (modal) foi dimensionado pensando em
+   celular. Em telas de tablet/PC ele fica maior e com fonte maior. */
+@media (min-width: 768px) {
+    .modal-content {
+        max-width: 560px;
+    }
+
+    .modal-header h2 {
+        font-size: 22px;
+    }
+
+    .modal-body {
+        padding: 24px;
+    }
+
+    .modal-section h3 {
+        font-size: 18px;
+    }
+
+    .modal-section h4,
+    .curso-card h4 {
+        font-size: 16px;
+    }
+
+    .modal-section p,
+    .modal-section li,
+    .curso-card li {
+        font-size: 15px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .modal-content {
+        max-width: 600px;
+    }
+
+    .modal-header h2 {
+        font-size: 24px;
+    }
+
+    .modal-section h3 {
+        font-size: 19px;
+    }
+
+    .modal-section h4,
+    .curso-card h4 {
+        font-size: 17px;
+    }
+
+    .modal-section p,
+    .modal-section li,
+    .curso-card li {
+        font-size: 16px;
+    }
+}
+
+    @media (max-width: 480px) {
+    .curso-card {
+        padding: 8px 12px;       /* era 12px */
+        margin-bottom: 10px;     /* era 15px */
+    }
+    .curso-card li {
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 1 8px;              /* sem espaço vertical entre rótulo e texto */
+        padding: 2px 0;          /* era 4px */
+        line-height: 1.35;       /* era 1.6 */
+    }
+    .curso-card li:last-child {
+        border-bottom: none;
+    }
+}

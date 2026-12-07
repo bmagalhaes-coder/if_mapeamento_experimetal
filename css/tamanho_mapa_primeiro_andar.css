@@ -1,0 +1,52 @@
+/* Tamanho/centralização do mapa do 1º ANDAR na tela. Mexa aqui para
+   mudar o tamanho do mapa. Regras gerais (reset, botões de andar) e o
+   ".mapa-container" (centraliza o mapa) ficam em
+   elementos_comuns_mapas.css; modo escuro em modo_escuro.css.
+
+   O ", 70px" em var(--altura-barra-pesquisa, 70px) abaixo é fallback
+   para quando elementos_comuns_mapas.css falha ao carregar — sem ele
+   o cálculo do tamanho do mapa fica inválido. */
+.mapa-wrapper,
+.mapa {
+    transform-origin: center;
+    /* .mapa é uma <div> vazia, sem imagem — o tamanho é calculado
+       aqui, mantendo a proporção real do mapa (3375x6000). Vale
+       também para .mapa-wrapper: é um container (container-type, em
+       botoes_verdes_primeiro_andar.css) e precisa de tamanho explícito. */
+    --largura-max: calc(100vw - 20px);
+    --altura-max: calc(100vh - var(--altura-barra-pesquisa, 70px) - 20px);
+
+    width: min(var(--largura-max), calc(var(--altura-max) * 3375 / 6000));
+    height: min(var(--altura-max), calc(var(--largura-max) * 6000 / 3375));
+}
+
+@supports (height: 100dvh) {
+    .mapa-wrapper,
+    .mapa {
+        --altura-max: calc(100dvh - var(--altura-barra-pesquisa, 70px) - 20px);
+    }
+}
+
+/* Giro do mapa em telas largas: a imagem é em pé (retrato); acima de
+   780px ela gira -90° para ficar deitada. Quem gira é o .mapa-wrapper
+   inteiro (imagem + quadradinhos + paredes + botões, todos em % dele),
+   assim tudo gira junto sem precisar de coordenadas "giradas". */
+@media (min-width: 780px) {
+    .mapa-container {
+        overflow: visible; /* deixa o wrapper girado aparecer sem cortar */
+    }
+
+    .mapa-wrapper.rotacionar {
+        transform: rotate(-90deg);
+        transform-origin: center;
+    }
+
+    /* Troca largura por altura porque a imagem continua "em pé" antes
+       do giro do wrapper. Repetido aqui (e não só na .mapa) porque
+       cada elemento calcula suas próprias variáveis. */
+    .mapa-wrapper.rotacionar,
+    .mapa-wrapper.rotacionar .mapa {
+        --largura-max: 80vh;
+        --altura-max: 80vw;
+    }
+}

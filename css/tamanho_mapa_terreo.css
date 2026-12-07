@@ -1,0 +1,43 @@
+/* Tamanho/centralização do mapa do TÉRREO na tela. Mexa aqui para
+   mudar o tamanho do mapa. Regras gerais (reset, botões de andar) e o
+   ".mapa-container" (centraliza o mapa) ficam em
+   elementos_comuns_mapas.css, por ser igual nas duas páginas de mapa;
+   modo escuro em modo_escuro.css.
+
+   O ", 70px" em var(--altura-barra-pesquisa, 70px) abaixo é fallback:
+   se elementos_comuns_mapas.css falhar ao carregar, sem ele o cálculo
+   do tamanho do mapa fica inválido e o mapa fica esticado, em vez de
+   simplesmente usar 70px. */
+.mapa {
+    display: block;
+    /* .mapa é uma <div> vazia, sem imagem — por isso o tamanho é
+       calculado aqui (min entre limite de largura e de altura),
+       mantendo a proporção real do mapa do térreo (2047x2400). */
+    --largura-max: calc(100vw - 20px);
+    --altura-max: calc(100vh - var(--altura-barra-pesquisa, 70px) - 20px);
+
+    width: min(var(--largura-max), calc(var(--altura-max) * 2047 / 2400));
+    height: min(var(--altura-max), calc(var(--largura-max) * 2400 / 2047));
+}
+
+@supports (height: 100dvh) {
+    .mapa {
+        --altura-max: calc(100dvh - var(--altura-barra-pesquisa, 70px) - 20px);
+    }
+}
+
+/* Evita zoom exagerado do mapa em telas maiores (limita a altura a 78vh) */
+@media (min-width: 768px) {
+    .mapa-terreo {
+        --largura-max: calc(100vw - 20px);
+        --altura-max: min(calc(100vh - var(--altura-barra-pesquisa, 70px) - 20px), 78vh);
+    }
+}
+
+@supports (height: 100dvh) {
+    @media (min-width: 768px) {
+        .mapa-terreo {
+            --altura-max: min(calc(100dvh - var(--altura-barra-pesquisa, 70px) - 20px), 78vh);
+        }
+    }
+}

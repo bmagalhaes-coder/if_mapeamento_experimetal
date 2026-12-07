@@ -1,0 +1,190 @@
+/* Elementos visuais usados nas duas páginas de mapa (index.html e
+   primeiro_andar.html): reset geral, botão verde do mapa, botões
+   "1º andar/Térreo" e barra "Pesquisar sala".
+   Qualquer ajuste aqui vale para as duas páginas de uma vez.
+   Modo escuro NÃO fica aqui — tudo dele está em modo_escuro.css /
+   modo_escuro.js, de propósito, pra não espalhar config em vários
+   arquivos. */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background: #f4f4f4;
+    min-height: 100vh;
+    min-height: 100dvh; /* acompanha a barra de endereço do navegador mobile */
+}
+
+/* Altura reservada para a barra fixa "Pesquisar sala" no rodapé */
+:root {
+    --altura-barra-pesquisa: 70px;
+}
+
+/* Container que centraliza o mapa na tela. Igual nas duas páginas de
+   mapa (térreo e 1º andar) — o tamanho do mapa em si (que muda entre
+   as duas) fica em tamanho_mapa_terreo.css / tamanho_mapa_primeiro_andar.css. */
+.mapa-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    height: 100dvh;
+    padding: 10px;
+    padding-bottom: calc(10px + var(--altura-barra-pesquisa, 70px));
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+}
+
+/* Botão verde clicável em cima do mapa (estilo em si; posição/tamanho
+   vêm inline via JS, ver botoes_verdes_recortes_terreo.js / _primeiro_andar.js) */
+.ponto-mapa {
+    position: absolute;
+    background-color: rgb(22, 207, 62);
+    color: white;
+    border: none;
+    border-radius: 4.5px;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+    transition: transform 0.2s, background-color 0.2s;
+    font-weight: bold;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    padding: 2px 5px;
+    box-sizing: border-box;
+}
+
+.ponto-mapa:hover {
+    background-color: rgb(28, 214, 3);
+    transform: translate(-50%, -50%) scale(1.05);
+}
+
+/* Botões "1º andar" / "Térreo" (troca de mapa) */
+.andar-botoes {
+    position: fixed;
+    right: 10px;
+    bottom: 72px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    z-index: 10;
+}
+
+.andar {
+    background: #ff6b6b;
+    border: none;
+    padding: 9px 9px;
+    border-radius: 100px;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.2s;
+    min-width: 90px;
+    text-align: center;
+}
+
+.andar:hover {
+    transform: scale(1.05);
+}
+
+/* Botão do andar atual (troca de mapa) — mesmo estilo nas duas
+   páginas, sobrescrevendo .andar.
+   Importante: o seletor é ".andar.ativo" (não só ".ativo") de propósito
+   — o botão de modo escuro também ganha a classe "ativo" (via JS, em
+   modo_escuro.js) quando o tema escuro está ligado, e um ".ativo"
+   genérico aqui vazava pra ele, alargando o botão em telas de PC (ver
+   media queries abaixo). Não reduza esse seletor de volta. */
+.andar.ativo {
+    background: #ff3b3b;
+    padding: 9px 9px;
+    font-size: 15px;
+    transform: scale(1.03);
+    box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+
+/* Barra fixa "Pesquisar sala" no rodapé */
+.pesquisa {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    z-index: 25;
+    display: flex;
+    justify-content: center;
+    padding: 13px;
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(5px);
+    box-shadow: 0 -2px 8px rgba(0,0,0,0.04);
+}
+
+.botao-pesquisa {
+    width: 90%;
+    max-width: 260px;
+    z-index: 20;
+    padding: 7px;
+    border-radius: 40px;
+    border: none;
+    background: linear-gradient(135deg,#19c400,#12a000);
+    color: white;
+    font-size: 17px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.botao-pesquisa:hover {
+    transform: scale(1.03);
+    background: linear-gradient(135deg,#20d600,#13a800);
+}
+
+/* Em telas de tablet/PC os botões acima ficam desproporcionalmente
+   pequenos (o tamanho foi ajustado pensando em celular). Aumenta um
+   pouco em telas maiores. */
+@media (min-width: 768px) {
+    .andar {
+        padding: 8px;
+        font-size: 13px;
+        min-width: 85px;
+    }
+
+    .andar.ativo {
+        padding: 8px;
+        font-size: 14px;
+        min-width: 90px;
+    }
+
+    .botao-pesquisa {
+        max-width: 320px;
+        padding: 6px;
+        font-size: 19px;
+    }
+}
+
+@media (min-width: 1024px) {
+    .andar {
+        padding: 10px 11px;
+        font-size: 14px;
+        min-width: 115px;
+    }
+
+    .andar.ativo {
+        padding: 11px;
+        font-size: 14px;
+    }
+
+    .botao-pesquisa {
+        max-width: 360px;
+        padding: 5.5px;
+        font-size: 19px;
+    }
+}

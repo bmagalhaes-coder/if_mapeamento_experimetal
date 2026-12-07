@@ -1,0 +1,179 @@
+/* Wrapper do mapa (âncora para os botões absolutos). Sem "width: 100%"
+   de propósito: precisa ficar do tamanho real da imagem renderizada,
+   para os quadradinhos (em % do wrapper) ficarem alinhados. */
+.mapa-wrapper {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+}
+
+/* No térreo os botões verdes (estilo em css/elementos_comuns_mapas.css) ficam
+   invisíveis: servem só de área clicável em cima do recorte do mapa
+   (biblioteca, quadra, blocos, etc.). */
+.ponto-mapa-terreo {
+    background: transparent !important;
+    color: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.ponto-mapa-terreo:hover {
+    background: transparent !important;
+    color: transparent !important;
+    transform: translate(-50%, -50%) !important;
+    box-shadow: none !important;
+}
+
+/* "Lupa" ao passar o mouse: só em PC/notebook (dispositivos com mouse
+   de verdade — @media hover:hover não ativa em toque no celular).
+   Fica verde bem claro/transparente com o emoji 🔎 centralizado,
+   sem interferir no clique (pointer-events: none no ::after). */
+@media (hover: hover) {
+    .ponto-mapa-terreo:hover {
+        background: rgba(22, 207, 62, 0.18) !important;
+    }
+
+    .ponto-mapa-terreo:hover::after {
+        content: "🔎";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 1.3em;
+        line-height: 1;
+        pointer-events: none;
+    }
+}
+
+/* Pop-up que abre ao clicar num botão verde do térreo
+   (mostra a foto do bloco/área com os botões das salas) */
+.popup-mapa {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 9999;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity 0.35s ease,
+        visibility 0.35s ease;
+}
+
+.popup-mapa.ativo {
+    opacity: 1;
+    visibility: visible;
+}
+
+.popup-conteudo {
+    position: relative;
+    background: rgba(255, 255, 255, 0.103);
+    border-radius: 24px;
+    padding: 14px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    max-width: 95vw;
+    max-height: 95vh;
+    box-sizing: border-box; /* padding entra dentro do limite de 95vw/95vh */
+    overflow: hidden;
+    transform: scale(0.85);
+    opacity: 0;
+    transition:
+        transform 0.35s ease,
+        opacity 0.35s ease;
+}
+
+/* animação ao abrir */
+.popup-mapa.ativo .popup-conteudo {
+    transform: scale(1);
+    opacity: 1;
+}
+
+/* Caixa do tamanho exato da foto do pop-up. container-type faz 1cqw
+   = 1% da sua largura real, usado no tamanho da fonte dos botões das
+   salas (.botao-popup) — veja REFERENCIA_LARGURA_POPUP_PX no .js.
+   max-width/height (68px = padding do .popup-mapa + .popup-conteudo)
+   são uma trava de segurança contra o cálculo do JS ficar
+   desatualizado (ex.: tela redimensionada com popup aberto). */
+.popup-imagem-wrapper {
+    position: relative;
+    display: inline-block;
+    line-height: 0;
+    container-type: inline-size;
+    max-width: calc(95vw - 68px);
+    max-height: calc(95vh - 68px);
+}
+
+.imagem-popup {
+    display: block;
+    max-width: calc(95vw - 68px);
+    max-height: calc(95vh - 68px);
+    /* Largura/altura finais (em px) são calculadas via JS a cada
+       abertura de popup, pois a proporção varia por bloco/área
+       clicado (ver "proporcaoRecortes" e aplicarTamanhoPopup). */
+}
+
+/* botão de fechar (versão "moderna", com efeito vidro) */
+.fechar-popup-modern {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 10001; /* acima de .botao-popup (10000) e .camada-salas-popup (5) */
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(20, 20, 20, 0.35);
+    color: white;
+    font-size: 18px;
+    font-weight: 300;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+    opacity: 0.75;
+    transition: all 0.25s ease;
+}
+
+/* hover só no PC */
+@media (hover: hover) {
+    .fechar-popup-modern:hover {
+        opacity: 1;
+        transform: scale(1.08);
+        background: rgba(0,0,0,0.55);
+    }
+}
+
+/* No celular o "X" fica mais discreto. width/height/font-size aqui são
+   só o valor antes do popup abrir pela 1ª vez: depois disso o JS
+   (aplicarTamanhoPopup) assume o tamanho e o mantém proporcional. */
+@media (max-width: 768px) {
+    .fechar-popup-modern {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+        top: 8px;
+        right: 8px;
+        opacity: 0.6;
+    }
+}
+
+/* botões das salas dentro do pop-up (em cima da foto) */
+.botao-popup {
+    position: absolute;
+    background: rgb(61, 221, 21);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    z-index: 10000;
+    cursor: pointer;
+    transform: translate(-50%, -50%);
+}

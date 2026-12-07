@@ -1,0 +1,36 @@
+/* =========================================================
+   TELA DE ABERTURA (LOGO)
+   Sobreposição em tela cheia que fica por cima do mapa do
+   térreo por alguns segundos antes de sumir (ver
+   temporizador_logo_da_primeira_tela_do_site.js). Usa
+   position:fixed em vez de estilizar o <body>, assim não
+   bagunça o layout do mapa que já está carregado por baixo.
+========================================================= */
+.tela-logo {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    height: 100vh;
+    height: 100dvh; /* em navegadores móveis, acompanha a barra de endereço mostrando/escondendo */
+
+    background-color: #c4ff71;
+
+    cursor: pointer;
+}
+
+.tela-logo .logo {
+    width: 420px;
+    max-width: 80%;
+    opacity: 1;
+}
+
+/* Enquanto a tela de logo está visível, trava a rolagem da
+   página do mapa que fica por baixo dela. */
+body.tela-logo-ativa {
+    overflow: hidden;
+}

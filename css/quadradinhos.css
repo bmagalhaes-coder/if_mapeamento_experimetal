@@ -1,0 +1,44 @@
+/* Estilo dos "quadradinhos" (sala/corredor/escada) desenhados por cima
+   do mapa. Usado tanto no térreo quanto no 1º andar — as posições de
+   cada um ficam nos arquivos JS (quadradinhos_terreo.js /
+   quadradinhos_primeiro_andar.js), aqui é só a aparência. */
+
+.camada-salas {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none; /* não bloqueia o clique nos botões verdes */
+}
+
+.sala-mapa {
+    position: absolute;
+    border: 1px solid #111;
+    box-sizing: border-box;
+    pointer-events: none;
+}
+
+/* CLARO = sala */
+.sala-clara {
+    background: #faf8c0;
+    z-index: 2;
+}
+
+/* ESCURO = corredor */
+.sala-escura {
+    background: #e7e693;
+    border: none;
+    z-index: 1;
+}
+
+/* Escada: fundo no tom dos corredores + desenho da escada.
+   Só diminua esse quadradinho, nunca aumente além do tamanho
+   original da imagem (senão fica borrada). */
+.sala-escada {
+    background-color: #e7e693;
+    background-image: url("../imagens/escada.png");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 100% 100%;
+    border: none;
+    z-index: 2;
+}
