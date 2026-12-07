@@ -27,11 +27,27 @@
     window.IFM_SUPABASE_CLIENT = client;
     window.IFM_SUPABASE_READY = true;
     window.IFM_SYNC_STATUS = 'ready';
-    client.auth.getSession().then(({data}) => { window.IFM_AUTH_USER = data.session?.user || null; });
+
+    // A restauração da sessão e o evento INITIAL_SESSION podem ocorrer quase
+    // simultaneamente. A versão impede que uma resposta antiga de getSession()
+    // sobrescreva uma sessão mais recente recebida pelo listener.
+    let authStateVersion = 0;
     client.auth.onAuthStateChange((_event, session) => {
+      authStateVersion += 1;
       window.IFM_AUTH_USER = session?.user || null;
       window.dispatchEvent(new CustomEvent('ifm:auth-change'));
     });
+    const versionAtRequest = authStateVersion;
+    client.auth.getSession().then(({ data, error }) => {
+      if (error) throw error;
+      if (authStateVersion !== versionAtRequest) return;
+      window.IFM_AUTH_USER = data.session?.user || null;
+      window.dispatchEvent(new CustomEvent('ifm:auth-change'));
+    }).catch(error => {
+      console.error('[IFM] Não foi possível restaurar a sessão:', error);
+      aviso('Não foi possível recuperar sua sessão. Tente entrar novamente com o Google.');
+    });
+
     // Visitantes também carregam o estado publicado (somente leitura).
     // A edição continua restrita às contas autorizadas pelas políticas RLS.
     carregarEstadoInicial();
@@ -142,20 +158,41 @@
     const { error } = await window.IFM_SUPABASE_CLIENT.from('authorized_users').delete().eq('email', String(email).trim().toLowerCase());
     if (error) throw error;
   };
+  let verificacaoAuth = 0;
   window.addEventListener('ifm:auth-change', async () => {
+    const verificacaoAtual = ++verificacaoAuth;
     const user = window.IFM_AUTH_USER;
     window.IFM_AUTH_ROLE = null;
     if (!user || !window.IFM_SUPABASE_CLIENT) return;
-    const { data, error } = await window.IFM_SUPABASE_CLIENT.from('authorized_users').select('role').eq('email', (user.email || '').toLowerCase()).maybeSingle();
+    const email = String(user.email || '').trim().toLowerCase();
+    if (!email) {
+      aviso('O Google não retornou um e-mail para esta conta. Tente entrar novamente.');
+      return;
+    }
+    const { data, error } = await window.IFM_SUPABASE_CLIENT
+      .from('authorized_users')
+      .select('role')
+      .eq('email', email)
+      .maybeSingle();
+
+    // Ignora a resposta se outra conta/sessão chegou enquanto a consulta rodava.
+    if (verificacaoAtual !== verificacaoAuth || window.IFM_AUTH_USER?.id !== user.id) return;
+
     if (error || !data) {
       await window.IFM_SUPABASE_CLIENT.auth.signOut();
-      window.IFM_AUTH_USER = null;
-      aviso('Este e-mail não está autorizado a acessar a área administrativa.');
+      if (verificacaoAtual === verificacaoAuth) {
+        window.IFM_AUTH_USER = null;
+        window.IFM_AUTH_ROLE = null;
+        aviso(error
+          ? 'Não foi possível verificar sua autorização no Supabase. Confira a conexão e tente novamente.'
+          : 'Este e-mail não está autorizado a acessar a área administrativa.');
+      }
       return;
     }
     window.IFM_AUTH_ROLE = data.role;
     // Carregar os dados remotos antes de liberar a abertura do editor.
     await carregarEstadoInicial();
+    if (verificacaoAtual !== verificacaoAuth || window.IFM_AUTH_USER?.id !== user.id) return;
     window.dispatchEvent(new CustomEvent('ifm:authorized'));
   });
   window.addEventListener('DOMContentLoaded', configurarCliente);
