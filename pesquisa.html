@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscar Salas - IF Mapeamento | IFMA - Campus Timon</title>
+    <meta name="description" content="Busque por salas, cursos, laboratórios ou setores do IFMA Campus Timon e veja a localização, horário e descrição de cada local.">
+    <link rel="icon" href="/imagens/IF_imagem_resultados_pesquisa.png" type="image/png">
+    <meta property="og:image" content="https://if-mapeamento.vercel.app/imagens/imagem-de-compartilhamento.png">
+    <link rel="apple-touch-icon" href="/imagens/IF_imagem_resultados_pesquisa.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#c4ff71">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="IF Mapeamento">
+    <link rel="stylesheet" href="css/pesquisa.css">
+    <link rel="stylesheet" href="css/modo_escuro.css">
+    <link rel="stylesheet" href="css/destaque_quadradinho_sala.css">
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <div class="logo-container">
+                    <img src="imagens/if.png" alt="IF Logo" class="if-logo">
+                </div>
+
+                <!-- Não existe atributo "placeholder" neste input de propósito
+                     (ver .placeholder-visual abaixo). O texto lido pelo leitor
+                     de tela (aria-label) NÃO fica aqui no HTML: é aplicado por
+                     js/acessibilidade_sr_only.js (seletor '#searchInput' dentro
+                     de TEXTOS.fixos), pra manter um único lugar no projeto onde
+                     se edita todo texto de leitor de tela. Pra mudar essa frase,
+                     mexa só naquele arquivo. -->
+                <div class="campo-pesquisa">
+                    <input type="text" id="searchInput">
+                <!-- Dica visual ("Busque pela sala...") desenhada à
+                     mão, por cima do campo, em vez do atributo HTML
+                     "placeholder": em vários navegadores o
+                     placeholder também é lido como "valor" do campo
+                     vazio, duplicando a fala junto com o aria-label.
+                     aria-hidden tira este <span> do leitor de tela;
+                     js/pesquisa.js esconde/mostra ele conforme a
+                     pessoa digita, como um placeholder de verdade. -->
+                    <span class="placeholder-visual" aria-hidden="true">Busque pela sala, curso ou ano...</span>
+                </div>
+
+                <button id="clearBtn" class="clear-btn" aria-label="Limpar busca">&times;</button>
+            </div>
+        </header>
+
+        <main class="menu-list" id="menuList"></main>
+    </div>
+
+    <script src="js/pesquisa.js"></script>
+    <script src="js/modo_escuro.js"></script>
+
+    <!-- Só definem quais salas existem em cada andar (usado para saber
+         para qual andar levar ao clicar em "Destacar no mapa") -->
+    <script src="js/quadradinhos_terreo.js"></script>
+    <script src="js/quadradinhos_recortes_terreo.js"></script>
+    <script src="js/quadradinhos_primeiro_andar.js"></script>
+
+    <script src="js/destaque_quadradinho_sala.js"></script>
+    <script src="js/acessibilidade_sr_only.js"></script>
+</body>
+</html>

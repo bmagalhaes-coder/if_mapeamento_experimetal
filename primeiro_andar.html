@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa do Primeiro Andar - IF Mapeamento | IFMA Campus Timon</title>
+<meta name="description" content="Mapa interativo do 1º andar do IFMA Campus Timon, aqui você pode ver todos os horários e as funções de cada sala desse andar.">
+<link rel="icon" href="/imagens/IF_imagem_resultados_pesquisa.png" type="image/png">
+<link rel="apple-touch-icon" href="/imagens/IF_imagem_resultados_pesquisa.png">
+<meta property="og:image" content="https://if-mapeamento.vercel.app/imagens/imagem-de-compartilhamento.png">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#c4ff71">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="IF Mapeamento">
+<link rel="stylesheet" href="css/elementos_comuns_mapas.css">
+<link rel="stylesheet" href="css/tamanho_mapa_primeiro_andar.css">
+<link rel="stylesheet" href="css/botoes_verdes_primeiro_andar.css">
+<link rel="stylesheet" href="css/pesquisa.css">
+<link rel="stylesheet" href="css/quadradinhos.css">
+<link rel="stylesheet" href="css/paredes_mapas.css">
+<link rel="stylesheet" href="css/modo_escuro.css">
+<link rel="stylesheet" href="css/destaque_quadradinho_sala.css">
+</head>
+
+<body>
+
+<div class="mapa-container">
+    <div class="mapa-wrapper rotacionar">
+        <div class="mapa" role="img" aria-label="Mapa do primeiro andar do IFMA Campus Timon com coordenações, CTIC, CGP e setores administrativos"></div>
+    </div>
+</div>
+
+<div id="modo-escuro-slot"></div>
+
+<div class="andar-botoes">
+    <button class="andar ativo">1º andar</button>
+
+    <a href="index.html">
+        <button class="andar">Térreo</button>
+    </a>
+</div>
+
+<div class="pesquisa">
+    <button class="botao-pesquisa" onclick="try { sessionStorage.setItem('paginaAntesDaPesquisa', 'primeiro_andar.html'); } catch (e) {} window.location.href='pesquisa.html'">
+        Pesquisar sala
+    </button>
+</div>
+
+<script>
+    // "Segunda chance" para scripts essenciais do mapa: se um deles
+    // falhar ao baixar (conexão instável, bloqueador de conteúdo, etc.),
+    // a função que ele deveria criar nunca existe e aquela parte do mapa
+    // (botões, quadradinhos ou paredes) simplesmente não aparece — sem
+    // isso, ninguém tenta de novo. Esta função tenta baixar o script UMA
+    // vez extra, depois que a página termina de carregar.
+    function tentarNovamenteSeFalhou(nomeFuncaoEsperada, src, aoRecarregarComSucesso) {
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                if (typeof window[nomeFuncaoEsperada] === 'function') return; // já rodou normalmente
+
+                const script = document.createElement('script');
+                script.src = src + '?retry=1';
+                script.onload = function () {
+                    if (typeof window[nomeFuncaoEsperada] === 'function') {
+                        aoRecarregarComSucesso();
+                    }
+                };
+                document.body.appendChild(script);
+            }, 1500);
+        });
+    }
+</script>
+<script src="js/pesquisa.js"></script>
+<script src="js/botoes_verdes_primeiro_andar.js"></script>
+<script>
+    // Sem isso, os botões verdes nunca aparecem.
+    tentarNovamenteSeFalhou('renderBotoes', 'js/botoes_verdes_primeiro_andar.js', function () {
+        const container = document.querySelector('.mapa-container');
+        const wrapper = container.querySelector('.mapa-wrapper');
+        renderBotoes(wrapper);
+    });
+</script>
+<script src="js/quadradinhos_primeiro_andar.js"></script>
+<script>
+    // Sem isso, os quadradinhos das salas nunca são desenhados.
+    tentarNovamenteSeFalhou('desenharSalasPrimeiroAndar', 'js/quadradinhos_primeiro_andar.js', function () {
+        desenharSalasPrimeiroAndar();
+    });
+</script>
+<script src="js/paredes_primeiro_andar.js"></script>
+<script>
+    // Sem isso, as paredes nunca são desenhadas.
+    tentarNovamenteSeFalhou('desenharParedesPrimeiroAndar', 'js/paredes_primeiro_andar.js', function () {
+        desenharParedesPrimeiroAndar();
+    });
+</script>
+<script src="js/modo_escuro.js"></script>
+<script src="js/destaque_quadradinho_sala.js"></script>
+<script src="js/acessibilidade_sr_only.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/supabase-sync.js"></script>
+<script src="js/area_administrativa.js"></script>
+
+</body>
+</html>

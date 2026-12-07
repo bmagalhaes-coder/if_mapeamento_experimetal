@@ -1,0 +1,20 @@
+{
+    "name": "IF Mapeamento - Mapa Interativo do IFMA Campus Timon",
+    "short_name": "IF Mapeamento",
+    "description": "Mapa interativo onde você pode encontrar salas, laboratórios, blocos e setores do térreo e do 1º andar do IFMA - Campus Timon, com os horários e as descrição de cada local.",
+    "start_url": "/index.html",
+    "scope": "/",
+    "display": "standalone",
+    "orientation": "portrait-primary",
+    "background_color": "#c4ff71",
+    "theme_color": "#c4ff71",
+    "lang": "pt-BR",
+    "icons": [
+        {
+            "src": "/imagens/IF_imagem_resultados_pesquisa.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IF Mapeamento - Mapa Interativo do IFMA Campus Timon</title>
+    <meta name="description" content="Mapa interativo do IFMA Campus Timon: encontre salas, laboratórios, blocos e setores do térreo e do 1º andar, com horários e descrição de cada local.">
+    <link rel="icon" href="/imagens/IF_imagem_resultados_pesquisa.png" type="image/png">
+    <meta property="og:image" content="https://if-mapeamento.vercel.app/imagens/imagem-de-compartilhamento.png">
+    <link rel="apple-touch-icon" href="/imagens/IF_imagem_resultados_pesquisa.png">
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#c4ff71">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="IF Mapeamento">
+
+    <!-- CSS da tela de logo, que evita a página aparecer sem overlay por um instante
+         antes do logo_da_primeira_tela_do_site.css carregar. -->
+    <style>
+        .tela-logo {
+            position: fixed;
+            inset: 0;
+            z-index: 999999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            height: 100dvh;
+            background-color: #c4ff71;
+            cursor: pointer;
+        }
+        body.tela-logo-ativa {
+            overflow: hidden;
+        }
+        /* Se a logo já foi mostrada nesta sessão (ver script logo abaixo),
+           some com ela antes mesmo do <body> ser desenhado — sem isso, ao
+           voltar do 1º andar pro térreo ela pisca na tela por uma fração
+           de segundo antes do JS (que só roda depois do HTML carregar)
+           conseguir escondê-la. */
+        html.logo-ja-mostrada .tela-logo {
+            display: none !important;
+        }
+        /* Tamanho da imagem da logo, duplicado aqui (a regra "de
+           verdade" está em logo_da_primeira_tela_do_site.css) pra
+           evitar o <img> aparecer gigante em conexões lentas, antes
+           do CSS externo carregar e encolher pra 420px. */
+        .tela-logo .logo {
+            width: 420px;
+            max-width: 80%;
+        }
+        /* Tamanho/proporção do mapa, duplicado aqui pelo mesmo motivo
+           (regra "de verdade" em tamanho_mapa_terreo.css): evita a
+           <div> do mapa aparecer esticada verticalmente antes do CSS
+           externo calcular a proporção real (2047x2400). */
+        .mapa-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            height: 100dvh;
+            padding: 10px;
+            padding-bottom: calc(10px + var(--altura-barra-pesquisa, 70px));
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+        .mapa {
+            display: block;
+            --largura-max: calc(100vw - 20px);
+            --altura-max: calc(100vh - var(--altura-barra-pesquisa, 70px) - 20px);
+            width: min(var(--largura-max), calc(var(--altura-max) * 2047 / 2400));
+            height: min(var(--altura-max), calc(var(--largura-max) * 2400 / 2047));
+        }
+        @supports (height: 100dvh) {
+            .mapa {
+                --altura-max: calc(100dvh - var(--altura-barra-pesquisa, 70px) - 20px);
+            }
+        }
+        @media (min-width: 768px) {
+            .mapa-terreo {
+                --altura-max: min(calc(100vh - var(--altura-barra-pesquisa, 70px) - 20px), 78vh);
+            }
+        }
+        @supports (height: 100dvh) {
+            @media (min-width: 768px) {
+                .mapa-terreo {
+                    --altura-max: min(calc(100dvh - var(--altura-barra-pesquisa, 70px) - 20px), 78vh);
+                }
+            }
+        }
+    </style>
+    <script>
+        // Roda de forma síncrona, antes do <body> ser desenhado, pra decidir
+        // já no <head> se a tela de logo deve aparecer ou não nesta sessão.
+        (function () {
+            try {
+                if (sessionStorage.getItem('logoJaMostrada') === 'sim') {
+                    document.documentElement.classList.add('logo-ja-mostrada');
+                }
+            } catch (e) {
+                // sessionStorage bloqueado (ex.: modo privado): melhor mostrar
+                // a logo do que travar a página.
+            }
+        })();
+    </script>
+
+    <link rel="stylesheet" href="css/elementos_comuns_mapas.css">
+    <link rel="stylesheet" href="css/tamanho_mapa_terreo.css">
+    <link rel="stylesheet" href="css/botoes_verdes_recortes_terreo.css">
+    <link rel="stylesheet" href="css/pesquisa.css">
+    <link rel="stylesheet" href="css/quadradinhos.css">
+    <link rel="stylesheet" href="css/paredes_mapas.css">
+    <link rel="stylesheet" href="css/modo_escuro.css">
+    <link rel="stylesheet" href="css/destaque_quadradinho_sala.css">
+    <link rel="stylesheet" href="css/logo_da_primeira_tela_do_site.css">
+</head>
+<body>
+
+    <!-- Tela de abertura (logo): fica por cima do mapa por alguns
+         segundos e depois some sozinha (ver
+         temporizador_logo_da_primeira_tela_do_site.js). Clicar nela
+         também pula direto pro mapa. -->
+    <div class="tela-logo">
+        <img src="imagens/logo.png" alt="IF Mapeamento - Mapa Interativo do IFMA Campus Timon" class="logo">
+    </div>
+
+    <div class="mapa-container">
+        <div class="mapa mapa-terreo" role="img" aria-label="Mapa do térreo do IFMA Campus Timon com blocos A, B, C e D, biblioteca, cantina, refeitório, cine teatro, hall de entrada, laboratórios e quadra poliesportiva"></div>
+    </div>
+    
+    <div id="modo-escuro-slot"></div>
+
+    <div class="andar-botoes">
+        <a href="primeiro_andar.html">
+            <button class="andar">1º andar</button>
+        </a>
+        <button class="andar ativo">Térreo</button>
+    </div>
+
+    <div class="pesquisa">
+        <button class="botao-pesquisa"
+                onclick="try { sessionStorage.setItem('paginaAntesDaPesquisa', 'index.html'); } catch (e) {} window.location.href='pesquisa.html'">
+            Pesquisar sala
+        </button>
+    </div>
+
+<script>
+    // "Segunda chance" para scripts essenciais do mapa: se um deles
+    // falhar ao baixar (conexão instável, bloqueador de conteúdo, etc.),
+    // a função que ele deveria criar nunca existe e aquela parte do mapa
+    // (botões, quadradinhos ou paredes) simplesmente não aparece — sem
+    // isso, ninguém tenta de novo. Esta função tenta baixar o script UMA
+    // vez extra, depois que a página termina de carregar.
+    function tentarNovamenteSeFalhou(nomeFuncaoEsperada, src, aoRecarregarComSucesso) {
+        window.addEventListener('load', function () {
+            setTimeout(function () {
+                if (typeof window[nomeFuncaoEsperada] === 'function') return; // já rodou normalmente
+
+                const script = document.createElement('script');
+                script.src = src + '?retry=1';
+                script.onload = function () {
+                    if (typeof window[nomeFuncaoEsperada] === 'function') {
+                        aoRecarregarComSucesso();
+                    }
+                };
+                document.body.appendChild(script);
+            }, 1500);
+        });
+    }
+</script>
+<script src="js/pesquisa.js"></script>
+<script src="js/botoes_verdes_recortes_terreo.js"></script>
+<script>
+    // Sem os botões (invisíveis) sobre os blocos do mapa, os pop-ups das
+    // salas também não abrem.
+    tentarNovamenteSeFalhou('inicializarBotoesRecortesTerreo', 'js/botoes_verdes_recortes_terreo.js', function () {
+        inicializarBotoesRecortesTerreo();
+
+        // quadradinhos_recortes_terreo.js e paredes_recortes_terreo.js já
+        // podem ter rodado antes deste retry, sem encontrar nenhum botão
+        // ".ponto-mapa-terreo" pra ligar o clique (eles só acabaram de
+        // ser criados agora). Liga de novo.
+        if (typeof ligarQuadradinhosPopupsTerreo === 'function') ligarQuadradinhosPopupsTerreo();
+        if (typeof ligarParedesPopupsTerreo === 'function') ligarParedesPopupsTerreo();
+    });
+</script>
+<script src="js/quadradinhos_recortes_terreo.js"></script>
+<script>
+    // Sem isso, os quadradinhos dentro dos pop-ups (biblioteca, quadra
+    // etc.) nunca aparecem.
+    tentarNovamenteSeFalhou('ligarQuadradinhosPopupsTerreo', 'js/quadradinhos_recortes_terreo.js', function () {
+        ligarQuadradinhosPopupsTerreo();
+    });
+</script>
+<script src="js/paredes_recortes_terreo.js"></script>
+<script>
+    // Sem isso, as paredes dentro dos pop-ups (biblioteca, cantina,
+    // hall, cine teatro) nunca aparecem.
+    tentarNovamenteSeFalhou('ligarParedesPopupsTerreo', 'js/paredes_recortes_terreo.js', function () {
+        ligarParedesPopupsTerreo();
+    });
+</script>
+<script src="js/quadradinhos_terreo.js"></script>
+<script>
+    // Sem isso, os quadradinhos das salas do mapa principal do térreo
+    // nunca são desenhados.
+    tentarNovamenteSeFalhou('desenharSalasTerreo', 'js/quadradinhos_terreo.js', function () {
+        desenharSalasTerreo();
+    });
+</script>
+<script src="js/paredes_terreo.js"></script>
+<script>
+    // Sem isso, as paredes do mapa principal do térreo nunca são
+    // desenhadas.
+    tentarNovamenteSeFalhou('desenharParedesTerreo', 'js/paredes_terreo.js', function () {
+        desenharParedesTerreo();
+    });
+</script>
+<script src="js/modo_escuro.js"></script>
+<script src="js/destaque_quadradinho_sala.js"></script>
+<script src="js/temporizador_logo_da_primeira_tela_do_site.js"></script>
+<script src="js/acessibilidade_sr_only.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/supabase-config.js"></script>
+<script src="js/supabase-sync.js"></script>
+<script src="js/area_administrativa.js"></script>
+
+</body>
+</html>
