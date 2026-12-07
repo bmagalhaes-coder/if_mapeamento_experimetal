@@ -1,0 +1,1354 @@
+/* Protótipo da área administrativa do IF Mapeamento.
+   A autenticação real e o salvamento compartilhado serão integrados depois.
+   Este protótipo não deve ser publicado como protegido: ainda não exige login.
+
+   Este arquivo é autossuficiente: injeta o próprio CSS e o próprio HTML,
+   igual ao acessibilidade_sr_only.js. Basta incluir o <script> na página.
+
+   Como os dados são lidos: a página aberta só carrega os .js do próprio
+   andar (index.html não tem os botões do 1º andar e vice-versa). Para o
+   editor enxergar o site inteiro, os dados que faltam são baixados do
+   servidor e lidos como texto (sem executar o script, que desenharia
+   coisas no mapa errado). Isso exige abrir o site por http(s), não por
+   file://. */
+(function () {
+  'use strict';
+  if (window.__ifmAdminCarregado) return;
+  window.__ifmAdminCarregado = true;
+
+  /* ---------- CSS ---------- */
+  const css = `
+  #ifm-admin-edit,#ifm-admin-panel,#ifm-admin-panel *{font-family:'Segoe UI',Arial,sans-serif;box-sizing:border-box}
+  #ifm-admin-panel{
+    --verde:#1f7a3a;--verde-escuro:#17602d;--verde-claro:#e6f4ea;--papel:#fff;--superficie:#f3f6f3;--linha:#d3dbd4;
+    --texto:#18221b;--suave:#566459;--perigo:#b3261e;--perigo-claro:#fdecea;--aviso:#fff4d6;--aviso-texto:#5a4300;--foco:#0b6bcb;
+  }
+  body.modo-escuro #ifm-admin-panel{
+    --verde:#278544;--verde-escuro:#2f9c52;--verde-claro:#1d3324;--papel:#1e1e1e;--superficie:#2a2a2a;--linha:#454545;
+    --texto:#ececec;--suave:#a9b3ab;--perigo:#ef7b73;--perigo-claro:#3a2321;--aviso:#3b3217;--aviso-texto:#f0dc9a;--foco:#7ab8ff;
+  }
+  #ifm-admin-edit{position:fixed;top:14px;left:14px;z-index:1001;display:none;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:50%;
+    padding:0;background:#1f7a3a;color:#fff;font-size:20px;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 3px 8px rgba(0,0,0,0.15)}   /* sombra igual à do botão do modo escuro (.dark-btn) */
+  @media (max-width:768px){#ifm-admin-edit{top:8px;left:10px;width:28px;height:28px;font-size:18px}}   /* alinhado ao botão do modo escuro no celular */
+  #ifm-admin-edit:hover{background:#17602d}
+  #ifm-admin-edit svg{width:16px;height:16px;fill:currentColor}
+  #ifm-admin-edit:focus-visible,#ifm-admin-panel :focus-visible{outline:3px solid var(--foco,#0b6bcb);outline-offset:2px}
+
+  #ifm-admin-panel{position:fixed;inset:0;z-index:2000;display:none;align-items:center;justify-content:center;padding:20px;background:#000a;color:var(--texto)}
+  #ifm-admin-panel.aberto{display:flex}
+  #ifm-admin-card{display:flex;flex-direction:column;width:100%;max-width:860px;max-height:100%;background:var(--papel);color:var(--texto);
+    border-radius:16px;box-shadow:0 18px 50px #0006;overflow:hidden}
+  #ifm-admin-panel header.ifm-topo{display:flex;align-items:flex-start;gap:12px;padding:16px 18px 12px;border-bottom:1px solid var(--linha)}
+  #ifm-admin-panel .ifm-topo-texto{flex:1;min-width:0}
+  #ifm-admin-title{font-size:20px;line-height:1.25;font-weight:700;color:var(--texto);margin:0;overflow-wrap:anywhere}
+  #ifm-admin-title:focus{outline:none}
+  #ifm-admin-sub{font-size:13px;color:var(--suave);margin-top:3px}
+  #ifm-admin-panel .ifm-x{flex:none;width:38px;height:38px;border:0;border-radius:10px;background:var(--superficie);color:var(--texto);font-size:20px;line-height:1;cursor:pointer}
+  #ifm-admin-panel .ifm-x:hover{background:var(--linha)}
+  #ifm-admin-panel .ifm-aviso{margin:0 0 14px;padding:9px 12px;border-radius:10px;background:var(--aviso);color:var(--aviso-texto);font-size:12.5px;line-height:1.4}
+  #ifm-admin-panel .ifm-corpo{flex:1;min-height:0;overflow-y:auto;padding:18px;overscroll-behavior:contain}
+  #ifm-admin-panel .ifm-oculto{display:none!important}
+
+  #ifm-admin-panel .ifm-escolhas{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+  #ifm-admin-panel .ifm-escolha{display:block;text-align:left;border:1.5px solid var(--linha);border-radius:12px;background:var(--papel);color:var(--texto);padding:16px;cursor:pointer}
+  #ifm-admin-panel .ifm-escolha:hover{border-color:var(--verde);background:var(--verde-claro)}
+  #ifm-admin-panel .ifm-escolha b{display:block;font-size:16px;margin-bottom:4px;color:var(--texto)}
+  #ifm-admin-panel .ifm-escolha span{font-size:13px;color:var(--suave);line-height:1.4}
+
+  #ifm-admin-panel .ifm-busca-linha{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  #ifm-admin-panel .ifm-busca-linha input{flex:1 1 220px}
+  #ifm-admin-panel .ifm-filtros{display:flex;gap:6px;flex-wrap:wrap}
+  #ifm-admin-panel .ifm-chip{border:1px solid var(--linha);background:var(--papel);color:var(--texto);border-radius:999px;padding:6px 13px;font-size:13px;cursor:pointer}
+  #ifm-admin-panel .ifm-chip[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff;font-weight:700}
+  #ifm-admin-panel .ifm-contagem{font-size:13px;color:var(--suave);margin:0 0 8px}
+  #ifm-admin-panel .ifm-lista{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  #ifm-admin-panel .ifm-lista li{margin:0;padding:0}
+  #ifm-admin-panel .ifm-sala{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--linha);border-radius:10px;background:var(--papel);color:var(--texto);padding:10px 12px;cursor:pointer;font-size:14.5px}
+  #ifm-admin-panel .ifm-sala:hover{border-color:var(--verde);background:var(--verde-claro)}
+  #ifm-admin-panel .ifm-sala-nome{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+  #ifm-admin-panel .ifm-tag{flex:none;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--superficie);color:var(--suave);border:1px solid var(--linha)}
+  #ifm-admin-panel .ifm-tag-terreo{background:rgba(31,122,58,.14);color:var(--verde-escuro);border-color:rgba(31,122,58,.35)}
+  #ifm-admin-panel .ifm-tag-primeiro{background:rgba(11,107,203,.13);color:var(--foco);border-color:rgba(11,107,203,.35)}
+  #ifm-admin-panel .ifm-tag-recorte{background:var(--aviso);color:var(--aviso-texto);border-color:rgba(160,120,0,.4)}
+  #ifm-admin-panel .ifm-vazio{padding:22px 10px;text-align:center;color:var(--suave);font-size:14px}
+
+  #ifm-admin-panel fieldset.ifm-bloco{min-width:0;margin:0 0 16px;padding:14px 14px 16px;border:1px solid var(--linha);border-radius:12px;background:var(--papel)}
+  #ifm-admin-panel fieldset.ifm-bloco>legend{padding:0 8px;font-size:15px;font-weight:700;color:var(--texto)}
+  #ifm-admin-panel .ifm-dica{font-size:12.5px;color:var(--suave);line-height:1.4;margin:0 0 10px}
+  #ifm-admin-panel .ifm-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+  #ifm-admin-panel .ifm-grade.largo{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  #ifm-admin-panel .ifm-campo{display:block;min-width:0}
+  #ifm-admin-panel .ifm-campo>span{display:block;font-size:13px;font-weight:600;margin-bottom:4px;color:var(--texto)}
+  #ifm-admin-panel input[type=text],#ifm-admin-panel input[type=number],#ifm-admin-panel input[type=search],#ifm-admin-panel textarea,#ifm-admin-panel select{
+    width:100%;min-height:40px;padding:8px 10px;border:1px solid #8a968d;border-radius:8px;background:var(--papel);color:var(--texto);font-size:14.5px}
+  #ifm-admin-panel textarea{resize:vertical;line-height:1.4}
+  #ifm-admin-panel [aria-invalid=true]{border-color:var(--perigo);box-shadow:0 0 0 1px var(--perigo)}
+
+  #ifm-admin-panel .ifm-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:10px;padding:9px 16px;min-height:40px;font-size:14.5px;font-weight:700;cursor:pointer}
+  #ifm-admin-panel .ifm-verde{background:var(--verde);color:#fff}
+  #ifm-admin-panel .ifm-verde:hover{background:var(--verde-escuro)}
+  #ifm-admin-panel .ifm-neutro{background:var(--superficie);color:var(--texto);border-color:var(--linha)}
+  #ifm-admin-panel .ifm-neutro:hover{background:var(--linha)}
+  #ifm-admin-panel .ifm-perigo{background:var(--papel);color:var(--perigo);border-color:var(--perigo)}
+  #ifm-admin-panel .ifm-perigo:hover{background:var(--perigo-claro)}
+  #ifm-admin-panel .ifm-mini{min-height:34px;padding:5px 11px;font-size:13px}
+  #ifm-admin-panel fieldset.ifm-bordas{min-width:0;margin:12px 0 0;padding:8px 12px 10px;border:1px solid var(--linha);border-radius:10px}
+  #ifm-admin-panel fieldset.ifm-bordas>legend{padding:0 6px;font-size:13px;font-weight:600;color:var(--texto)}
+  #ifm-admin-panel .ifm-bordas-lista{display:flex;flex-wrap:wrap;gap:4px 16px}
+  #ifm-admin-panel .ifm-check{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;min-height:30px;color:var(--texto)}
+  #ifm-admin-panel .ifm-check input{width:18px;height:18px;margin:0;flex:none}
+
+  #ifm-admin-panel .ifm-seg{display:inline-flex;border:1px solid var(--linha);border-radius:10px;overflow:hidden;margin-bottom:12px;max-width:100%}
+  #ifm-admin-panel .ifm-seg button{border:0;background:var(--papel);color:var(--texto);padding:8px 14px;font-size:13.5px;cursor:pointer}
+  #ifm-admin-panel .ifm-seg button+button{border-left:1px solid var(--linha)}
+  #ifm-admin-panel .ifm-seg button[aria-selected=true],#ifm-admin-panel .ifm-seg button[aria-pressed=true]{background:var(--verde);color:#fff;font-weight:700}
+  #ifm-admin-panel .ifm-seg .ifm-ponto::after{content:'';display:inline-block;width:7px;height:7px;margin-left:7px;border-radius:50%;background:currentColor;opacity:.75}
+
+  #ifm-admin-panel .ifm-linha-h{display:grid;grid-template-columns:minmax(90px,1fr) minmax(140px,2fr) auto;gap:8px;align-items:end;margin-bottom:8px}
+  #ifm-admin-panel .ifm-curso{border:1px solid var(--linha);border-radius:10px;padding:12px;margin-bottom:12px;background:var(--superficie)}
+  #ifm-admin-panel .ifm-curso-topo{display:flex;gap:8px;align-items:end;margin-bottom:10px}
+  #ifm-admin-panel .ifm-curso-topo .ifm-campo{flex:1}
+  #ifm-admin-panel .ifm-acoes-linha{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+
+  #ifm-admin-panel .ifm-geo{border:1px solid var(--linha);border-radius:10px;padding:12px;margin-bottom:12px;background:var(--superficie)}
+  #ifm-admin-panel .ifm-geo-topo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px}
+  #ifm-admin-panel .ifm-geo-titulo{font-size:14px;font-weight:700;color:var(--texto);margin:0}
+  #ifm-admin-panel .ifm-geo-corpo{display:flex;gap:14px;align-items:flex-start}
+  #ifm-admin-panel .ifm-prev-caixa{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+  /* Miniatura do mapa: mesmas cores do mapa de verdade (não muda no modo escuro). */
+  #ifm-admin-panel .ifm-mm{position:relative;flex:none;overflow:hidden;background:#fff;border:1.5px solid var(--linha);border-radius:4px}
+  #ifm-admin-panel .ifm-mm i{position:absolute;display:block;box-sizing:border-box}
+  #ifm-admin-panel .ifm-mm-corredor{background:#e7e693}
+  #ifm-admin-panel .ifm-mm-sala{background:#faf8c0;border:1px solid #111}
+  #ifm-admin-panel .ifm-mm-escada{background:#e7e693 url("imagens/escada.png") center/100% 100% no-repeat}
+  #ifm-admin-panel .ifm-mm-p-h{height:0!important;border-top:1px solid #111}
+  #ifm-admin-panel .ifm-mm-p-v{width:0!important;border-left:1px solid #111}
+  #ifm-admin-panel .ifm-mm-botao{background:#cdeccd;border:1px solid #5aa874;border-radius:3px}
+  #ifm-admin-panel .ifm-mm-alvo,#ifm-admin-panel .ifm-mm-alvo2{min-width:5px;min-height:5px;z-index:5}
+  #ifm-admin-panel .ifm-mm-alvo{background:rgba(0,235,80,.45);border:1.5px solid rgba(0,190,60,.95);border-radius:1px}   /* translúcido: o que está embaixo continua visível */
+  #ifm-admin-panel .ifm-mm-alvo2{background:#32cd3240;border:1.5px dashed #1f7a3a;border-radius:3px}
+  #ifm-admin-panel .ifm-mm-legenda{max-width:280px;font-size:12px;line-height:1.35;text-align:center;color:var(--suave)}
+  #ifm-admin-panel .ifm-geo-campos{flex:1;min-width:0}
+  #ifm-admin-panel .ifm-geo-campos .ifm-grade{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+  #ifm-admin-panel .ifm-geo-vazio{font-size:13.5px;color:var(--suave);margin:0 0 8px}
+
+  #ifm-admin-panel footer.ifm-rodape{border-top:1px solid var(--linha);padding:12px 18px;background:var(--papel)}
+  #ifm-admin-panel .ifm-rodape-botoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  #ifm-admin-panel .ifm-rodape-botoes .ifm-espaco{flex:1}
+  #ifm-admin-message,#ifm-element-msg{margin-bottom:10px;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.45;background:var(--superficie);color:var(--texto);border:1px solid var(--linha)}
+  #ifm-admin-message.erro,#ifm-element-msg.erro{background:var(--perigo-claro);border-color:var(--perigo);color:var(--texto)}
+  #ifm-admin-message.ok,#ifm-element-msg.ok{background:var(--verde-claro);border-color:var(--verde)}
+  #ifm-element-msg{margin-bottom:12px}
+  #ifm-element-msg:focus{outline:none}
+  #ifm-admin-message ul{margin:6px 0 0 18px;padding:0}
+  #ifm-admin-message details{margin-top:8px}
+  #ifm-admin-message pre{max-height:180px;overflow:auto;margin-top:6px;padding:8px;border-radius:8px;background:var(--papel);font:12px/1.4 Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+
+  @media(max-width:620px){
+    #ifm-admin-panel{padding:0;align-items:stretch}
+    #ifm-admin-card{max-width:none;border-radius:0}
+    #ifm-admin-panel .ifm-corpo{padding:14px}
+    #ifm-admin-panel .ifm-geo-corpo{flex-direction:column}
+    #ifm-admin-panel .ifm-prev-caixa{align-self:center}
+    #ifm-admin-panel .ifm-linha-h{grid-template-columns:1fr}
+    #ifm-admin-panel .ifm-rodape-botoes .ifm-espaco{display:none}
+    #ifm-admin-panel .ifm-rodape-botoes .ifm-btn{flex:1 1 140px}
+  }
+  @media(prefers-reduced-motion:no-preference){#ifm-admin-card{animation:ifm-entra .18s ease-out}}
+  @keyframes ifm-entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  `;
+  const style = document.createElement('style');
+  style.textContent = css;
+  document.head.appendChild(style);
+
+  /* ---------- HTML ---------- */
+  const editBtn = document.createElement('button');
+  editBtn.id = 'ifm-admin-edit';
+  editBtn.type = 'button';
+  editBtn.innerHTML = '⋮';
+  editBtn.setAttribute('aria-label', 'Opções administrativas');
+  editBtn.title = 'Opções administrativas';
+  document.body.appendChild(editBtn);
+
+  const panel = document.createElement('div');
+  panel.id = 'ifm-admin-panel';
+  panel.innerHTML = `
+    <section id="ifm-admin-card" role="dialog" aria-modal="true" aria-labelledby="ifm-admin-title">
+      <header class="ifm-topo">
+        <button type="button" id="ifm-admin-back" class="ifm-x ifm-oculto" aria-label="Voltar" title="Voltar">←</button>
+        <div class="ifm-topo-texto">
+          <h2 id="ifm-admin-title" tabindex="-1">Área administrativa</h2>
+          <div id="ifm-admin-sub"></div>
+        </div>
+        <button type="button" id="ifm-admin-close" class="ifm-x" aria-label="Fechar">✕</button>
+      </header>
+      <div class="ifm-corpo" id="ifm-admin-corpo">
+        <p class="ifm-aviso">Acesso restrito a e-mails autorizados. As alterações são compartilhadas pelo Supabase quando a integração estiver configurada.</p>
+        <div id="ifm-admin-menu" class="ifm-escolhas">
+          <button type="button" id="ifm-edit-existing" class="ifm-escolha"><b>Editar sala existente</b><span>Altere textos, horários e a posição de uma sala já cadastrada.</span></button>
+          <button type="button" id="ifm-create-new" class="ifm-escolha"><b>Criar uma nova sala</b><span>Cadastre uma sala que ainda não existe no mapa.</span></button>
+          <button type="button" id="ifm-edit-corridor" class="ifm-escolha"><b>Editar corredores</b><span>Altere corredores já cadastrados no mapa.</span></button>
+          <button type="button" id="ifm-create-corridor" class="ifm-escolha"><b>Criar corredor</b><span>Adicione um corredor ao mapa.</span></button>
+          <button type="button" id="ifm-edit-wall" class="ifm-escolha"><b>Editar paredes</b><span>Altere paredes já cadastradas no mapa.</span></button>
+          <button type="button" id="ifm-create-wall" class="ifm-escolha"><b>Criar parede</b><span>Adicione uma parede ao mapa.</span></button>
+          <button type="button" id="ifm-manage-users" class="ifm-escolha"><b>Gerenciar e-mails autorizados</b><span>Disponível apenas para administradoras.</span></button>
+          <button type="button" id="ifm-factory-reset" class="ifm-escolha" style="border-color:#b3261e"><b>Voltar às configurações de fábrica — IFMA 2025</b><span>Descarta todas as alterações administrativas compartilhadas e restaura a configuração original dos arquivos do projeto.</span></button>
+          <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão administrativa neste dispositivo.</span></button>
+        </div>
+
+        <div id="ifm-admin-search" class="ifm-oculto">
+          <div class="ifm-busca-linha">
+            <label class="ifm-campo" style="flex:1 1 220px"><span>Nome da sala</span><input id="ifm-room-search" type="search" placeholder="Digite o nome ou o bloco…" autocomplete="off"></label>
+          </div>
+          <div class="ifm-filtros" id="ifm-filtros" role="group" aria-label="Filtrar por andar" style="margin-bottom:12px">
+            <button type="button" class="ifm-chip" data-andar="" aria-pressed="true">Todas</button>
+            <button type="button" class="ifm-chip" data-andar="terreo" aria-pressed="false">Térreo</button>
+            <button type="button" class="ifm-chip" data-andar="primeiro" aria-pressed="false">1º andar</button>
+          </div>
+          <p class="ifm-contagem" id="ifm-room-count" aria-live="polite"></p>
+          <ul id="ifm-room-results" class="ifm-lista"></ul>
+        </div>
+
+        <form id="ifm-admin-form" class="ifm-oculto" novalidate>
+          <fieldset class="ifm-bloco">
+            <legend>Identificação</legend>
+            <div class="ifm-grade largo">
+              <label class="ifm-campo"><span>Nome da sala</span><textarea id="ifm-name" rows="2" data-f="nome" required aria-describedby="ifm-name-dica"></textarea><small id="ifm-name-dica" class="ifm-dica">Dica: aperte Enter para quebrar o nome em mais de uma linha. A quebra aparece só nos botões verdes do mapa; na janela da sala e na pesquisa o nome fica em uma linha.</small></label>
+              <label class="ifm-campo"><span>Local (texto mostrado na janela da sala)</span><input id="ifm-local" type="text" data-f="local" placeholder="Ex.: Sala 41 - Bloco A - Térreo"></label>
+            </div>
+          </fieldset>
+          <fieldset class="ifm-bloco">
+            <legend>Descrição e equipamentos</legend>
+            <div class="ifm-grade largo">
+              <label class="ifm-campo"><span>Descrição</span><textarea id="ifm-description" rows="4" data-f="descricao"></textarea></label>
+              <label class="ifm-campo"><span>Objetos/equipamentos</span><textarea id="ifm-equipment" rows="4" data-f="equipamentos"></textarea></label>
+              <label class="ifm-campo"><span>Observação (opcional)</span><textarea id="ifm-observation" rows="4" data-f="observacao"></textarea></label>
+            </div>
+          </fieldset>
+          <fieldset class="ifm-bloco">
+            <legend>Horários de funcionamento</legend>
+            <div class="ifm-seg" id="ifm-hora-tipo" role="group" aria-label="Tipo de horário">
+              <button type="button" data-tipo="geral" aria-pressed="true">Horário simples</button>
+              <button type="button" data-tipo="cursos" aria-pressed="false">Por curso/turma</button>
+            </div>
+            <p class="ifm-dica" id="ifm-hora-dica"></p>
+            <div id="ifm-hours"></div>
+          </fieldset>
+          <fieldset class="ifm-bloco">
+            <legend>Posição no mapa</legend>
+            <div class="ifm-seg" id="ifm-abas" role="tablist" aria-label="Mapa">
+              <button type="button" role="tab" data-aba="terreo" aria-selected="true">Térreo</button>
+              <button type="button" role="tab" data-aba="primeiro" aria-selected="false">1º andar</button>
+            </div>
+            <div id="ifm-geo"></div>
+          </fieldset>
+        </form>
+      </div>
+
+      <footer class="ifm-rodape ifm-oculto" id="ifm-admin-rodape">
+        <div id="ifm-admin-message" role="status" class="ifm-oculto"></div>
+        <div class="ifm-rodape-botoes">
+          <button type="submit" form="ifm-admin-form" class="ifm-btn ifm-verde" id="ifm-save">Salvar</button>
+          
+          <span class="ifm-espaco"></span>
+          <button type="button" id="ifm-delete" class="ifm-btn ifm-perigo">Deletar sala</button>
+        </div>
+      </footer>
+    </section>`;
+
+  document.body.appendChild(panel);
+
+  // Camada de autenticação Google: o botão administrativo continua visível,
+  // mas o editor só abre após validação no Supabase e conferência da allowlist.
+  const authBox = document.createElement('div');
+  authBox.id = 'ifm-auth-box';
+  authBox.style.cssText = 'position:fixed;inset:0;z-index:3000;background:#000a;display:none;align-items:center;justify-content:center;padding:18px;font-family:Segoe UI,Arial,sans-serif';
+  authBox.innerHTML = `<section style="background:#fff;color:#18221b;border-radius:16px;padding:24px;max-width:430px;width:100%;box-shadow:0 18px 50px #0006"><h2 style="margin:0 0 8px">Acesso administrativo</h2><p id="ifm-auth-message">Entre com sua conta Google autorizada do IFMA.</p><button id="ifm-google-login" type="button" style="width:100%;padding:12px;border:0;border-radius:9px;background:#1f7a3a;color:white;font-weight:700">Entrar com Google</button><button id="ifm-auth-close" type="button" style="margin-top:10px;width:100%;padding:10px;border:1px solid #aaa;border-radius:9px;background:white">Cancelar</button></section>`;
+  document.body.appendChild(authBox);
+  const authMsg = authBox.querySelector('#ifm-auth-message');
+  function mostrarLogin(msg) { authMsg.textContent = msg || 'Entre com sua conta Google autorizada do IFMA.'; authBox.style.display = 'flex'; }
+  authBox.querySelector('#ifm-auth-close').addEventListener('click', () => authBox.style.display = 'none');
+  authBox.querySelector('#ifm-google-login').addEventListener('click', async () => {
+    const c = window.IFM_SUPABASE_CLIENT;
+    if (!c) { authMsg.textContent = 'Integração ainda não configurada. Siga o tutorial SUPABASE-E-LOGIN.md e preencha js/supabase-config.js.'; return; }
+    authMsg.textContent = 'Redirecionando para o Google…';
+    const { error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href } });
+    if (error) authMsg.textContent = 'Não foi possível iniciar o login: ' + error.message;
+  });
+  window.addEventListener('ifm:notice', e => { if (e.detail) { authMsg.textContent = e.detail; } });
+  window.addEventListener('ifm:authorized', () => {
+    const estavaAguardandoLogin = authBox.style.display === 'flex';
+    const adminOnly = window.IFM_AUTH_ROLE !== 'admin';
+    const manage = document.getElementById('ifm-manage-users');
+    const reset = document.getElementById('ifm-factory-reset');
+    if (manage) manage.style.display = adminOnly ? 'none' : '';
+    if (reset) reset.style.display = adminOnly ? 'none' : '';
+    authBox.style.display = 'none';
+    if (window.IFM_AUTH_USER) { authMsg.textContent = 'Acesso autorizado.'; }
+    if (estavaAguardandoLogin) { abrirDepoisDoLogin = true; editBtn.click(); }
+  });
+  let abrirDepoisDoLogin = false;
+  editBtn.addEventListener('click', e => {
+    if (abrirDepoisDoLogin) { abrirDepoisDoLogin = false; return; }
+    if (!window.IFM_AUTH_USER || !window.IFM_AUTH_ROLE) {
+      e.stopImmediatePropagation(); e.preventDefault();
+      mostrarLogin(window.IFM_AUTH_USER ? 'Verificando autorização da conta…' : 'Entre com sua conta Google autorizada.');
+      if (window.IFM_AUTH_USER) window.dispatchEvent(new CustomEvent('ifm:auth-change'));
+    }
+  }, true);
+  window.addEventListener('ifm:auth-change', () => {
+    if (!window.IFM_AUTH_USER) authMsg.textContent = 'Entre com sua conta Google autorizada.';
+  });
+
+  const $ = id => document.getElementById(id);
+
+  /* ---------- Leitura dos dados do site ---------- */
+  // Mesma normalização de pesquisa.js (normalizar) + "Lab." = "Laboratório",
+  // porque alguns botões do mapa usam a forma abreviada.
+  const norm = t => String(t == null ? '' : t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\blab\.\s*/g, 'laboratorio ').replace(/[\/\\]+/g, ' ').replace(/\n/g, ' ').replace(/\s+/g, ' ').trim();
+  // Quebra vira espaço, exceto logo depois de "/" ou "-" colados na palavra ("AEE/\nNAPNE" -> "AEE/NAPNE"); igual a ifmNomeEmUmaLinha (pesquisa.js).
+  const limpa = t => String(t == null ? '' : t).replace(/(\S)([\/-])[ \t]*\n\s*/g, '$1$2').replace(/\s*\n\s*/g, ' ').trim();
+
+  const FONTES = [
+    { chave: 'salasTerreo', arq: 'js/quadradinhos_terreo.js', nome: 'salasTerreo' },
+    { chave: 'quadradinhosDosPopups', arq: 'js/quadradinhos_recortes_terreo.js', nome: 'quadradinhosDosPopups' },
+    { chave: 'botoesDosPopups', arq: 'js/botoes_verdes_recortes_terreo.js', nome: 'botoesDosPopups' },
+    { chave: 'proporcaoRecortes', arq: 'js/botoes_verdes_recortes_terreo.js', nome: 'proporcaoRecortes' },
+    { chave: 'salasPrimeiroAndar', arq: 'js/quadradinhos_primeiro_andar.js', nome: 'salasPrimeiroAndar' },
+    { chave: 'botoesPrimeiroAndar', arq: 'js/botoes_verdes_primeiro_andar.js', nome: 'botoes1andar' },
+    { chave: 'paredesTerreo', arq: 'js/paredes_terreo.js', nome: 'paredesTerreo' },
+    { chave: 'paredesPrimeiroAndar', arq: 'js/paredes_primeiro_andar.js', nome: 'paredesPrimeiroAndar' },
+    { chave: 'paredesDosPopups', arq: 'js/paredes_recortes_terreo.js', nome: 'paredesDosPopups' }
+  ];
+
+  // Extrai o texto do literal (array/objeto) de "const NOME = ..." sem executar o arquivo.
+  function extrairLiteral(txt, nome) {
+    const m = new RegExp('(?:const|let|var)\\s+' + nome + '\\s*=\\s*').exec(txt);
+    if (!m) return null;
+    let i = m.index + m[0].length;
+    const ini = i;
+    if (txt[i] !== '[' && txt[i] !== '{') return null;
+    let prof = 0, aspas = '';
+    for (; i < txt.length; i++) {
+      const c = txt[i], n = txt[i + 1];
+      if (aspas) { if (c === '\\') i++; else if (c === aspas) aspas = ''; continue; }
+      if (c === '"' || c === "'" || c === '`') { aspas = c; continue; }
+      if (c === '/' && n === '/') { while (i < txt.length && txt[i] !== '\n') i++; continue; }
+      if (c === '/' && n === '*') { i = txt.indexOf('*/', i + 2); if (i < 0) return null; i++; continue; }
+      if (c === '[' || c === '{') prof++;
+      else if (c === ']' || c === '}') { prof--; if (prof === 0) return txt.slice(ini, i + 1); }
+    }
+    return null;
+  }
+
+  // Troca o nome antigo de uma sala pelo novo em TODAS as fontes lidas (lista de pesquisa,
+  // dados, quadradinhos e botões do mapa). Os itens dos mapas ficam em arrays (salasTerreo,
+  // botoesPrimeiroAndar…) ou em objetos de arrays, um por pop-up (botoesDosPopups…).
+  function renomearNasFontes(dados, antigo, novo) {
+    const ka = norm(antigo);
+    if (!ka || ka === norm(novo)) return;
+    if (dados.dadosSalas) Object.keys(dados.dadosSalas).forEach(n => { if (norm(n) === ka) delete dados.dadosSalas[n]; });
+    if (Array.isArray(dados.listaPesquisa)) dados.listaPesquisa = dados.listaPesquisa.filter(n => norm(n) !== ka);
+    const trocar = o => { if (o && typeof o === 'object' && norm(o.pesquisa || o.nome) === ka) { o.nome = novo; if (o.pesquisa) o.pesquisa = novo; } };
+    ['salasTerreo', 'salasPrimeiroAndar', 'botoesPrimeiroAndar', 'quadradinhosDosPopups', 'botoesDosPopups'].forEach(chave => {
+      const f = dados[chave];
+      if (Array.isArray(f)) f.forEach(trocar);
+      else if (f && typeof f === 'object') Object.keys(f).forEach(g => { if (Array.isArray(f[g])) f[g].forEach(trocar); });
+    });
+  }
+
+  let fontesPromessa = null;
+  function carregarFontes() {
+    if (fontesPromessa) return fontesPromessa;
+    fontesPromessa = (async () => {
+      const dados = Object.assign({}, window.IFMAdminSource || {});
+      let parcial = false;
+      const porArquivo = {};
+      FONTES.forEach(f => { if (dados[f.chave] === undefined) (porArquivo[f.arq] = porArquivo[f.arq] || []).push(f); });
+      for (const arq of Object.keys(porArquivo)) {
+        try {
+          const r = await fetch(arq);
+          if (!r.ok) throw new Error(r.status);
+          const txt = await r.text();
+          porArquivo[arq].forEach(f => {
+            const lit = extrairLiteral(txt, f.nome);
+            if (lit) dados[f.chave] = new Function('"use strict";return (' + lit + ');')();
+            else parcial = true;
+          });
+        } catch (e) { parcial = true; }
+      }
+      // As renomeações só podem ser aplicadas DEPOIS de carregar todas as fontes: os arquivos que
+      // não estão na página aberta (ex.: o 1º andar, estando no térreo) chegam com o nome original.
+      try {
+        const saved = JSON.parse(localStorage.getItem('ifm-admin-room-overrides') || '{}');
+        dados.dadosSalas = dados.dadosSalas || {};
+        const vivos = new Set(Object.keys(saved).map(norm));
+        Object.keys(saved).forEach(k => {
+          const value = saved[k] || {};
+          if (value._renamedFrom && !vivos.has(norm(value._renamedFrom))) renomearNasFontes(dados, value._renamedFrom, value.nome || k);
+          dados.dadosSalas[k] = value;
+        });
+      } catch (_) {}
+      return { dados, parcial };
+    })();
+    return fontesPromessa;
+  }
+
+  const CATS = {
+    terreoSq: { aba: 'terreo', titulo: 'Quadradinho no mapa geral do térreo', popup: false, botao: false, ratio: [2047, 2400] },
+    popupSq: { aba: 'terreo', titulo: 'Quadradinho dentro do pop-up (recorte do térreo)', popup: true, botao: false },
+    popupBtn: { aba: 'terreo', titulo: 'Botão verde dentro do pop-up', popup: true, botao: true },
+    primSq: { aba: 'primeiro', titulo: 'Quadradinho no mapa do 1º andar', popup: false, botao: false, ratio: [3375, 6000] },
+    primBtn: { aba: 'primeiro', titulo: 'Botão verde no mapa do 1º andar', popup: false, botao: true, ratio: [3375, 6000] }
+  };
+  const ORDEM_CATS = ['terreoSq', 'popupSq', 'popupBtn', 'primSq', 'primBtn'];
+  const POPUP_NOMES = { cineteatro: 'Cine Teatro', biblioteca: 'Biblioteca', blocoAeB: 'Bloco A e B', blocoCeD: 'Bloco C e D', refeitorio: 'Refeitório', quadra: 'Quadra e piscina', hall: 'Hall', cantina: 'Cantina' };
+  const popupId = k => String(k).replace(/^.*\//, '').replace(/\.png$/i, '');
+  const popupRotulo = k => POPUP_NOMES[popupId(k)] || popupId(k);
+
+  let D = {};          // dados lidos do site
+  let indicePronto = false;   // true depois que montarIndice() rodou ao menos uma vez
+  let salas = [];      // índice de salas (uma por nome normalizado)
+  let avisoParcial = false;
+
+  function montarIndice() {
+    const mapa = new Map();
+    const obter = nome => {
+      const k = norm(nome);
+      if (!k) return null;
+      let r = mapa.get(k);
+      if (!r) { r = { chave: k, nome: limpa(nome), dados: null, geo: { terreoSq: [], popupSq: [], popupBtn: [], primSq: [], primBtn: [] } }; mapa.set(k, r); }
+      return r;
+    };
+    Object.keys(D.dadosSalas || {}).forEach(n => { const r = obter(n); r.nome = n; r.dados = D.dadosSalas[n]; });
+    (D.listaPesquisa || []).forEach(n => obter(n));
+    const add = (cat, o, popup) => {
+      if (!o || o.cor === 'escura') return;       // corredores não são salas editáveis
+      const r = obter(o.pesquisa || o.nome);
+      if (!r) return;
+      const g = { popup: popup || '', x: o.x, y: o.y, w: o.w, h: o.h, fs: o.fs };
+      if (o.semBorda) g.semBorda = [].concat(o.semBorda);   // bordas já retiradas no arquivo-fonte
+      r.geo[cat].push(g);
+    };
+    (D.salasTerreo || []).forEach(o => add('terreoSq', o));
+    Object.keys(D.quadradinhosDosPopups || {}).forEach(k => D.quadradinhosDosPopups[k].forEach(o => add('popupSq', o, k)));
+    Object.keys(D.botoesDosPopups || {}).forEach(k => D.botoesDosPopups[k].forEach(o => add('popupBtn', o, k)));
+    (D.salasPrimeiroAndar || []).forEach(o => add('primSq', o));
+    (D.botoesPrimeiroAndar || []).forEach(o => add('primBtn', o));
+    // Posições já salvas pelo editor valem mais que as do arquivo-fonte; sem isso,
+    // ao reabrir a sala o formulário voltava às posições originais.
+    mapa.forEach(r => {
+      const pos = r.dados && r.dados.posicoes;
+      if (pos) ORDEM_CATS.forEach(c => { if (Array.isArray(pos[c])) r.geo[c] = pos[c].map(o => Object.assign({}, o)); });
+    });
+    salas = [...mapa.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    salas.forEach(r => { r.andares = andaresDe(r); });
+    indicePronto = true;
+  }
+
+  function andaresDe(r) {
+    const a = [];
+    if (r.geo.terreoSq.length || r.geo.popupSq.length || r.geo.popupBtn.length) a.push('terreo');
+    if (r.geo.primSq.length || r.geo.primBtn.length) a.push('primeiro');
+    if (!a.length) {
+      const l = norm(r.dados && r.dados.local);
+      if (/\b1\s*(o|º|°)?\s*andar\b|primeiro andar/.test(l.replace(/[º°]/g, 'o')) || /1o andar/.test(l)) a.push('primeiro');
+      else if (l.includes('terreo')) a.push('terreo');
+    }
+    return a;
+  }
+
+  const popupsDisponiveis = () => {
+    const ks = new Set([...Object.keys(D.quadradinhosDosPopups || {}), ...Object.keys(D.botoesDosPopups || {}), ...Object.keys(D.proporcaoRecortes || {})]);
+    return [...ks];
+  };
+  function razaoDe(cat, popup) {
+    if (CATS[cat].ratio) return CATS[cat].ratio;
+    const txt = (D.proporcaoRecortes || {})[popup];
+    const m = txt && /([\d.]+)\s*\/\s*([\d.]+)/.exec(txt);
+    return m ? [parseFloat(m[1]), parseFloat(m[2])] : [1, 1];
+  }
+
+  /* ---------- Modelo do formulário ---------- */
+  let modo = '';          // 'edit' | 'create'
+  let sala = null;        // entrada de `salas` em edição
+  let modelo = null;      // cópia editável
+  let original = '';      // JSON do modelo ao abrir (para detectar mudanças)
+  let idx = {};           // item selecionado em cada categoria
+  let abaAtual = 'terreo';
+  let filtroAndar = '';
+
+  function horariosDe(d) {
+    if (Array.isArray(d.cursos) && d.cursos.length) {
+      return { tipo: 'cursos', linhas: [], cursos: d.cursos.map(c => ({ nome: c.nome || '', linhas: Object.keys(c.horarios || {}).map(k => ({ k, v: String(c.horarios[k]) })) })) };
+    }
+    return { tipo: 'geral', linhas: Object.keys(d.horarios || {}).map(k => ({ k, v: String(d.horarios[k]) })), cursos: [] };
+  }
+  function modeloDe(r) {
+    const d = (r && r.dados) || {};
+    const m = { nome: r ? ((r.dados && r.dados.nomeBotao) || r.nome) : '', local: d.local || '', descricao: d.descricao || '', equipamentos: d.equipamentos || '', observacao: d.observacoes || d.observacao || '', horarios: horariosDe(d), geo: {} };
+    ORDEM_CATS.forEach(c => { m.geo[c] = r ? r.geo[c].map(o => Object.assign({}, o)) : []; });
+    return m;
+  }
+  const padraoGeo = cat => {
+    const c = CATS[cat];
+    const o = c.botao ? { x: 50, y: 50, w: 10, h: 4, fs: 2 } : { x: 0, y: 0, w: 10, h: 10 };
+    o.popup = c.popup ? (popupsDisponiveis()[0] || '') : '';
+    return o;
+  };
+
+  /* ---------- Navegação entre telas ---------- */
+  let ultimoFoco = null, overflowAnterior = '', telaAtual = 'ifm-admin-menu';
+  function mostrar(tela) {
+    const ee = $('ifm-element-editor'); if (ee) ee.classList.add('ifm-oculto');
+    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form'].forEach(id => $(id).classList.add('ifm-oculto'));
+    $(tela).classList.remove('ifm-oculto');
+    $('ifm-admin-rodape').classList.toggle('ifm-oculto', tela !== 'ifm-admin-form');
+    mensagem('');
+    const t = $('ifm-admin-title'), sub = $('ifm-admin-sub');
+    if (tela === 'ifm-admin-menu') { t.textContent = 'Área administrativa'; sub.textContent = 'O que você quer fazer?'; }
+    else if (tela === 'ifm-admin-search') { t.textContent = 'Editar sala existente'; sub.textContent = 'Escolha a sala que será editada.'; }
+    else { t.textContent = modo === 'edit' ? 'Editar sala: ' + (sala ? sala.nome : '') : 'Criar uma nova sala'; sub.textContent = modo === 'edit' ? 'As alterações só valem depois de salvar.' : 'Preencha os dados da nova sala.'; }
+    $('ifm-delete').classList.toggle('ifm-oculto', modo !== 'edit');
+    telaAtual = tela;
+    configurarVoltar(tela === 'ifm-admin-menu' ? '' : (tela === 'ifm-admin-form' && modo === 'edit') ? 'Voltar para a lista de salas' : 'Voltar ao menu');
+    $('ifm-admin-corpo').scrollTop = 0;
+    t.focus();
+  }
+  // Mostra/esconde o botão "←" do cabeçalho (rotulo vazio = esconder).
+  function configurarVoltar(rotulo) {
+    const b = $('ifm-admin-back');
+    b.classList.toggle('ifm-oculto', !rotulo);
+    if (rotulo) { b.setAttribute('aria-label', rotulo); b.title = rotulo; }
+  }
+  function abrir() {
+    ultimoFoco = document.activeElement;
+    overflowAnterior = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
+    panel.classList.add('aberto');
+    editBtn.style.display = 'none';
+    modo = ''; sala = null;
+    mostrar('ifm-admin-menu');
+    carregarFontes().then(r => { D = r.dados; avisoParcial = r.parcial; montarIndice(); });
+  }
+  function fechar() {
+    panel.classList.remove('aberto');
+    document.documentElement.style.overflow = overflowAnterior;
+    sincronizarBotao();
+    if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus();
+  }
+  const sujo = () => !$('ifm-admin-form').classList.contains('ifm-oculto') && modelo && JSON.stringify(modelo) !== original;
+  const confirmarDescarte = () => !sujo() || window.confirm('Você tem alterações que ainda não foram salvas. Descartar e sair?');
+  function tentarFechar() { if (confirmarDescarte()) fechar(); }
+  function voltar() {
+    if (telaAtual === 'ifm-element-editor') {
+      if (elementoModo === 'edit' && elementoEmForm) elementoListar(); else mostrar('ifm-admin-menu');
+      return;
+    }
+    if (!confirmarDescarte()) return;
+    if (telaAtual === 'ifm-admin-form' && modo === 'edit') { mostrar('ifm-admin-search'); $('ifm-room-search').focus(); }
+    else mostrar('ifm-admin-menu');
+  }
+
+  editBtn.addEventListener('click', abrir);
+
+  // Administradoras podem autorizar e revogar outros endereços Google.
+  $('ifm-signout').addEventListener('click', async () => {
+    if (!window.IFM_SUPABASE_CLIENT) return;
+    const { error } = await window.IFM_SUPABASE_CLIENT.auth.signOut();
+    if (error) mensagem('Não foi possível encerrar a sessão: ' + error.message, 'erro');
+    else { fechar(); mensagem('Sessão encerrada.', 'ok'); }
+  });
+  $('ifm-manage-users').addEventListener('click', async () => {
+    if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradoras podem gerenciar e-mails.', 'erro'); return; }
+    try {
+      const lista = await window.IFM_listAuthorizedEmails();
+      const resumo = lista.map(x => x.email + ' (' + x.role + ')').join('\n') || 'Nenhum e-mail cadastrado.';
+      const acao = window.prompt('E-MAILS AUTORIZADOS\n' + resumo + '\n\nDigite ADICIONAR para autorizar um endereço ou REMOVER para revogar um acesso. Cancele para voltar.');
+      if (acao && acao.trim().toLowerCase() === 'adicionar') {
+        const email = window.prompt('Digite o e-mail Google exato que deseja autorizar:');
+        if (!email) return;
+        const nivel = window.confirm('OK = servidor (editor). Cancelar = administradora (também poderá gerenciar e-mails).') ? 'editor' : 'admin';
+        await window.IFM_addAuthorizedEmail(email, nivel);
+        mensagem('E-mail autorizado. A pessoa deverá entrar com exatamente essa conta Google.', 'ok');
+      } else if (acao && acao.trim().toLowerCase() === 'remover') {
+        const email = window.prompt('Digite o e-mail exato que deseja remover:');
+        if (!email) return;
+        if (!window.confirm('Revogar o acesso de ' + email + '?')) return;
+        await window.IFM_removeAuthorizedEmail(email);
+        mensagem('Acesso revogado para ' + email + '.', 'ok');
+      }
+    } catch (e) { mensagem('Não foi possível gerenciar os e-mails: ' + e.message, 'erro'); }
+  });
+  $('ifm-factory-reset').addEventListener('click', async () => {
+    if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradoras podem restaurar as configurações de fábrica.', 'erro'); return; }
+    const texto = 'RETROCESSO PARA AS CONFIGURAÇÕES DE FÁBRICA — IFMA 2025\n\nEsta ação remove TODAS as alterações administrativas compartilhadas: renomeações, salas adicionadas/editadas, posições, corredores e paredes. O site voltará aos dados originais que acompanham esta versão do IF Mapeamento, referentes ao mapeamento do IFMA em 2025.\n\nRISCOS: alterações legítimas feitas depois de 2025 serão perdidas para todos os usuários; a restauração pode desfazer correções importantes e não deve ser usada como simples teste.\n\nUse somente se os dados tiverem sido corrompidos, houver alterações muito erradas ou inconsistentes, ou se a equipe decidir formalmente recomeçar a partir da versão-base de 2025. Se possível, registre antes as mudanças que precisam ser refeitas.\n\nDeseja continuar?';
+    if (!window.confirm(texto)) return;
+    const confirmacao = window.prompt('Para confirmar o retrocesso, digite exatamente: IFMA 2025');
+    if (confirmacao !== 'IFMA 2025') { mensagem('Restauração cancelada. A confirmação não correspondeu.', ''); return; }
+    try {
+      await window.IFM_restoreFactoryState();
+      localStorage.removeItem('ifm-admin-room-overrides');
+      localStorage.removeItem('ifm-admin-map-elements');
+      window.alert('Configurações de fábrica do IFMA 2025 restauradas. O site será recarregado.');
+      location.reload();
+    } catch (e) { mensagem('Não foi possível restaurar: ' + e.message, 'erro'); }
+  });
+  $('ifm-admin-close').addEventListener('click', tentarFechar);
+  $('ifm-admin-back').addEventListener('click', voltar);
+  panel.addEventListener('mousedown', e => { if (e.target === panel) tentarFechar(); });
+  
+  panel.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { e.preventDefault(); tentarFechar(); return; }
+    if (e.key !== 'Tab') return;
+    const foc = [...$('ifm-admin-card').querySelectorAll('button,input,select,textarea,summary,[tabindex="0"]')].filter(el => !el.disabled && el.offsetParent !== null);
+    if (!foc.length) return;
+    const p = foc[0], u = foc[foc.length - 1];
+    if (e.shiftKey && (document.activeElement === p || document.activeElement === $('ifm-admin-title'))) { e.preventDefault(); u.focus(); }
+    else if (!e.shiftKey && document.activeElement === u) { e.preventDefault(); p.focus(); }
+  });
+
+  // Botão "Editar salas": escondido enquanto uma sala está destacada no mapa
+  // (o botão "Voltar ao normal" aparece). Só mexe no estilo quando o estado muda,
+  // pra não disparar o próprio observer em loop.
+  function sincronizarBotao() {
+    if (panel.classList.contains('aberto')) return;
+    const b = $('btnVoltarNormal');
+    const destacada = !!b && getComputedStyle(b).display !== 'none';
+    const alvo = destacada ? 'none' : 'inline-flex';
+    if (editBtn.style.display !== alvo) editBtn.style.display = alvo;
+  }
+  new MutationObserver(sincronizarBotao).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+  window.addEventListener('pageshow', sincronizarBotao);
+  sincronizarBotao();
+
+  /* ---------- Editor reutilizável de corredores e paredes ---------- */
+  // Tudo que este editor salva fica no localStorage ('ifm-admin-map-elements'); os
+  // arquivos do mapa (quadradinhos_*.js e paredes_*.js) leem essa mesma chave ao
+  // desenhar. Os IDs dos elementos originais vêm da posição no array do arquivo-fonte
+  // (ex.: "corredor-original-terreo-3") — é por eles que o mapa sabe qual elemento foi
+  // editado ou deletado, por isso renomear não deixa referência órfã.
+  const ELEMENTOS_CHAVE = 'ifm-admin-map-elements';
+  const ESPESSURA_PADRAO = 1.2;   // espessura que o mapa usa para corredores criados aqui
+  const ELEMENTO_PLURAL = { corredor: 'corredores', parede: 'paredes' };
+  let elementoTipo = '', elementoModo = '', elementoLista = [], elementoEmForm = false;
+
+  function lerElementosSalvos() {
+    try {
+      const p = JSON.parse(localStorage.getItem(ELEMENTOS_CHAVE) || '{}') || {};
+      return { corredor: Array.isArray(p.corredor) ? p.corredor : [], parede: Array.isArray(p.parede) ? p.parede : [] };
+    } catch (_) { return { corredor: [], parede: [] }; }   // armazenamento corrompido: não impede abrir o editor
+  }
+  function gravarElementosSalvos(todos) { localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(todos)); }
+  const novoIdElemento = tipo => 'ifm-' + tipo + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
+
+  // Elementos dos arquivos-fonte + alterações locais.
+  function storageElementos() {
+    const src = D && Object.keys(D).length ? D : (window.IFMAdminSource || {});
+    const base = { corredor: [], parede: [] };
+    // No mapa, um corredor é um retângulo (w × h). Aqui ele vira "comprimento" (o lado maior),
+    // "espessura" (o lado menor) e direção — guardar a espessura evita achatar o retângulo
+    // numa faixa fina ao salvar.
+    const addCorredores = (arr, andar, prefixo) => (arr || []).forEach((o, i) => {
+      if (!o || o.cor !== 'escura') return;
+      const horizontal = Number(o.w) >= Number(o.h);
+      base.corredor.push({
+        id: `corredor-original-${prefixo}-${i}`, nome: o.nome || `Corredor ${i + 1}`, andar,
+        x: Number(o.x) || 0, y: Number(o.y) || 0,
+        comprimento: Number(horizontal ? o.w : o.h) || 1,
+        espessura: Number(horizontal ? o.h : o.w) || ESPESSURA_PADRAO,
+        direcao: horizontal ? 'h' : 'v', origem: 'original', indiceOriginal: i, fonte: prefixo
+      });
+    });
+    addCorredores(src.salasTerreo, 'terreo', 'terreo');
+    addCorredores(src.salasPrimeiroAndar, 'primeiro', 'primeiro');
+    // Corredores dentro dos recortes (pop-ups) do térreo. O índice é a posição no array do recorte
+    // (igual a `_ifmIdx` em quadradinhos_recortes_terreo.js), contando também as salas.
+    Object.keys(src.quadradinhosDosPopups || {}).forEach(popup => {
+     const usados = {};   // vários "corredor" no mesmo recorte: numera para dar para distinguir na lista
+     (src.quadradinhosDosPopups[popup] || []).forEach((o, i) => {
+      if (!o || o.cor !== 'escura') return;
+      const horizontal = Number(o.w) >= Number(o.h);
+      const nomeBase = o.nome || 'Corredor';
+      usados[nomeBase] = (usados[nomeBase] || 0) + 1;
+      base.corredor.push({
+        id: `corredor-original-popup-${popup}-${i}`, nome: usados[nomeBase] > 1 ? `${nomeBase} (${usados[nomeBase]})` : nomeBase, andar: 'terreo', popup,
+        x: Number(o.x) || 0, y: Number(o.y) || 0,
+        comprimento: Number(horizontal ? o.w : o.h) || 1,
+        espessura: Number(horizontal ? o.h : o.w) || ESPESSURA_PADRAO,
+        direcao: horizontal ? 'h' : 'v', origem: 'original', indiceOriginal: i, fonte: 'popup'
+      });
+     });
+    });
+    (src.paredesTerreo || []).forEach((o, i) => base.parede.push({ ...o, id: `parede-original-terreo-${i}`, nome: `Parede do térreo ${i + 1}`, andar: 'terreo', origem: 'original', indiceOriginal: i, fonte: 'terreo' }));
+    (src.paredesPrimeiroAndar || []).forEach((o, i) => base.parede.push({ ...o, id: `parede-original-primeiro-${i}`, nome: `Parede do 1º andar ${i + 1}`, andar: 'primeiro', origem: 'original', indiceOriginal: i, fonte: 'primeiro' }));
+    Object.keys(src.paredesDosPopups || {}).forEach(popup => (src.paredesDosPopups[popup] || []).forEach((o, i) => base.parede.push({ ...o, id: `parede-original-popup-${popup}-${i}`, nome: `Parede ${i + 1} — ${popupRotulo(popup)}`, andar: 'terreo', popup, origem: 'original', indiceOriginal: i, fonte: 'popup' })));
+
+    const saved = lerElementosSalvos();
+    const juntar = tipo => {
+      const mapa = new Map(base[tipo].map(o => [o.id, o]));
+      saved[tipo].forEach(o => { if (o && o.id) mapa.set(o.id, { ...(mapa.get(o.id) || {}), ...o }); });
+      return [...mapa.values()].filter(o => !o._deleted);
+    };
+    return { corredor: juntar('corredor'), parede: juntar('parede') };
+  }
+
+  // Redesenha o mapa da página aberta com o que acabou de ser salvo. Antes o evento
+  // "ifm-admin-elements-updated" era disparado, mas ninguém escutava: a mudança só
+  // aparecia depois de recarregar a página.
+  function atualizarMapa() {
+    ['desenharSalasTerreo', 'desenharParedesTerreo', 'desenharSalasPrimeiroAndar', 'desenharParedesPrimeiroAndar'].forEach(nome => {
+      if (typeof window[nome] === 'function') { try { window[nome](); } catch (_) { /* um mapa que falha não deve travar o editor */ } }
+    });
+  }
+  window.addEventListener('ifm-admin-elements-updated', atualizarMapa);
+
+  // Mensagem própria do editor: a de baixo (#ifm-admin-message) fica no rodapé, que
+  // some nesta tela — por isso o aviso "Elemento salvo" nunca aparecia.
+  function elementoAviso(texto, tipoMsg, focar) {
+    const m = $('ifm-element-msg');
+    m.className = tipoMsg || '';
+    m.classList.toggle('ifm-oculto', !texto);
+    m.setAttribute('role', tipoMsg === 'erro' ? 'alert' : 'status');
+    m.textContent = texto || '';
+    if (texto && focar) m.focus();
+  }
+  const elementoTitulo = (titulo, sub) => { $('ifm-admin-title').textContent = titulo; $('ifm-admin-sub').textContent = sub; };
+
+  function abrirElementos(tipo, modoEl) {
+    elementoTipo = tipo; elementoModo = modoEl;
+    elFiltro = { local: '', popup: '', q: '' };
+    elementoLista = storageElementos()[tipo] || [];
+    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form', 'ifm-admin-rodape'].forEach(id => $(id).classList.add('ifm-oculto'));
+    let el = $('ifm-element-editor');
+    if (!el) {
+      el = document.createElement('div'); el.id = 'ifm-element-editor';
+      el.innerHTML = '<div id="ifm-element-msg" class="ifm-oculto" tabindex="-1" role="status"></div><div id="ifm-element-corpo"></div>';
+      $('ifm-admin-corpo').appendChild(el);
+    }
+    el.classList.remove('ifm-oculto');
+    telaAtual = 'ifm-element-editor';
+    elementoAviso('');
+    if (modoEl === 'edit') elementoListar();
+    else elementoFormulario({ nome: '', andar: 'terreo', x: 10, y: 10, comprimento: 5, espessura: ESPESSURA_PADRAO, direcao: 'h' }, -1);
+    $('ifm-admin-corpo').scrollTop = 0;
+    $('ifm-admin-title').focus();
+  }
+
+  // Filtros da lista (guardados enquanto o editor está aberto, para não zerarem ao voltar do formulário).
+  let elFiltro = { local: '', popup: '', q: '' };
+  // Onde o elemento fica: térreo (mapa geral), 1º andar ou um recorte/pop-up do térreo.
+  const localDoElemento = it => it.popup ? { k: 'recorte', rot: 'Recorte · ' + popupRotulo(it.popup) }
+    : it.andar === 'primeiro' ? { k: 'primeiro', rot: '1º andar' } : { k: 'terreo', rot: 'Térreo' };
+
+  function elementoListar() {
+    elementoEmForm = false;
+    const rotulo = elementoTipo, ehParede = rotulo === 'parede', corpo = $('ifm-element-corpo');
+    elementoTitulo('Editar ' + ELEMENTO_PLURAL[rotulo], 'Busque e escolha ' + (ehParede ? 'a parede que será editada.' : 'o corredor que será editado.'));
+    configurarVoltar('Voltar ao menu');
+    corpo.innerHTML = '';
+    $('ifm-admin-corpo').scrollTop = 0;
+    const cont = k => elementoLista.filter(it => localDoElemento(it).k === k).length;
+
+    const linha = document.createElement('div'); linha.className = 'ifm-busca-linha';
+    const lb = document.createElement('label'); lb.className = 'ifm-campo'; lb.style.flex = '1 1 220px';
+    const sp = document.createElement('span'); sp.textContent = ehParede ? 'Nome da parede' : 'Nome do corredor';
+    const busca = document.createElement('input'); busca.type = 'search'; busca.autocomplete = 'off'; busca.value = elFiltro.q;
+    busca.placeholder = 'Digite o nome ou o recorte…';
+    lb.append(sp, busca); linha.appendChild(lb);
+
+    const filtros = document.createElement('div'); filtros.className = 'ifm-filtros'; filtros.setAttribute('role', 'group'); filtros.setAttribute('aria-label', 'Filtrar por local'); filtros.style.marginBottom = '12px';
+    const opcoes = [['', rotulo === 'parede' ? 'Todas' : 'Todos', elementoLista.length], ['terreo', 'Térreo', cont('terreo')], ['primeiro', '1º andar', cont('primeiro')]];
+    opcoes.push(['recorte', 'Recortes', cont('recorte')]);
+    opcoes.forEach(([k, rot, n]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'ifm-chip'; b.dataset.local = k; b.textContent = rot + ' (' + n + ')';
+      filtros.appendChild(b);
+    });
+
+    // Recorte específico (paredes e corredores).
+    let selRecorte = null, boxRecorte = null;
+    {
+      boxRecorte = document.createElement('label'); boxRecorte.className = 'ifm-campo'; boxRecorte.style.marginBottom = '12px';
+      const sr = document.createElement('span'); sr.textContent = 'Recorte/pop-up específico';
+      selRecorte = document.createElement('select');
+      const op0 = document.createElement('option'); op0.value = ''; op0.textContent = 'Todos os recortes'; selRecorte.appendChild(op0);
+      const vistos = new Map();
+      elementoLista.forEach(it => { if (it.popup) { const id = popupId(it.popup); if (!vistos.has(id)) vistos.set(id, { chave: it.popup, n: 0 }); vistos.get(id).n++; } });
+      [...vistos.values()].sort((a, b) => popupRotulo(a.chave).localeCompare(popupRotulo(b.chave), 'pt-BR')).forEach(v => {
+        const op = document.createElement('option'); op.value = v.chave; op.textContent = popupRotulo(v.chave) + ' (' + v.n + ')'; selRecorte.appendChild(op);
+      });
+      selRecorte.value = elFiltro.popup;
+      boxRecorte.append(sr, selRecorte);
+    }
+
+    const contagem = document.createElement('p'); contagem.className = 'ifm-contagem'; contagem.setAttribute('aria-live', 'polite');
+    const ul = document.createElement('ul'); ul.className = 'ifm-lista';
+    corpo.append(linha, filtros);
+    if (boxRecorte) corpo.appendChild(boxRecorte);
+    corpo.append(contagem, ul);
+
+    const desenharLista = () => {
+      filtros.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.local === elFiltro.local)));
+      if (selRecorte) selRecorte.value = elFiltro.popup;
+      const q = norm(elFiltro.q);
+      const itens = elementoLista.map((it, i) => ({ it, i })).filter(({ it }) => {
+        const l = localDoElemento(it);
+        if (elFiltro.local && l.k !== elFiltro.local) return false;
+        if (elFiltro.popup && popupId(it.popup || '') !== popupId(elFiltro.popup)) return false;
+        return !q || norm((it.nome || '') + ' ' + l.rot).includes(q);
+      });
+      ul.innerHTML = '';
+      contagem.textContent = itens.length === 1 ? '1 resultado' : itens.length + ' resultados';
+      if (!itens.length) { const li = document.createElement('li'); li.className = 'ifm-vazio'; li.textContent = 'Nenhum ' + rotulo + ' encontrado.'; ul.appendChild(li); }
+      itens.forEach(({ it, i }) => {
+        const li = document.createElement('li'), b = document.createElement('button');
+        b.type = 'button'; b.className = 'ifm-sala';
+        const n = document.createElement('span'); n.className = 'ifm-sala-nome'; n.textContent = it.nome || (rotulo + ' ' + (i + 1));
+        const l = localDoElemento(it);
+        const t = document.createElement('span'); t.className = 'ifm-tag ifm-tag-' + l.k; t.textContent = l.rot;
+        b.append(n, t);
+        b.addEventListener('click', () => { elementoFormulario(it, i); $('ifm-admin-title').focus(); });   // i = posição na lista completa (o formulário usa esse índice)
+        li.appendChild(b); ul.appendChild(li);
+      });
+    };
+    busca.addEventListener('input', () => { elFiltro.q = busca.value; desenharLista(); });
+    filtros.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      elFiltro.local = b.dataset.local;
+      if (elFiltro.local !== 'recorte') elFiltro.popup = '';
+      desenharLista();
+    });
+    if (selRecorte) selRecorte.addEventListener('change', () => {
+      elFiltro.popup = selRecorte.value;
+      elFiltro.local = selRecorte.value ? 'recorte' : (elFiltro.local === 'recorte' ? 'recorte' : elFiltro.local);
+      desenharLista();
+    });
+    desenharLista();
+  }
+
+  function elementoFormulario(it, indice) {
+    const tipo = elementoTipo, ehCorredor = tipo === 'corredor', ehEdicao = elementoModo === 'edit' && indice >= 0;
+    elementoEmForm = true;
+    elementoTitulo((ehEdicao ? 'Editar ' : 'Criar ') + tipo, ehEdicao ? 'As alterações só valem depois de salvar.' : 'Preencha os dados do novo ' + tipo + '.');
+    configurarVoltar(ehEdicao ? 'Voltar para a lista' : 'Voltar ao menu');
+    const corpo = $('ifm-element-corpo');
+    corpo.innerHTML = '';
+    $('ifm-admin-corpo').scrollTop = 0;   // senão o formulário abria rolado, herdando a posição da lista
+    const dica = document.createElement('p'); dica.className = 'ifm-dica';
+    dica.textContent = 'Os dados são guardados localmente. X e Y (canto superior esquerdo), comprimento' + (ehCorredor ? ' e espessura' : '') + ' são porcentagens do mapa.';
+    const opcoesPopup = Object.keys(POPUP_NOMES).map(k => '<option value="imagens/' + k + '.png">' + esc(POPUP_NOMES[k]) + '</option>').join('');
+    const form = document.createElement('form'); form.noValidate = true;
+    form.innerHTML =
+      '<div class="ifm-geo-corpo"><div class="ifm-prev-caixa" id="ifm-element-prev"></div><div class="ifm-geo-campos">' +
+      '<fieldset class="ifm-bloco"><legend>Identificação e posição</legend><div class="ifm-grade largo">' +
+        '<label class="ifm-campo" style="grid-column:1/-1"><span>Nome</span><input name="nome" type="text" required></label>' +
+        '<label class="ifm-campo"><span>Andar</span><select name="andar"><option value="terreo">Térreo</option><option value="primeiro">1º andar</option></select></label>' +
+        '<label class="ifm-campo"><span>X (%)</span><input name="x" type="number" step="any" required></label>' +
+        '<label class="ifm-campo"><span>Y (%)</span><input name="y" type="number" step="any" required></label>' +
+        '<label class="ifm-campo"><span>Comprimento (%)</span><input name="comprimento" type="number" min="0.1" step="any" required></label>' +
+        (ehCorredor ? '<label class="ifm-campo"><span>Espessura (%)</span><input name="espessura" type="number" min="0.1" step="any" required></label>' : '') +
+        '<label class="ifm-campo"><span>Direção do comprimento</span><select name="direcao"><option value="h">Horizontal</option><option value="v">Vertical</option></select></label>' +
+        '<label class="ifm-campo" style="grid-column:1/-1"><span>Recorte do térreo (se aplicável)</span><select name="popup"><option value="">Mapa geral / andar</option>' + opcoesPopup + '</select></label>' +
+      '</div></fieldset></div></div>' +
+      '<div class="ifm-rodape-botoes" style="margin-top:14px"><button class="ifm-btn ifm-verde" type="submit">Salvar</button>' +
+        '<button class="ifm-btn ifm-neutro" type="button" data-acao="cancelar">Cancelar</button>' +
+        (ehEdicao ? '<button class="ifm-btn ifm-perigo" type="button" data-acao="deletar">Deletar ' + tipo + '</button>' : '') + '</div>';
+    corpo.append(dica, form);
+    const campo = nome => form.querySelector('[name="' + nome + '"]');
+    Object.keys(it).forEach(k => { const c = campo(k); if (c) c.value = it[k]; });
+    // Elemento que vem do arquivo-fonte só é desenhado no lugar de origem: trocar de recorte não o moveria.
+    if (ehEdicao && it.origem === 'original' && campo('popup')) {
+      campo('popup').disabled = true;
+      campo('popup').title = 'O recorte de um elemento original não pode ser trocado. Crie um novo no outro recorte.';
+    }
+
+    // Miniatura do mapa com o elemento em verde; acompanha o que é digitado.
+    const atualizarPrev = () => {
+      const n = nome => parseFloat(campo(nome).value);
+      const popup = campo('popup') ? campo('popup').value : '';
+      montarMiniatura($('ifm-element-prev'), miniaturaDoElemento(tipo, {
+        x: n('x'), y: n('y'), comprimento: n('comprimento'), espessura: ehCorredor ? n('espessura') : 0,
+        direcao: campo('direcao').value, andar: campo('andar').value, popup
+      }, it.id));
+    };
+    atualizarPrev();
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      const v = {};
+      ['nome', 'andar', 'direcao', 'popup'].forEach(k => { const c = campo(k); if (c) v[k] = c.value.trim(); });
+      const numericos = ['x', 'y', 'comprimento'].concat(ehCorredor ? ['espessura'] : []);
+      numericos.forEach(k => { v[k] = parseFloat(campo(k).value); });
+      const ruins = numericos.filter(k => !Number.isFinite(v[k]) || ((k === 'comprimento' || k === 'espessura') && v[k] <= 0));
+      if (!v.nome || ruins.length) {
+        if (!v.nome) campo('nome').setAttribute('aria-invalid', 'true');
+        ruins.forEach(k => campo(k).setAttribute('aria-invalid', 'true'));
+        elementoAviso('Preencha o nome e use números válidos (comprimento e espessura maiores que zero).', 'erro');
+        const ruim = form.querySelector('[aria-invalid=true]'); if (ruim) ruim.focus();
+        return;
+      }
+      if (v.popup) v.andar = 'terreo';   // os recortes (pop-ups) só existem no térreo
+      const todos = lerElementosSalvos();
+      if (ehEdicao) {
+        const atual = elementoLista[indice];
+        v.id = atual.id || novoIdElemento(tipo);
+        v.origem = atual.origem || 'local';
+        if (v.origem === 'original') v._editedLocal = true;   // é isto que faz o mapa trocar o elemento do arquivo pelo editado
+        ['indiceOriginal', 'fonte'].forEach(k => { if (atual[k] !== undefined) v[k] = atual[k]; });
+        const pos = todos[tipo].findIndex(x => x.id === v.id);
+        if (pos >= 0) todos[tipo][pos] = v; else todos[tipo].push(v);
+      } else {
+        v.id = novoIdElemento(tipo); v.origem = 'local';
+        todos[tipo].push(v);
+      }
+      try { gravarElementosSalvos(todos); }
+      catch (_) { elementoAviso('Não foi possível salvar: o armazenamento do navegador pode estar cheio ou bloqueado.', 'erro', true); return; }
+      elementoLista = storageElementos()[tipo];
+      window.dispatchEvent(new Event('ifm-admin-elements-updated'));
+      if (ehEdicao) elementoListar();
+      else elementoFormulario({ nome: '', andar: v.andar, x: 10, y: 10, comprimento: 5, espessura: ESPESSURA_PADRAO, direcao: 'h' }, -1);   // formulário em branco, para criar o próximo
+      elementoAviso('Elemento salvo neste navegador.', 'ok', true);
+    });
+    form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); atualizarPrev(); });
+
+    form.querySelector('[data-acao=cancelar]').addEventListener('click', voltar);
+    const del = form.querySelector('[data-acao=deletar]');
+    if (del) del.addEventListener('click', () => {
+      if (!window.confirm('Você tem certeza que quer deletar esse elemento?')) return;
+      const alvo = elementoLista[indice];
+      const todos = lerElementosSalvos();
+      todos[tipo] = todos[tipo].filter(x => x.id !== alvo.id);
+      if (alvo.origem === 'original') todos[tipo].push({ ...alvo, _deleted: true });   // original não some do arquivo: o mapa só deixa de desenhá-lo
+      try { gravarElementosSalvos(todos); }
+      catch (_) { elementoAviso('Não foi possível deletar: o armazenamento do navegador pode estar cheio ou bloqueado.', 'erro', true); return; }
+      elementoLista = storageElementos()[tipo];
+      window.dispatchEvent(new Event('ifm-admin-elements-updated'));
+      elementoListar();
+      elementoAviso('Elemento deletado.', 'ok', true);
+    });
+  }
+
+  [['ifm-edit-corridor', 'corredor', 'edit'], ['ifm-create-corridor', 'corredor', 'create'],
+   ['ifm-edit-wall', 'parede', 'edit'], ['ifm-create-wall', 'parede', 'create']].forEach(([id, tipo, m]) => {
+    $(id).addEventListener('click', async () => {
+      try { const r = await carregarFontes(); D = r.dados; avisoParcial = r.parcial; } catch (_) { /* abre mesmo assim, só com o que já foi lido */ }
+      abrirElementos(tipo, m);
+    });
+  });
+
+  /* ---------- Menu e busca ---------- */
+  $('ifm-edit-existing').addEventListener('click', () => {
+    modo = 'edit';
+    mostrar('ifm-admin-search');
+    $('ifm-room-search').value = '';
+    filtroAndar = '';
+    atualizarFiltros();
+    renderResultados();
+    $('ifm-room-search').focus();
+  });
+  $('ifm-create-new').addEventListener('click', () => {
+    modo = 'create'; sala = null;
+    abrirFormulario(null);
+  });
+  function atualizarFiltros() { $('ifm-filtros').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.andar === filtroAndar))); }
+  $('ifm-filtros').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filtroAndar = b.dataset.andar; atualizarFiltros(); renderResultados(); });
+  $('ifm-room-search').addEventListener('input', renderResultados);
+
+  function renderResultados() {
+    const ul = $('ifm-room-results'), cont = $('ifm-room-count');
+    ul.innerHTML = '';
+    if (!indicePronto) { cont.textContent = ''; ul.innerHTML = '<li class="ifm-vazio">Carregando salas…</li>'; carregarFontes().then(() => { if (indicePronto) renderResultados(); }); return; }
+    const q = norm($('ifm-room-search').value);
+    const lista = salas.filter(r => (!filtroAndar || r.andares.includes(filtroAndar)) && (!q || (r.chave + ' ' + norm(r.dados && r.dados.local)).includes(q)));
+    if (q) lista.sort((a, b) => (b.chave.includes(q) - a.chave.includes(q)) || (b.chave.startsWith(q) - a.chave.startsWith(q)));
+    cont.textContent = lista.length + (lista.length === 1 ? ' sala encontrada' : ' salas encontradas') + (avisoParcial ? ' — atenção: parte dos dados do mapa não pôde ser lida (abra o site por http, não por arquivo).' : '');
+    if (!lista.length) { ul.innerHTML = '<li class="ifm-vazio">Nenhuma sala encontrada.</li>'; return; }
+    lista.forEach(r => {
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.className = 'ifm-sala';
+      const n = document.createElement('span'); n.className = 'ifm-sala-nome'; n.textContent = r.nome; b.appendChild(n);
+      r.andares.forEach(a => { const t = document.createElement('span'); t.className = 'ifm-tag'; t.textContent = a === 'terreo' ? 'Térreo' : '1º andar'; b.appendChild(t); });
+      b.addEventListener('click', () => { modo = 'edit'; sala = r; abrirFormulario(r); });
+      li.appendChild(b); ul.appendChild(li);
+    });
+  }
+
+  /* ---------- Formulário ---------- */
+  function abrirFormulario(r) {
+    modelo = modeloDe(r);
+    idx = {};
+    ORDEM_CATS.forEach(c => { idx[c] = 0; });
+    $('ifm-admin-form').querySelectorAll('[data-f]').forEach(el => { el.value = modelo[el.dataset.f]; el.removeAttribute('aria-invalid'); });
+    abaAtual = (r && r.andares[0]) || 'terreo';
+    renderHoras();
+    renderGeo();
+    // A "foto" para detectar mudanças é tirada só agora: renderHoras() acrescenta uma
+    // linha de horário em branco ao modelo, e antes disso o formulário já nascia "alterado"
+    // (aparecia o aviso de alterações não salvas sem o usuário ter mexido em nada).
+    original = JSON.stringify(modelo);
+    mostrar('ifm-admin-form');
+    $('ifm-admin-form').querySelectorAll('textarea').forEach(autoAltura);
+    if (modo === 'edit' && avisoParcial) mensagem('Parte dos dados do mapa não pôde ser lida (provavelmente o site foi aberto por arquivo e não por http). A posição de algumas salas pode aparecer vazia.', 'erro');
+  }
+  const autoAltura = ta => { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 320) + 'px'; };
+  $('ifm-admin-form').addEventListener('input', e => {
+    const f = e.target.dataset && e.target.dataset.f;
+    if (f) { modelo[f] = e.target.value; e.target.removeAttribute('aria-invalid'); }
+    if (e.target.tagName === 'TEXTAREA') autoAltura(e.target);
+  });
+
+  function mensagem(html, tipo) {
+    const m = $('ifm-admin-message');
+    m.className = tipo || '';
+    m.classList.toggle('ifm-oculto', !html);
+    m.setAttribute('role', tipo === 'erro' ? 'alert' : 'status');
+    m.innerHTML = html || '';
+  }
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  /* Horários */
+  const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+  function campoTexto(rotulo, valor, aoMudar, ph, semRotuloVisivel) {
+    const l = document.createElement('label'); l.className = 'ifm-campo';
+    const i = document.createElement('input'); i.type = 'text'; i.value = valor || ''; if (ph) i.placeholder = ph;
+    i.addEventListener('input', () => { aoMudar(i.value); i.removeAttribute('aria-invalid'); });
+    if (semRotuloVisivel) i.setAttribute('aria-label', rotulo);
+    else { const s = document.createElement('span'); s.textContent = rotulo; l.appendChild(s); }
+    l.appendChild(i); return l;
+  }
+  function botao(txt, cls, aoClicar) { const b = document.createElement('button'); b.type = 'button'; b.className = 'ifm-btn ' + cls; b.textContent = txt; b.addEventListener('click', aoClicar); return b; }
+  function editorLinhas(linhas, rotK, rotV, phK, phV) {
+    const wrap = document.createElement('div');
+    const desenhar = () => {
+      wrap.innerHTML = '';
+      linhas.forEach((ln, i) => {
+        const row = document.createElement('div'); row.className = 'ifm-linha-h';
+        row.append(campoTexto(rotK, ln.k, v => { ln.k = v; }, phK, i > 0), campoTexto(rotV, ln.v, v => { ln.v = v; }, phV, i > 0),
+          botao('Remover', 'ifm-perigo ifm-mini', () => { linhas.splice(i, 1); desenhar(); }));
+        row.lastChild.setAttribute('aria-label', 'Remover linha ' + (i + 1));
+        if (i > 0) row.style.alignItems = 'center';
+        wrap.appendChild(row);
+      });
+      const acoes = document.createElement('div'); acoes.className = 'ifm-acoes-linha';
+      acoes.append(botao('+ Adicionar linha', 'ifm-neutro ifm-mini', () => { linhas.push({ k: '', v: '' }); desenhar(); wrap.querySelectorAll('.ifm-linha-h')[linhas.length - 1].querySelector('input').focus(); }),
+        botao('+ Dias da semana', 'ifm-neutro ifm-mini', () => { DIAS.forEach(d => { if (!linhas.some(l => l.k === d)) linhas.push({ k: d, v: '' }); }); desenhar(); }));
+      wrap.appendChild(acoes);
+    };
+    desenhar(); return wrap;
+  }
+  function renderHoras() {
+    const h = modelo.horarios, box = $('ifm-hours');
+    box.innerHTML = '';
+    $('ifm-hora-tipo').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tipo === h.tipo)));
+    if (h.tipo === 'geral') {
+      $('ifm-hora-dica').textContent = 'Use "Geral" para um texto único (ex.: Sempre aberto) ou liste os dias da semana, cada um com seu horário.';
+      if (!h.linhas.length) h.linhas.push({ k: '', v: '' });   // "Geral" aparece só como dica (placeholder); uma linha pré-preenchida só com o rótulo travava o salvamento
+      box.appendChild(editorLinhas(h.linhas, 'Rótulo (ex.: Geral, Segunda)', 'Horário', 'Geral', 'Ex.: 7h10 às 12h30'));
+    } else {
+      $('ifm-hora-dica').textContent = 'Cada curso/turma tem seu próprio horário, como nas salas de aula do bloco B e C.';
+      h.cursos.forEach((c, ci) => {
+        const card = document.createElement('div'); card.className = 'ifm-curso';
+        const topo = document.createElement('div'); topo.className = 'ifm-curso-topo';
+        topo.append(campoTexto('Curso/turma', c.nome, v => { c.nome = v; }, 'Ex.: Administração 2026'), botao('Remover curso', 'ifm-perigo ifm-mini', () => { h.cursos.splice(ci, 1); renderHoras(); }));
+        card.append(topo, editorLinhas(c.linhas, 'Dia', 'Horário', 'Ex.: Segunda', 'Ex.: 7h10 às 12h30'));
+        box.appendChild(card);
+      });
+      box.appendChild(botao('+ Adicionar curso/turma', 'ifm-neutro', () => { h.cursos.push({ nome: '', linhas: DIAS.map(d => ({ k: d, v: '' })) }); renderHoras(); }));
+    }
+  }
+  $('ifm-hora-tipo').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.dataset.tipo === modelo.horarios.tipo) return;
+    modelo.horarios.tipo = b.dataset.tipo; renderHoras();
+  });
+
+  /* Posição no mapa */
+  /* ---------- Miniatura do mapa (prévia da posição) ---------- */
+  // Desenha uma versão reduzida do mapa de verdade (o térreo, o 1º andar ou um recorte do
+  // térreo) com as mesmas cores do site, e o elemento que está sendo editado em verde.
+  // Os mapas não são fotos: o site os monta com retângulos e linhas lidos dos arquivos .js,
+  // e a miniatura usa esses mesmos dados — por isso mostra também os corredores, paredes e
+  // botões já editados/criados aqui.
+  const MM_MAX_LARGURA = 280, MM_MAX_ALTURA = 330;
+  const MM_NOME_ANDAR = { terreo: 'Mapa do térreo', primeiro: 'Mapa do 1º andar' };
+
+  const razaoMapa = (andar, popup) => popup ? razaoDe('popupSq', popup) : CATS[andar === 'primeiro' ? 'primSq' : 'terreoSq'].ratio;
+  const numeroOuZero = v => (isFinite(parseFloat(v)) ? parseFloat(v) : 0);
+  const nomeChaveSala = o => norm(o.pesquisa || o.nome);
+
+  // Tudo que existe no mesmo mapa e serve de referência para a posição.
+  // cfg: { andar, popup, excluirSalas, excluirBotoes, excluirId } — os "excluir" tiram do fundo o
+  // que está sendo editado (ele é desenhado em verde por cima, em outra posição possível).
+  const LADOS_BORDA = { cima: 'borderTop', direita: 'borderRight', baixo: 'borderBottom', esquerda: 'borderLeft' };
+  function contextoMiniatura(cfg) {
+    const els = storageElementos();
+    const fora = (o, chave) => chave && nomeChaveSala(o) === chave;
+    const ctx = { corredores: [], salas: [], paredes: [], botoes: [] };
+
+    if (cfg.popup) {
+      ((D.quadradinhosDosPopups || {})[cfg.popup] || []).forEach(o => {
+        if (o && o.cor !== 'escura' && !fora(o, cfg.excluirSalas)) ctx.salas.push(o);
+      });
+      ctx.botoes = ((D.botoesDosPopups || {})[cfg.popup] || []).filter(o => o && !fora(o, cfg.excluirBotoes));
+    } else {
+      ((cfg.andar === 'primeiro' ? D.salasPrimeiroAndar : D.salasTerreo) || []).forEach(o => {
+        if (o && o.cor !== 'escura' && !fora(o, cfg.excluirSalas)) ctx.salas.push(o);
+      });
+      if (cfg.andar === 'primeiro') ctx.botoes = (D.botoesPrimeiroAndar || []).filter(o => o && !fora(o, cfg.excluirBotoes));
+    }
+    // Corredores (do mapa geral ou do recorte) vêm do editor, já com as edições locais.
+    ctx.corredores = els.corredor.filter(c => c.id !== cfg.excluirId && (cfg.popup ? c.popup === cfg.popup : (c.andar === cfg.andar && !c.popup))).map(retanguloDoCorredor);
+    ctx.paredes = els.parede.filter(p => p.id !== cfg.excluirId && (cfg.popup ? p.popup === cfg.popup : (p.andar === cfg.andar && !p.popup))).map(linhaDaParede);
+    return ctx;
+  }
+  // No mapa, corredor/parede são x, y + comprimento (+ espessura) + direção; a miniatura precisa de caixas.
+  function retanguloDoCorredor(o) {
+    const esp = Number.isFinite(o.espessura) ? o.espessura : ESPESSURA_PADRAO;
+    return o.direcao === 'h' ? { x: o.x, y: o.y, w: o.comprimento, h: esp } : { x: o.x, y: o.y, w: esp, h: o.comprimento };
+  }
+  function linhaDaParede(o) {
+    return o.direcao === 'h' ? { x: o.x, y: o.y, w: o.comprimento, h: 0, dir: 'h' } : { x: o.x, y: o.y, w: 0, h: o.comprimento, dir: 'v' };
+  }
+
+  // cfg: contexto (acima) + { alvos: [{x, y, w, h, centro, principal, dir?}], descricao }
+  function montarMiniatura(caixa, cfg) {
+    const [rw, rh] = razaoMapa(cfg.andar, cfg.popup);
+    // Em telas estreitas a miniatura encolhe para caber ao lado/acima dos campos.
+    const fator = Math.min(Math.min(MM_MAX_LARGURA, Math.max(160, window.innerWidth - 80)) / rw, MM_MAX_ALTURA / rh);
+    const titulo = cfg.popup ? 'Recorte: ' + popupRotulo(cfg.popup) : MM_NOME_ANDAR[cfg.andar === 'primeiro' ? 'primeiro' : 'terreo'];
+
+    const mm = document.createElement('div');
+    mm.className = 'ifm-mm';
+    mm.style.width = Math.round(rw * fator) + 'px';
+    mm.style.height = Math.round(rh * fator) + 'px';
+    mm.setAttribute('role', 'img');
+    mm.setAttribute('aria-label', 'Miniatura — ' + titulo + '. Em verde, o que está sendo editado' + (cfg.descricao ? ': ' + cfg.descricao : '') + '.');
+
+    const desenhar = (classe, o, centro) => {
+      const i = document.createElement('i');
+      i.className = classe;
+      i.style.left = numeroOuZero(o.x) + '%'; i.style.top = numeroOuZero(o.y) + '%';
+      i.style.width = numeroOuZero(o.w) + '%'; i.style.height = numeroOuZero(o.h) + '%';
+      if (centro) i.style.transform = 'translate(-50%,-50%)';
+      [].concat(o.semBorda || []).forEach(l => { if (LADOS_BORDA[l]) i.style[LADOS_BORDA[l]] = 'none'; });
+      mm.appendChild(i);
+      return i;
+    };
+    const ctx = contextoMiniatura(cfg);
+    ctx.corredores.forEach(o => desenhar('ifm-mm-corredor', o));
+    ctx.salas.forEach(o => desenhar(o.cor === 'escada' ? 'ifm-mm-escada' : 'ifm-mm-sala', o));
+    ctx.paredes.forEach(o => desenhar('ifm-mm-p-' + o.dir, o));
+    ctx.botoes.forEach(o => desenhar('ifm-mm-botao', o, true));
+    // Outros elementos da mesma sala (tracejado) e, por último, o que está aberto no formulário.
+    cfg.alvos.filter(o => !o.principal).forEach(o => desenhar('ifm-mm-alvo2', o, o.centro));
+    // Sempre por cima e translúcido: um corredor que fica sob uma sala (ex.: sob o cine teatro) continua visível em verde.
+    cfg.alvos.filter(o => o.principal).forEach(o => desenhar('ifm-mm-alvo', o, o.centro));
+    const legenda = document.createElement('span');
+    legenda.className = 'ifm-mm-legenda';
+    legenda.setAttribute('aria-hidden', 'true');   // o rótulo da miniatura já diz isso
+    legenda.textContent = titulo + ' — em verde, o que você está editando.';
+    caixa.innerHTML = '';
+    caixa.append(mm, legenda);
+  }
+
+  // Prévia para o formulário de sala (quadradinho ou botão verde, no térreo, no 1º andar ou num recorte).
+  function miniaturaDaSala(cat, it, lista) {
+    const c = CATS[cat], chave = sala ? sala.chave : '', popup = c.popup ? it.popup : '';
+    return {
+      andar: c.aba, popup,
+      excluirSalas: c.botao ? '' : chave, excluirBotoes: c.botao ? chave : '',
+      alvos: lista.filter(o => (c.popup ? o.popup === it.popup : true)).map(o => ({ x: o.x, y: o.y, w: o.w, h: o.h, centro: c.botao, principal: o === it, semBorda: c.botao ? undefined : o.semBorda })),
+      descricao: (c.botao ? 'centro em ' : 'canto superior esquerdo em ') + 'X ' + numeroOuZero(it.x) + '%, Y ' + numeroOuZero(it.y) + '%; largura ' + numeroOuZero(it.w) + '%, altura ' + numeroOuZero(it.h) + '%'
+    };
+  }
+
+  // Prévia para o formulário de corredor/parede. `v` tem os valores digitados; `idAtual` é o
+  // elemento aberto (sai do fundo, porque é desenhado em verde).
+  function miniaturaDoElemento(tipo, v, idAtual) {
+    const popup = v.popup || '';
+    const andar = popup ? 'terreo' : v.andar;
+    const medida = { x: v.x, y: v.y, comprimento: v.comprimento, espessura: v.espessura, direcao: v.direcao };
+    const alvo = tipo === 'corredor' ? retanguloDoCorredor(medida) : linhaDaParede(medida);
+    alvo.principal = true;
+    return {
+      andar, popup, excluirId: idAtual || '', alvos: [alvo],
+      descricao: 'canto superior esquerdo em X ' + numeroOuZero(v.x) + '%, Y ' + numeroOuZero(v.y) + '%; comprimento ' + numeroOuZero(v.comprimento) + '%, ' + (v.direcao === 'h' ? 'na horizontal' : 'na vertical')
+    };
+  }
+
+  function renderGeo() {
+    $('ifm-abas').querySelectorAll('button').forEach(b => {
+      const tem = ORDEM_CATS.some(c => CATS[c].aba === b.dataset.aba && modelo.geo[c].length);
+      b.setAttribute('aria-selected', String(b.dataset.aba === abaAtual)); b.classList.toggle('ifm-ponto', tem);
+      b.title = tem ? 'Esta sala tem posição neste mapa' : '';
+    });
+    const box = $('ifm-geo'); box.innerHTML = '';
+    ORDEM_CATS.filter(c => CATS[c].aba === abaAtual).forEach(cat => box.appendChild(blocoGeo(cat)));
+  }
+  $('ifm-abas').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; abaAtual = b.dataset.aba; renderGeo(); });
+
+  function blocoGeo(cat) {
+    const c = CATS[cat], lista = modelo.geo[cat], box = document.createElement('div');
+    box.className = 'ifm-geo';
+    const topo = document.createElement('div'); topo.className = 'ifm-geo-topo';
+    const tit = document.createElement('h3'); tit.className = 'ifm-geo-titulo'; tit.textContent = c.titulo; topo.appendChild(tit);
+    box.appendChild(topo);
+    if (!lista.length) {
+      const p = document.createElement('p'); p.className = 'ifm-geo-vazio'; p.textContent = 'Esta sala não tem este elemento no mapa.';
+      box.append(p, botao('+ Adicionar', 'ifm-neutro ifm-mini', () => { lista.push(padraoGeo(cat)); idx[cat] = 0; renderGeo(); }));
+      return box;
+    }
+    if (idx[cat] >= lista.length) idx[cat] = lista.length - 1;
+    const it = lista[idx[cat]];
+    if (lista.length > 1) {
+      const sel = document.createElement('select'); sel.setAttribute('aria-label', 'Escolher qual ' + c.titulo.toLowerCase());
+      sel.style.width = 'auto';
+      lista.forEach((o, i) => { const op = document.createElement('option'); op.value = i; op.textContent = (i + 1) + ' de ' + lista.length + (c.popup ? ' — ' + popupRotulo(o.popup) : ''); sel.appendChild(op); });
+      sel.value = idx[cat];
+      sel.addEventListener('change', () => { idx[cat] = parseInt(sel.value, 10); renderGeo(); });
+      topo.appendChild(sel);
+    }
+    const corpo = document.createElement('div'); corpo.className = 'ifm-geo-corpo';
+    const caixa = document.createElement('div'); caixa.className = 'ifm-prev-caixa';
+    const campos = document.createElement('div'); campos.className = 'ifm-geo-campos';
+    const grade = document.createElement('div'); grade.className = 'ifm-grade';
+    const redesenhar = () => montarMiniatura(caixa, miniaturaDaSala(cat, it, lista));
+    if (c.popup) {
+      const l = document.createElement('label'); l.className = 'ifm-campo'; l.style.gridColumn = '1/-1';
+      const s = document.createElement('span'); s.textContent = 'Recorte/pop-up';
+      const sel = document.createElement('select');
+      const ks = popupsDisponiveis(); if (it.popup && !ks.includes(it.popup)) ks.push(it.popup);
+      ks.forEach(k => { const op = document.createElement('option'); op.value = k; op.textContent = popupRotulo(k); sel.appendChild(op); });
+      sel.value = it.popup;
+      sel.addEventListener('change', () => { it.popup = sel.value; redesenhar(); });
+      l.append(s, sel); grade.appendChild(l);
+    }
+    const defs = [['x', 'X (%)'], ['y', 'Y (%)'], ['w', 'Largura (%)'], ['h', 'Altura (%)']];
+    if (c.botao) defs.push(['fs', 'Tamanho da fonte']);
+    defs.forEach(([k, rot]) => {
+      const l = document.createElement('label'); l.className = 'ifm-campo';
+      const s = document.createElement('span'); s.textContent = rot;
+      const i = document.createElement('input'); i.type = 'number'; i.step = 'any'; i.value = it[k] === undefined ? '' : it[k]; i.dataset.k = k;
+      i.addEventListener('input', () => { it[k] = i.value === '' ? '' : parseFloat(i.value); i.removeAttribute('aria-invalid'); redesenhar(); });
+      l.append(s, i); grade.appendChild(l);
+    });
+    const dica = document.createElement('p'); dica.className = 'ifm-dica'; dica.style.margin = '8px 0 0';
+    dica.textContent = c.botao ? 'Em % do mapa. X e Y marcam o centro do botão.' : 'Em % do mapa. X e Y marcam o canto superior esquerdo.';
+    // Bordas pretas a retirar: junto de outro quadradinho, permite salas que não são retangulares (L, T…).
+    let bordas = null;
+    if (!c.botao) {
+      bordas = document.createElement('fieldset'); bordas.className = 'ifm-bordas';
+      const lg = document.createElement('legend'); lg.textContent = 'Bordas pretas a retirar (opcional)';
+      const ul = document.createElement('div'); ul.className = 'ifm-bordas-lista';
+      const marcadas = new Set([].concat(it.semBorda || []));
+      [['cima', 'Cima'], ['direita', 'Direita'], ['baixo', 'Baixo'], ['esquerda', 'Esquerda']].forEach(([lado, rot]) => {
+        const l = document.createElement('label'); l.className = 'ifm-check';
+        const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = marcadas.has(lado);
+        cb.addEventListener('change', () => {
+          if (cb.checked) marcadas.add(lado); else marcadas.delete(lado);
+          it.semBorda = ['cima', 'direita', 'baixo', 'esquerda'].filter(x => marcadas.has(x));
+          redesenhar();
+        });
+        l.append(cb, document.createTextNode(rot)); ul.appendChild(l);
+      });
+      const dicaB = document.createElement('p'); dicaB.className = 'ifm-dica'; dicaB.style.margin = '4px 0 0';
+      dicaB.textContent = 'Retire a borda onde este quadradinho encosta em outro da mesma sala: com mais de um quadradinho (botão "+ Adicionar outro quadradinho"), a sala pode ter formato de L, T etc.';
+      bordas.append(lg, ul, dicaB);
+    }
+    const rem = botao('Remover este elemento', 'ifm-perigo ifm-mini', () => { lista.splice(idx[cat], 1); idx[cat] = 0; renderGeo(); });
+    rem.style.marginTop = '10px';
+    const acoes = [rem];
+    if (!c.botao) {
+      const outro = botao('+ Adicionar outro quadradinho', 'ifm-neutro ifm-mini', () => {
+        const novo = padraoGeo(cat); novo.popup = it.popup || novo.popup;
+        novo.x = numeroOuZero(it.x) + numeroOuZero(it.w); novo.y = numeroOuZero(it.y);   // encostado à direita do atual, para ajustar
+        lista.push(novo); idx[cat] = lista.length - 1; renderGeo();
+      });
+      outro.style.marginTop = '10px'; outro.style.marginRight = '8px';
+      acoes.unshift(outro);
+    }
+    campos.append(grade); if (bordas) campos.appendChild(bordas); campos.append(dica, ...acoes);
+    corpo.append(caixa, campos); box.appendChild(corpo);
+    redesenhar();
+    return box;
+  }
+
+  /* ---------- Salvar / validar / deletar ---------- */
+  function validar() {
+    const erros = [];
+    const marcar = el => { if (el) el.setAttribute('aria-invalid', 'true'); };
+    const nome = $('ifm-name');
+    if (!limpa(modelo.nome)) { erros.push('Informe o nome da sala.'); marcar(nome); }
+    else {
+      const k = norm(modelo.nome);
+      if (salas.some(r => r.chave === k && r !== sala)) { erros.push('Já existe outra sala com o nome "' + esc(limpa(modelo.nome)) + '".'); marcar(nome); }
+    }
+    const h = modelo.horarios;
+    const linhasOk = (ls, onde) => ls.forEach(l => { if (!!l.k.trim() !== !!l.v.trim()) erros.push('Horários' + onde + ': preencha o rótulo e o horário da mesma linha (ou apague a linha).'); });
+    if (h.tipo === 'geral') linhasOk(h.linhas, ''); else h.cursos.forEach((c, i) => { if (!c.nome.trim()) erros.push('Horários: o curso/turma ' + (i + 1) + ' está sem nome.'); linhasOk(c.linhas, ' (curso ' + (i + 1) + ')'); });
+    ORDEM_CATS.forEach(cat => modelo.geo[cat].forEach((it, i) => {
+      const campos = ['x', 'y', 'w', 'h'].concat(CATS[cat].botao ? ['fs'] : []);
+      const ruim = campos.filter(k => typeof it[k] !== 'number' || !isFinite(it[k]) || ((k === 'w' || k === 'h' || k === 'fs') && it[k] <= 0));
+      if (ruim.length) erros.push(CATS[cat].titulo + (modelo.geo[cat].length > 1 ? ' (' + (i + 1) + ')' : '') + ': valores inválidos em ' + ruim.join(', ') + ' (use números; largura, altura e fonte maiores que zero).');
+    }));
+    return erros;
+  }
+  function mudancas() {
+    const o = JSON.parse(original), m = modelo, out = [];
+    [['nome', 'Nome'], ['local', 'Local'], ['descricao', 'Descrição'], ['equipamentos', 'Equipamentos'], ['observacao', 'Observação']].forEach(([k, r]) => { if (o[k] !== m[k]) out.push(r); });
+    if (JSON.stringify(o.horarios) !== JSON.stringify(m.horarios)) out.push('Horários de funcionamento');
+    ORDEM_CATS.forEach(c => { if (JSON.stringify(o.geo[c]) !== JSON.stringify(m.geo[c])) out.push('Posição — ' + CATS[c].titulo.toLowerCase()); });
+    return out;
+  }
+  function resultado() {
+    const m = modelo, h = m.horarios, r = { nome: limpa(m.nome), local: m.local, descricao: m.descricao, equipamentos: m.equipamentos };
+    if (/\n/.test(m.nome.trim())) r.nomeBotao = m.nome.trim().replace(/[ \t]*\n[ \t]*/g, '\n').replace(/\n{2,}/g, '\n');   // nome com quebras de linha: só para os botões do mapa
+    if (m.observacao.trim()) r.observacoes = m.observacao;
+    const obj = ls => { const o = {}; ls.forEach(l => { if (l.k.trim()) o[l.k.trim()] = l.v.trim(); }); return o; };
+    if (h.tipo === 'geral') r.horarios = obj(h.linhas); else r.cursos = h.cursos.map(c => ({ nome: c.nome.trim(), horarios: obj(c.linhas) }));
+    r.posicoes = {}; ORDEM_CATS.forEach(c => { r.posicoes[c] = m.geo[c]; });
+    return r;
+  }
+  $('ifm-admin-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const erros = validar();
+    if (erros.length) { mensagem('<b>Corrija antes de salvar:</b><ul>' + erros.map(x => '<li>' + x + '</li>').join('') + '</ul>', 'erro'); const bad = $('ifm-admin-form').querySelector('[aria-invalid=true]'); if (bad) bad.focus(); return; }
+    const mud = mudancas();
+    if (!mud.length) { mensagem('Nenhuma alteração para salvar.'); return; }
+    try {
+      const key = 'ifm-admin-room-overrides';
+      const saved = JSON.parse(localStorage.getItem(key) || '{}');
+      const value = resultado();
+      value._id = (modo === 'edit' && sala && sala.dados && sala.dados._id) || (sala && sala.dados && sala.dados._id) || ('ifm-sala-' + (modo === 'edit' && sala ? sala.chave : norm(value.nome)));
+      if (modo === 'edit' && sala) {
+        // Guarda o nome ORIGINAL (do arquivo-fonte), não o da renomeação anterior; senão, após
+        // renomear 2x e recarregar, a sala com o nome original reaparecia duplicada. Isso vale
+        // também quando a sala já renomeada é salva de novo SEM mudar o nome (senão o vínculo se perdia).
+        const origem = (sala.dados && sala.dados._renamedFrom) || sala.nome;
+        if (norm(origem) !== norm(value.nome)) value._renamedFrom = origem;
+        if (sala.nome !== value.nome) {
+          delete saved[sala.nome];
+          if (D.dadosSalas) delete D.dadosSalas[sala.nome];   // cobre também a troca só de maiúsculas/minúsculas
+          renomearNasFontes(D, sala.nome, value.nome);
+          if (value._renamedFrom) renomearNasFontes(D, value._renamedFrom, value.nome);
+        }
+      }
+      saved[value.nome] = value;
+      localStorage.setItem(key, JSON.stringify(saved));
+      D.dadosSalas = D.dadosSalas || {}; D.dadosSalas[value.nome] = value; montarIndice();
+      // montarIndice() recria todos os objetos de `salas`; sem apontar `sala` para o novo,
+      // o 2º clique em Salvar acusava "Já existe outra sala com o nome ..." para a própria sala.
+      sala = salas.find(r => r.chave === norm(value.nome)) || sala;
+      modo = 'edit';
+      original = JSON.stringify(modelo);
+      $('ifm-admin-title').textContent = 'Editar sala: ' + value.nome;
+      $('ifm-admin-sub').textContent = 'As alterações só valem depois de salvar.';
+      $('ifm-delete').classList.remove('ifm-oculto');
+      configurarVoltar('Voltar para a lista de salas');
+      mensagem('<b>Alterações salvas.</b> O Supabase sincroniza os dados autorizados entre os dispositivos. Recarregue a página para atualizar os elementos desenhados no mapa.<details><summary>Ver dados salvos</summary><pre>' + esc(JSON.stringify(value, null, 2)) + '</pre></details>', 'ok');
+    } catch (err) { mensagem('Não foi possível salvar neste dispositivo. Verifique o armazenamento do navegador.', 'erro'); }
+  });
+  $('ifm-delete').addEventListener('click', () => {
+    if (window.confirm('Você tem certeza que quer deletar essa sala?')) { try { const k='ifm-admin-room-overrides'; const saved=JSON.parse(localStorage.getItem(k)||'{}'); if (sala) delete saved[sala.nome]; localStorage.setItem(k,JSON.stringify(saved)); mensagem('Registro local removido. Para remover a sala dos arquivos do mapa, a edição dos arquivos-fonte ainda será necessária.', 'ok'); } catch (_) { mensagem('Não foi possível excluir neste dispositivo.', 'erro'); } }
+  });
+})();
