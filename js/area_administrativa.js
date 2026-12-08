@@ -272,7 +272,8 @@
     const c = window.IFM_SUPABASE_CLIENT;
     if (!c) { authMsg.textContent = 'Integração ainda não configurada. Siga o tutorial SUPABASE-E-LOGIN.md e preencha js/supabase-config.js.'; return; }
     authMsg.textContent = 'Redirecionando para o Google…';
-    const { error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.href } });
+    const redirectTo = location.origin + location.pathname;
+    const { error } = await c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
     if (error) authMsg.textContent = 'Não foi possível iniciar o login: ' + error.message;
   });
   window.addEventListener('ifm:notice', e => { if (e.detail) { authMsg.textContent = e.detail; } });
