@@ -693,6 +693,13 @@
   }
 
   editBtn.addEventListener('click', abrir);
+  $('ifm-signout').addEventListener('click', async () => {
+    if (!window.IFM_SUPABASE_CLIENT) return;
+    if (!window.confirm('Tem certeza de que deseja sair da conta? Para acessar novamente será necessário refazer o login.')) return;
+    const { error } = await window.IFM_SUPABASE_CLIENT.auth.signOut();
+    if (error) mensagem('Não foi possível encerrar a sessão: ' + error.message, 'erro');
+    else { fechar(); }
+  });
 
 
   function mensagemUsuarios(texto, erro) {
@@ -765,11 +772,13 @@
   popupShape.addEventListener('change', () => {
     const presets = { quadrado:[320,320], horizontal:[440,250], vertical:[250,420] };
     if (presets[popupShape.value]) { $('ifm-new-popup-width').value = presets[popupShape.value][0]; $('ifm-new-popup-height').value = presets[popupShape.value][1]; }
+    $('ifm-new-popup-width').disabled = $('ifm-new-popup-height').disabled = popupShape.value !== 'personalizado';
     atualizarPreviaNovoPopup();
   });
   ['ifm-new-popup-width','ifm-new-popup-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaNovoPopup));
   $('ifm-create-popup').addEventListener('click', () => {
     $('ifm-popup-create-form').reset(); $('ifm-new-popup-width').value = 320; $('ifm-new-popup-height').value = 320;
+    popupShape.value = 'quadrado'; $('ifm-new-popup-width').disabled = true; $('ifm-new-popup-height').disabled = true;
     $('ifm-new-popup-floor').value = location.pathname.includes('primeiro_andar') ? 'primeiro' : 'terreo';
     $('ifm-new-popup-message').textContent = ''; $('ifm-new-popup-message').classList.add('ifm-oculto');
     atualizarPreviaNovoPopup(); mostrar('ifm-popup-create-screen');
