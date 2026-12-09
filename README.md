@@ -177,17 +177,21 @@ números, tratar hífen como espaço, etc.), atualize `normalizar()` e
 
 ## 4. Cuidados ao renomear salas
 
-> **Atalho:** na maioria dos casos, não precisa mexer em arquivo nenhum — a
-> área administrativa (seção 8) renomeia a sala em todos os lugares de uma vez.
-> Mas ela só grava no navegador de quem editou; para o site publicado mudar para
-> todo mundo, ainda é preciso editar os arquivos como descrito abaixo.
+> **Atalho:** para alterações normais, use a área administrativa (seção 8).
+> Ela grava os dados compartilhados no Supabase e mantém o `localStorage`
+> apenas como cache para os scripts atuais do mapa. Não é necessário editar
+> vários arquivos JS nem copiar manualmente as alterações para cada celular.
+>
+> Os arquivos JS continuam contendo a configuração-base do mapa. Edite-os
+> quando quiser alterar essa base do projeto, não para as mudanças rotineiras
+> feitas pela administração.
 
-O projeto não usa banco de dados nem um arquivo único de configuração
-por sala. Os dados de cada sala estão espalhados em vários arquivos JS,
-cada um com uma finalidade diferente (texto de busca, posição no mapa,
-rótulo do botão verde...). Na prática, isso quer dizer que **renomear
-uma sala precisa ser feito em mais de um lugar** — esquecer um deles
-deixa uma parte do site dessincronizada da outra.
+Os dados-base das salas continuam distribuídos entre os arquivos JS
+(textos de pesquisa, quadradinhos e botões verdes). As alterações feitas
+pelo editor ficam em `ifm-admin-room-overrides`, no estado compartilhado
+do Supabase. O editor mantém o identificador interno `_id` da sala ao
+renomeá-la, permitindo que o histórico reconheça a operação como
+**renomeação**, e não como exclusão seguida de criação.
 
 O nome de uma sala (ex. `"Biblioteca"`) é repetido, como texto igual,
 em até 3 lugares:
@@ -227,11 +231,14 @@ nome usado no quadradinho do mapa.
 
 ## 5. Fluxo típico de manutenção
 
-**Testar uma mudança sem mexer no código**
-→ área administrativa (seção 8). Serve para ver como ficaria; para publicar, passe a mudança para os arquivos.
+**Editar o mapa no uso normal**
+→ área administrativa (seção 8). Depois de salvar, a alteração é enviada ao Supabase e compartilhada com os demais dispositivos. Recarregue a página para redesenhar os elementos do mapa quando a mensagem do editor solicitar.
 
-**Mudar o texto/horário/descrição de uma sala que já existe**
-→ só `js/pesquisa.js`, dentro do objeto `dadosSalas`.
+**Alterar a configuração-base do projeto**
+→ edite os arquivos JS correspondentes e teste antes de publicar. Essas mudanças de código são diferentes dos overrides administrativos armazenados no Supabase.
+
+**Mudar o texto/horário/descrição de uma sala no uso normal**
+→ área administrativa. Edite `js/pesquisa.js` diretamente apenas quando a intenção for mudar os dados-base distribuídos com o código.
 
 **Adicionar uma sala nova**
 → 1) adicionar o nome no array `salas` e um bloco em `dadosSalas`,
@@ -333,6 +340,8 @@ sala está destacada). Abre uma janela com o menu:
 | Opção | O que faz |
 |---|---|
 | **Editar sala existente** / **Criar nova sala** | Nome, local, descrição, equipamentos, observação, horários (simples ou por curso/turma) e **posição no mapa** (quadradinhos e botões verdes, no térreo, nos recortes e no 1º andar), com miniatura do mapa que acompanha o que é digitado. É possível adicionar vários quadradinhos e vários botões verdes à mesma sala. Na miniatura, o que está sendo editado aparece em verde translúcido, sempre por cima, então dá para ver o que há embaixo (ex.: um corredor sob uma sala). |
+| **Criar pop-up** | Cria uma janela independente de imagens no térreo ou no 1º andar. Permite escolher nome, andar, formato (quadrado, horizontal, vertical ou personalizado), largura/altura e posição do botão que abre a janela. Pop-ups criados ficam disponíveis para posicionar salas, corredores e paredes. |
+| **Redimensionar pop-ups** | Ajusta largura e altura separadamente para cada pop-up original ou criado pelo editor. A escala vai de 20% a 300%, mostra uma prévia e é sincronizada pelo Supabase. Também permite restaurar o tamanho padrão daquele pop-up. |
 | **Editar / Criar corredor** | X, Y, comprimento, espessura e direção de corredores (inclusive dentro de um recorte do térreo). A lista tem busca por nome, filtro Térreo / 1º andar / Recortes e um seletor de recorte específico; cada item mostra uma etiqueta com o local. |
 | **Editar / Criar parede** | X, Y, comprimento e direção de paredes (inclusive dentro de um recorte do térreo). A lista tem busca por nome, filtro Térreo / 1º andar / Recortes e um seletor de recorte específico; cada item mostra uma etiqueta colorida com o local (Térreo, 1º andar ou Recorte · nome). |
 
@@ -349,7 +358,8 @@ do mapa. As políticas RLS também protegem as operações diretamente no banco.
 | Chave do `localStorage` | Conteúdo | Quem lê |
 |---|---|---|
 | `ifm-admin-room-overrides` | Cache local dos overrides de sala: textos, horários, nome e posições. A fonte compartilhada é `site_state` no Supabase. | `pesquisa.js` (lista, textos e renomeações) e `ifmAplicarPosicoes()` (posições). |
-| `ifm-admin-map-elements` | Cache local dos corredores e paredes; a fonte compartilhada é `site_state` no Supabase. | `quadradinhos_*.js` (corredores) e `paredes_*.js` (paredes). |
+| `ifm-admin-map-elements` | Cache local dos pop-ups dinâmicos, corredores e paredes; a fonte compartilhada é `site_state` no Supabase. | `popups-dinamicos.js`, `quadradinhos_*.js` e `paredes_*.js`. |
+| `ifm-admin-popup-scales` | Escalas independentes de largura (`scaleX`) e altura (`scaleY`) de cada pop-up, original ou dinâmico. | `area_administrativa.js` e `popups-dinamicos.js`. |
 | `modoEscuro` | Preferência do tema (não é da área administrativa). | `modo_escuro.js` |
 
 Como as mudanças chegam ao mapa:
@@ -369,8 +379,10 @@ Como as mudanças chegam ao mapa:
   `parede-original-popup-<recorte>-0`…). **Se você inserir/remover/reordenar itens nesses
   arrays do código, as edições locais passam a apontar para o item errado** — limpe os
   dados locais do site depois de mexer na ordem.
-- Deletar um original não apaga do arquivo: o item recebe `_deleted` e o mapa só deixa de
-  desenhá-lo. Deletar uma sala remove apenas o registro local.
+- Deletar um corredor ou parede original não apaga o item do arquivo: ele recebe
+  `_deleted` e o mapa deixa de desenhá-lo. A exclusão de uma sala remove seu override
+  administrativo do estado compartilhado; o histórico guarda uma cópia recuperável
+  quando há um registro de sala para restaurar.
 - Antes de remover um quadradinho, botão verde, linha de horário ou curso/turma, o editor
   pede confirmação. Corredores, paredes, salas, revogação de acesso e restauração da
   configuração também possuem confirmações próprias. Se a pessoa cancelar, a remoção não
@@ -399,7 +411,31 @@ elementos no mapa. Se escolher cancelar, o item permanece.
 
 
 
-### 8.4 Como o editor lê os dados
+### 8.4 Histórico de atualizações e recuperação de salas
+
+A opção **Histórico de atualizações** consulta `public.site_state_history`
+no Supabase e mostra as 100 alterações mais recentes, com data/hora e conta
+responsável. Cada registro inclui uma descrição e uma lista de campos
+alterados, com o valor anterior e o novo.
+
+- Renomear uma sala mantém seu identificador interno `_id`. O gatilho do
+  banco compara esse identificador entre os estados e registra a mudança
+  como **renomeação**, sem oferecer um botão falso de recuperação.
+- Quando uma sala é realmente removida dos overrides administrativos, o
+  histórico guarda um snapshot dos dados anteriores e mostra **Recuperar sala**.
+- O snapshot de recuperação é mantido enquanto a exclusão estiver entre as
+  100 atualizações mais recentes. Ao ultrapassar esse limite, somente o
+  snapshot é descartado; o registro de auditoria permanece.
+- Recuperar uma sala cria uma nova atualização no histórico. A operação
+  exige uma conta autorizada e não sobrescreve uma sala que já exista com
+  a mesma chave.
+- O histórico começa a registrar eventos depois da instalação do recurso;
+  ele não recria automaticamente alterações anteriores.
+
+O código SQL da correção que diferencia renomeação de exclusão está em
+`supabase/fix_room_rename_history.sql` e já foi aplicado ao projeto Supabase.
+
+### 8.5 Como o editor lê os dados
 
 - O arquivo é autossuficiente (injeta o próprio CSS/HTML e tem o próprio modo escuro, em
   `body.modo-escuro #ifm-admin-panel`). Para usar numa página nova, basta incluir o `<script>`.
@@ -444,4 +480,4 @@ Detalhes que já causaram confusão:
 
 ## Login Google e Supabase (nova integração)
 
-Consulte [`SUPABASE-E-LOGIN.md`](SUPABASE-E-LOGIN.md) para configurar o login Google, cadastrar administradoras/servidores, ativar sincronização entre celulares e usar a restauração da configuração-base IFMA 2025. Antes da configuração, o painel administrativo permanece bloqueado e o login não funciona.
+Consulte [`SUPABASE-E-LOGIN.md`](SUPABASE-E-LOGIN.md) para configurar o login Google, cadastrar administradoras/servidores, ativar sincronização entre celulares e usar a restauração da configuração-base IFMA 2025. O site público continua acessível sem login; somente as ferramentas administrativas exigem uma conta Google cadastrada em `authorized_users`.
