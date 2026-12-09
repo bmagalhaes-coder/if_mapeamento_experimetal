@@ -467,13 +467,15 @@ function inicializarBotoesRecortesTerreo() {
             imagemPopup,
             popupImagemWrapper,
             proporcaoRecortes[popupAberto.imagem] || "1 / 1",
-            popupAberto.escalaFinalX,
-            popupAberto.escalaFinalY,
+            1, 1,
             btnFechar,
             popupAberto.dimensoes
         );
-        popupConteudo.style.transform = `scale(${popupAberto.escalaFinalX}, ${popupAberto.escalaFinalY})`;
-        popupConteudo.style.transformOrigin = popupAberto.origemPopup || 'center center';
+        const camadaEscalada = popupImagemWrapper.querySelector('.ifm-popup-elements-transform');
+        if (camadaEscalada) {
+            camadaEscalada.style.transform = `scale(${popupAberto.escalaFinalX}, ${popupAberto.escalaFinalY})`;
+            camadaEscalada.style.transformOrigin = popupAberto.origemPopup || 'center center';
+        }
 
     };
 
@@ -534,6 +536,8 @@ function inicializarBotoesRecortesTerreo() {
     try { gatilhosEditados = JSON.parse(localStorage.getItem('ifm-admin-popup-triggers') || '{}') || {}; } catch (_) {}
     botoesparaverpopup.forEach(infoBase => {
         const info = Object.assign({}, infoBase, gatilhosEditados[infoBase.imagem] || {});
+        info.w = Number(info.botaoLargura) || infoBase.w;
+        info.h = Number(info.botaoAltura) || infoBase.h;
 
         const btn = criarBotao(
             info,
@@ -560,10 +564,24 @@ function inicializarBotoesRecortesTerreo() {
 
             // Tamanho (px) da caixa do pop-up, respeitando largura e altura.
             const dimensoesBase = { width: Number(ajustePopup.widthPx) || 0, height: Number(ajustePopup.heightPx) || 0 };
-            aplicarTamanhoPopup(imagemPopup, popupImagemWrapper, proporcaoRecortes[info.imagem] || "1 / 1", escalaFinalX, escalaFinalY, btnFechar, dimensoesBase);
+            aplicarTamanhoPopup(imagemPopup, popupImagemWrapper, proporcaoRecortes[info.imagem] || "1 / 1", 1, 1, btnFechar, dimensoesBase);
             popupAberto = { imagem: info.imagem, escalaFinalX, escalaFinalY, origemPopup, dimensoes: dimensoesBase };
-            popupConteudo.style.transform = `scale(${escalaFinalX}, ${escalaFinalY})`;
-            popupConteudo.style.transformOrigin = origemPopup;
+            // A imagem de fundo permanece no lugar; somente as salas, botões,
+            // corredores e paredes internos recebem a transformação escolhida.
+            setTimeout(() => {
+                let camada = popupImagemWrapper.querySelector('.ifm-popup-elements-transform');
+                if (!camada) {
+                    camada = document.createElement('div');
+                    camada.className = 'ifm-popup-elements-transform';
+                    camada.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;transform-origin:center center;pointer-events:none;z-index:8';
+                    popupImagemWrapper.appendChild(camada);
+                }
+                const salasLayer = popupImagemWrapper.querySelector('.camada-salas-popup');
+                if (salasLayer) camada.appendChild(salasLayer);
+                popupImagemWrapper.querySelectorAll('.botao-popup').forEach(el => { el.style.pointerEvents = 'auto'; camada.appendChild(el); });
+                camada.style.transform = `scale(${escalaFinalX}, ${escalaFinalY})`;
+                camada.style.transformOrigin = origemPopup;
+            }, 0);
 
             popup.querySelectorAll('.botao-popup')
                 .forEach(btn => btn.remove());
