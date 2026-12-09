@@ -5,7 +5,7 @@
   const floor = location.pathname.includes('primeiro_andar') ? 'primeiro' : 'terreo';
   const css = document.createElement('style');
   css.textContent = `
-    .ifm-dynamic-popup-trigger{position:absolute;z-index:30;transform:translate(-50%,-50%);min-width:28px;min-height:28px;padding:5px 9px;border:2px solid #247a3c;border-radius:8px;background:#d9f1df;color:#164b28;font:700 12px Arial;box-shadow:0 2px 6px #0004;cursor:pointer;max-width:140px;overflow-wrap:anywhere}
+    .ifm-dynamic-popup-trigger{position:absolute;z-index:30;transform:translate(-50%,-50%);min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;color:transparent;box-shadow:none;opacity:0;cursor:pointer;overflow:hidden} .ifm-dynamic-popup-trigger:focus-visible{opacity:1;outline:3px solid #247a3c;outline-offset:1px}
     .ifm-dynamic-popup-overlay{position:fixed;inset:0;z-index:1900;display:none;align-items:center;justify-content:center;padding:16px;background:#0009}
     .ifm-dynamic-popup-overlay.aberto{display:flex}
     .ifm-dynamic-popup-window{display:flex;flex-direction:column;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);background:#fff;color:#18221b;border:2px solid #247a3c;border-radius:14px;box-shadow:0 16px 48px #0006;overflow:hidden}
@@ -105,6 +105,8 @@
       b.type = 'button'; b.className = 'ifm-dynamic-popup-trigger';
       b.textContent = p.nome || 'Pop-up';
       b.style.left = Number(p.x) + '%'; b.style.top = Number(p.y) + '%';
+      b.style.width = Math.max(0.1, Number(p.botaoLargura) || 8) + '%';
+      b.style.height = Math.max(0.1, Number(p.botaoAltura) || 6) + '%';
       b.setAttribute('aria-label', 'Abrir pop-up ' + (p.nome || ''));
       b.addEventListener('click', () => drawPopup(p));
       layer.appendChild(b);
