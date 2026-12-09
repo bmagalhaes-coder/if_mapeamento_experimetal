@@ -411,54 +411,6 @@
           </fieldset>
         </form>
 
-        <section id="ifm-popup-resize" class="ifm-oculto" aria-label="Ajustar tamanho dos pop-ups">
-          <p class="ifm-dica">Escolha uma janela e ajuste sua largura e altura separadamente. Assim você pode deixá-la mais retangular, sem deformar os demais pop-ups.</p>
-          <fieldset class="ifm-bloco">
-            <legend>Qual pop-up deseja ajustar?</legend>
-            <label class="ifm-campo"><span>Local</span>
-              <select id="ifm-popup-scale-target">
-                <option value="imagens/biblioteca.png">Biblioteca</option>
-                <option value="imagens/cantina.png">Cantina</option>
-                <option value="imagens/cineteatro.png">Cine Teatro</option>
-                <option value="imagens/blocoAeB.png">Bloco A e B</option>
-                <option value="imagens/blocoCeD.png">Bloco C e D</option>
-                <option value="imagens/refeitorio.png">Refeitório</option>
-                <option value="imagens/quadra.png">Quadra e piscina</option>
-                <option value="imagens/hall.png">Hall</option>
-              </select>
-            </label>
-          </fieldset>
-          <fieldset class="ifm-bloco">
-            <legend>Formato da janela</legend>
-            <div class="ifm-popup-dimensoes">
-              <label class="ifm-campo"><span>Largura: <strong id="ifm-popup-width-value">100%</strong></span><input id="ifm-popup-width-range" type="range" min="0.2" max="3" step="0.05" value="1" aria-describedby="ifm-popup-size-help"></label>
-              <label class="ifm-campo"><span>Altura: <strong id="ifm-popup-height-value">100%</strong></span><input id="ifm-popup-height-range" type="range" min="0.2" max="3" step="0.05" value="1" aria-describedby="ifm-popup-size-help"></label>
-            </div>
-            <p id="ifm-popup-size-help" class="ifm-dica">100% mantém o tamanho original. Ajuste largura e altura separadamente para ampliar, reduzir ou mudar o formato.</p>
-            <div class="ifm-preview-ancora" aria-label="Prévia do formato escolhido"><div id="ifm-popup-preview-map" class="ifm-popup-preview-mapa">Prévia do pop-up</div></div>
-          </fieldset>
-          <fieldset class="ifm-bloco">
-            <legend>Ponto de ancoragem</legend>
-            <p class="ifm-dica">Ao reduzir, escolha qual ponto deve permanecer fixo. Use o centro para reduzir por igual ou um lado/canto para manter os elementos encostados naquela direção.</p>
-            <div id="ifm-popup-anchor-grid" class="ifm-popup-anchor-grid" role="group" aria-label="Ponto de ancoragem do pop-up">
-              <button type="button" data-anchor="left top" aria-pressed="false" aria-label="Superior esquerdo" title="Superior esquerdo">↖</button>
-              <button type="button" data-anchor="center top" aria-pressed="false" aria-label="Superior central" title="Superior central">↑</button>
-              <button type="button" data-anchor="right top" aria-pressed="false" aria-label="Superior direito" title="Superior direito">↗</button>
-              <button type="button" data-anchor="left center" aria-pressed="false" aria-label="Centro esquerdo" title="Centro esquerdo">←</button>
-              <button type="button" data-anchor="center center" aria-label="Centro" title="Centro" aria-pressed="true">●</button>
-              <button type="button" data-anchor="right center" aria-pressed="false" aria-label="Centro direito" title="Centro direito">→</button>
-              <button type="button" data-anchor="left bottom" aria-pressed="false" aria-label="Inferior esquerdo" title="Inferior esquerdo">↙</button>
-              <button type="button" data-anchor="center bottom" aria-pressed="false" aria-label="Inferior central" title="Inferior central">↓</button>
-              <button type="button" data-anchor="right bottom" aria-pressed="false" aria-label="Inferior direito" title="Inferior direito">↘</button>
-            </div>
-          </fieldset>
-          <div id="ifm-popup-message" class="ifm-tela-aviso ifm-oculto" role="status" style="margin-top:12px"></div>
-          <div class="ifm-popup-acoes">
-            <button type="button" id="ifm-popup-scale-save" class="ifm-btn ifm-verde">Salvar tamanho</button>
-            <button type="button" id="ifm-popup-scale-reset" class="ifm-btn ifm-neutro">Voltar ao tamanho padrão</button>
-          </div>
-        </section>
-
         <section id="ifm-users-screen" class="ifm-oculto" aria-label="Gerenciar e-mails autorizados">
           <p class="ifm-dica">Autorize servidores a entrar na área administrativa usando seus respectivos e-mails acadêmicos.</p><p class="ifm-dica">Adicionar servidor como editor: ele pode editar, adicionar e apagar elementos e dados das salas.<br>Adicionar servidor como administrador: ele pode fazer o mesmo que o editor, mas também pode voltar o site às configurações de fábrica e editar os e-mails autorizados.</p>
           <fieldset class="ifm-bloco">
