@@ -216,7 +216,7 @@
         <div id="ifm-admin-menu" class="ifm-escolhas">
           <button type="button" id="ifm-edit-existing" class="ifm-escolha"><b>Editar sala existente</b><span>Altere textos, horários e a posição de uma sala já cadastrada.</span></button>
           <button type="button" id="ifm-create-new" class="ifm-escolha"><b>Criar uma nova sala</b><span>Cadastre uma sala que ainda não existe no mapa.</span></button>
-          <button type="button" id="ifm-resize-popups" class="ifm-escolha"><b>Redimensionar pop-ups</b><span>Ajuste o tamanho dos recortes e escolha o ponto que deve permanecer fixo.</span></button>
+          <button type="button" id="ifm-resize-popups" class="ifm-escolha"><b>Redimensionar pop-ups</b><span>Ajuste a largura e a altura de cada janela.</span></button>
           <button type="button" id="ifm-edit-corridor" class="ifm-escolha"><b>Editar corredores</b><span>Altere corredores já cadastrados no mapa.</span></button>
           <button type="button" id="ifm-create-corridor" class="ifm-escolha"><b>Criar corredor</b><span>Adicione um corredor ao mapa.</span></button>
           <button type="button" id="ifm-edit-wall" class="ifm-escolha"><b>Editar paredes</b><span>Altere paredes já cadastradas no mapa.</span></button>
@@ -723,8 +723,8 @@
     } catch (err) { mensagemUsuarios('Não foi possível autorizar: ' + err.message, true); }
   });
 
-  // Ajuste proporcional por pop-up: a escala e o ponto de origem ficam
-  // no estado compartilhado do site e são aplicados ao recorte inteiro.
+  // Ajuste proporcional por pop-up: largura e altura ficam no estado
+  // compartilhado do site e são aplicadas à janela inteira.
   const IFM_POPUP_SCALE_KEY = 'ifm-admin-popup-scales';
   const limitarEscalaPopup = n => Math.min(1.4, Math.max(0.65, Number(n) || 1));
   function lerEscalasPopups() {
@@ -1076,7 +1076,7 @@
     // Elemento que vem do arquivo-fonte só é desenhado no lugar de origem: trocar de recorte não o moveria.
     if (ehEdicao && it.origem === 'original' && campo('popup')) {
       campo('popup').disabled = true;
-      campo('popup').title = 'O recorte de um elemento original não pode ser trocado. Crie um novo no outro recorte.';
+      campo('popup').title = 'O pop-up de um elemento original não pode ser trocado. Crie um novo no outro pop-up.';
     }
 
     // Miniatura do mapa com o elemento em verde; acompanha o que é digitado.
@@ -1443,7 +1443,7 @@
     const redesenhar = () => montarMiniatura(caixa, miniaturaDaSala(cat, it, lista));
     if (c.popup) {
       const l = document.createElement('label'); l.className = 'ifm-campo'; l.style.gridColumn = '1/-1';
-      const s = document.createElement('span'); s.textContent = 'Recorte/pop-up';
+      const s = document.createElement('span'); s.textContent = 'Pop-up';
       const sel = document.createElement('select');
       const ks = popupsDisponiveis(); if (it.popup && !ks.includes(it.popup)) ks.push(it.popup);
       ks.forEach(k => { const op = document.createElement('option'); op.value = k; op.textContent = popupRotulo(k); sel.appendChild(op); });
