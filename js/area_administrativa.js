@@ -305,6 +305,7 @@
             <div class="ifm-preview-ancora" aria-label="Prévia do formato escolhido"><div id="ifm-popup-preview-map" class="ifm-popup-preview-mapa">Prévia do pop-up</div></div>
             <p class="ifm-dica">100% mantém a proporção atual. Aumente só a largura ou só a altura para deixar o pop-up mais retangular.</p>
           </fieldset>
+          <div id="ifm-popup-message" class="ifm-tela-aviso ifm-oculto" role="status" style="margin-top:12px"></div>
           <div class="ifm-popup-acoes">
             <button type="button" id="ifm-popup-scale-save" class="ifm-btn ifm-verde">Salvar tamanho</button>
             <button type="button" id="ifm-popup-scale-reset" class="ifm-btn ifm-neutro">Voltar ao tamanho padrão</button>
@@ -739,6 +740,13 @@
       return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
     } catch (_) { return {}; }
   }
+  function mensagemPopup(texto) {
+    const el = $('ifm-popup-message');
+    el.textContent = texto || '';
+    el.classList.toggle('ifm-oculto', !texto);
+    el.classList.remove('erro');
+    el.setAttribute('role', 'status');
+  }
   function configPopupAtual() {
     const c = lerEscalasPopups()[$('ifm-popup-scale-target').value] || {};
     const legado = limitarEscalaPopup(c.scale);
@@ -762,6 +770,7 @@
   }
   $('ifm-resize-popups').addEventListener('click', () => {
     carregarControlesPopup();
+    mensagemPopup('');
     mostrar('ifm-popup-resize');
   });
   $('ifm-popup-scale-target').addEventListener('change', carregarControlesPopup);
@@ -774,14 +783,14 @@
       scaleY: limitarEscalaPopup($('ifm-popup-height-range').value)
     };
     localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(all));
-    mensagem('Tamanho salvo. A alteração será compartilhada com os demais dispositivos.', 'ok');
+    mensagemPopup('Tamanho salvo. A alteração será compartilhada com os demais dispositivos.');
   });
   $('ifm-popup-scale-reset').addEventListener('click', () => {
     const all = lerEscalasPopups();
     delete all[$('ifm-popup-scale-target').value];
     localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(all));
     carregarControlesPopup();
-    mensagem('Tamanho padrão restaurado para este pop-up.', 'ok');
+    mensagemPopup('Tamanho padrão restaurado para este pop-up.');
   });
 
   function mensagemFabrica(texto, erro) {
