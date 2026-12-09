@@ -1396,7 +1396,7 @@
       linhas.forEach((ln, i) => {
         const row = document.createElement('div'); row.className = 'ifm-linha-h';
         row.append(campoTexto(rotK, ln.k, v => { ln.k = v; }, phK, i > 0), campoTexto(rotV, ln.v, v => { ln.v = v; }, phV, i > 0),
-          botao('Remover', 'ifm-perigo ifm-mini', () => { linhas.splice(i, 1); desenhar(); }));
+          botao('Remover', 'ifm-perigo ifm-mini', () => { if (!window.confirm('Tem certeza de que deseja remover esta linha?')) return; linhas.splice(i, 1); desenhar(); }));
         row.lastChild.setAttribute('aria-label', 'Remover linha ' + (i + 1));
         if (i > 0) row.style.alignItems = 'center';
         wrap.appendChild(row);
@@ -1421,7 +1421,7 @@
       h.cursos.forEach((c, ci) => {
         const card = document.createElement('div'); card.className = 'ifm-curso';
         const topo = document.createElement('div'); topo.className = 'ifm-curso-topo';
-        topo.append(campoTexto('Curso/turma', c.nome, v => { c.nome = v; }, 'Ex.: Administração 2026'), botao('Remover curso', 'ifm-perigo ifm-mini', () => { h.cursos.splice(ci, 1); renderHoras(); }));
+        topo.append(campoTexto('Curso/turma', c.nome, v => { c.nome = v; }, 'Ex.: Administração 2026'), botao('Remover curso', 'ifm-perigo ifm-mini', () => { if (!window.confirm('Tem certeza de que deseja remover este curso e os horários associados?')) return; h.cursos.splice(ci, 1); renderHoras(); }));
         card.append(topo, editorLinhas(c.linhas, 'Dia', 'Horário', 'Ex.: Segunda', 'Ex.: 7h10 às 12h30'));
         box.appendChild(card);
       });
@@ -1641,18 +1641,23 @@
       dicaB.textContent = 'Retire a borda onde este quadradinho encosta em outro da mesma sala: com mais de um quadradinho (botão "+ Adicionar outro quadradinho"), a sala pode ter formato de L, T etc.';
       bordas.append(lg, ul, dicaB);
     }
-    const rem = botao('Remover este elemento', 'ifm-perigo ifm-mini', () => { lista.splice(idx[cat], 1); idx[cat] = 0; renderGeo(); });
+    const rem = botao('Remover este elemento', 'ifm-perigo ifm-mini', () => {
+      const tipoElemento = c.botao ? 'botão verde' : 'quadradinho';
+      if (!window.confirm('Tem certeza de que deseja remover este ' + tipoElemento + '? A remoção só será aplicada ao site depois de salvar a sala.')) return;
+      lista.splice(idx[cat], 1); idx[cat] = 0; renderGeo();
+    });
     rem.style.marginTop = '10px';
     const acoes = [rem];
-    if (!c.botao) {
-      const outro = botao('+ Adicionar outro quadradinho', 'ifm-neutro ifm-mini', () => {
-        const novo = padraoGeo(cat); novo.popup = it.popup || novo.popup;
-        novo.x = numeroOuZero(it.x) + numeroOuZero(it.w); novo.y = numeroOuZero(it.y);   // encostado à direita do atual, para ajustar
-        lista.push(novo); idx[cat] = lista.length - 1; renderGeo();
-      });
-      outro.style.marginTop = '10px'; outro.style.marginRight = '8px';
-      acoes.unshift(outro);
-    }
+    const rotuloOutro = c.botao ? '+ Adicionar outro botão' : '+ Adicionar outro quadradinho';
+    const outro = botao(rotuloOutro, 'ifm-neutro ifm-mini', () => {
+      const novo = padraoGeo(cat); novo.popup = it.popup || novo.popup;
+      // Nos botões, X/Y representam o centro; nos quadradinhos, o canto superior esquerdo.
+      // Em ambos os casos, o novo elemento começa à direita do atual para facilitar o ajuste.
+      novo.x = numeroOuZero(it.x) + numeroOuZero(it.w); novo.y = numeroOuZero(it.y);
+      lista.push(novo); idx[cat] = lista.length - 1; renderGeo();
+    });
+    outro.style.marginTop = '10px'; outro.style.marginRight = '8px';
+    acoes.unshift(outro);
     campos.append(grade); if (bordas) campos.appendChild(bordas); campos.append(dica, ...acoes);
     corpo.append(caixa, campos); box.appendChild(corpo);
     redesenhar();
