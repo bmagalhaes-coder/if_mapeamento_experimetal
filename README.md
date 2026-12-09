@@ -332,7 +332,7 @@ sala está destacada). Abre uma janela com o menu:
 
 | Opção | O que faz |
 |---|---|
-| **Editar sala existente** / **Criar nova sala** | Nome, local, descrição, equipamentos, observação, horários (simples ou por curso/turma) e **posição no mapa** (quadradinho e botão verde, no térreo, nos recortes e no 1º andar), com miniatura do mapa que acompanha o que é digitado. Na miniatura, o que está sendo editado aparece em verde translúcido, sempre por cima, então dá para ver o que há embaixo (ex.: um corredor sob uma sala). |
+| **Editar sala existente** / **Criar nova sala** | Nome, local, descrição, equipamentos, observação, horários (simples ou por curso/turma) e **posição no mapa** (quadradinhos e botões verdes, no térreo, nos recortes e no 1º andar), com miniatura do mapa que acompanha o que é digitado. É possível adicionar vários quadradinhos e vários botões verdes à mesma sala. Na miniatura, o que está sendo editado aparece em verde translúcido, sempre por cima, então dá para ver o que há embaixo (ex.: um corredor sob uma sala). |
 | **Editar / Criar corredor** | X, Y, comprimento, espessura e direção de corredores (inclusive dentro de um recorte do térreo). A lista tem busca por nome, filtro Térreo / 1º andar / Recortes e um seletor de recorte específico; cada item mostra uma etiqueta com o local. |
 | **Editar / Criar parede** | X, Y, comprimento e direção de paredes (inclusive dentro de um recorte do térreo). A lista tem busca por nome, filtro Térreo / 1º andar / Recortes e um seletor de recorte específico; cada item mostra uma etiqueta colorida com o local (Térreo, 1º andar ou Recorte · nome). |
 
@@ -371,15 +371,35 @@ Como as mudanças chegam ao mapa:
   dados locais do site depois de mexer na ordem.
 - Deletar um original não apaga do arquivo: o item recebe `_deleted` e o mapa só deixa de
   desenhá-lo. Deletar uma sala remove apenas o registro local.
+- Antes de remover um quadradinho, botão verde, linha de horário ou curso/turma, o editor
+  pede confirmação. Corredores, paredes, salas, revogação de acesso e restauração da
+  configuração também possuem confirmações próprias. Se a pessoa cancelar, a remoção não
+  é executada.
 
-### 8.2 Salas que não são retangulares
+### 8.2 Vários quadradinhos e botões verdes na mesma sala
 
-Em cada quadradinho do formulário há **"Bordas pretas a retirar"** (cima, direita, baixo,
-esquerda), e o botão **"+ Adicionar outro quadradinho"** cria mais um pedaço da mesma sala.
-Junte os pedaços e retire a borda onde eles se encostam para formar L, T etc. É o mesmo
-recurso `semBorda` que o código já usava (ex.: Camarim). A miniatura mostra o resultado.
+- **Quadradinhos:** use **"+ Adicionar outro quadradinho"** para acrescentar outra área
+  clicável/destacável à mesma sala. Em cada quadradinho há **"Bordas pretas a retirar"**
+  (cima, direita, baixo, esquerda). Junte os pedaços e retire a borda onde eles se encostam
+  para formar L, T etc. É o recurso `semBorda` que o código já usava (ex.: Camarim).
+- **Botões verdes:** use **"+ Adicionar outro botão"** para acrescentar outro botão verde
+  vinculado à mesma sala. Isso permite que uma sala tenha mais de uma área de clique ou
+  mais de um botão visível, conforme o tipo de mapa/recorte.
+- Depois de adicionar um elemento, selecione-o no seletor que aparece quando há mais de
+  um e ajuste suas coordenadas, largura e altura na miniatura. A miniatura ajuda a conferir
+  a posição antes de salvar.
 
-### 8.3 Como o editor lê os dados
+### 8.3 Confirmação antes de remover
+
+O editor pede confirmação antes de remover quadradinhos, botões verdes, linhas de horários
+ou cursos/turmas. Também há confirmações nas operações de exclusão de salas, corredores e
+paredes, na revogação do acesso de uma pessoa e na restauração da configuração-base.
+Leia a mensagem antes de confirmar: algumas ações podem remover dados ou deixar de exibir
+elementos no mapa. Se escolher cancelar, o item permanece.
+
+
+
+### 8.4 Como o editor lê os dados
 
 - O arquivo é autossuficiente (injeta o próprio CSS/HTML e tem o próprio modo escuro, em
   `body.modo-escuro #ifm-admin-panel`). Para usar numa página nova, basta incluir o `<script>`.
