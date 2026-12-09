@@ -71,6 +71,13 @@
   #ifm-admin-panel .ifm-tag-primeiro{background:rgba(11,107,203,.13);color:var(--foco);border-color:rgba(11,107,203,.35)}
   #ifm-admin-panel .ifm-tag-recorte{background:var(--aviso);color:var(--aviso-texto);border-color:rgba(160,120,0,.4)}
   #ifm-admin-panel .ifm-vazio{padding:22px 10px;text-align:center;color:var(--suave);font-size:14px}
+  #ifm-admin-panel input[type=range]{width:100%;accent-color:var(--verde)}
+  #ifm-admin-panel .ifm-preview-ancora{height:190px;border:1px dashed var(--linha);border-radius:12px;background:var(--superficie);display:flex;align-items:center;justify-content:center;overflow:hidden;margin:12px 0}
+  #ifm-admin-panel .ifm-preview-area{width:220px;height:140px;display:flex;align-items:center;justify-content:center;position:relative}
+  #ifm-admin-panel .ifm-preview-mapa{width:180px;height:112px;border:2px solid var(--verde);border-radius:7px;background:linear-gradient(135deg,var(--verde-claro),var(--papel));display:flex;align-items:center;justify-content:center;color:var(--texto);font-size:12px;font-weight:700;transform-origin:center center;transition:transform .12s}
+  #ifm-admin-panel .ifm-preview-ponto{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--perigo);border:2px solid var(--papel);z-index:2;transform:translate(-50%,-50%)}
+  #ifm-admin-panel .ifm-popup-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
 
   #ifm-admin-panel fieldset.ifm-bloco{min-width:0;margin:0 0 16px;padding:14px 14px 16px;border:1px solid var(--linha);border-radius:12px;background:var(--papel)}
   #ifm-admin-panel fieldset.ifm-bloco>legend{padding:0 8px;font-size:15px;font-weight:700;color:var(--texto)}
@@ -191,8 +198,9 @@
           <button type="button" id="ifm-create-corridor" class="ifm-escolha"><b>Criar corredor</b><span>Adicione um corredor ao mapa.</span></button>
           <button type="button" id="ifm-edit-wall" class="ifm-escolha"><b>Editar paredes</b><span>Altere paredes já cadastradas no mapa.</span></button>
           <button type="button" id="ifm-create-wall" class="ifm-escolha"><b>Criar parede</b><span>Adicione uma parede ao mapa.</span></button>
+          <button type="button" id="ifm-resize-popups" class="ifm-escolha"><b>Redimensionar pop-ups</b><span>Ajuste o tamanho dos recortes e escolha o ponto que deve permanecer fixo.</span></button>
           <button type="button" id="ifm-manage-users" class="ifm-escolha"><b>Gerenciar e-mails autorizados</b><span>Disponível apenas para administradoras.</span></button>
-          <button type="button" id="ifm-factory-reset" class="ifm-escolha" style="border-color:#b3261e"><b>Voltar às configurações de fábrica — IFMA 2025</b><span>Descarta todas as alterações administrativas compartilhadas e restaura a configuração original dos arquivos do projeto.</span></button>
+          <button type="button" id="ifm-factory-reset" class="ifm-escolha" style="border-color:#b3261e"><b>Voltar às configurações de fábrica — IFMA 2025</b><span>Descarta todas as alterações administrativas compartilhadas, inclusive redimensionamentos dos pop-ups, e restaura a configuração original dos arquivos do projeto.</span></button>
           <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão administrativa neste dispositivo.</span></button>
         </div>
 
@@ -243,6 +251,59 @@
             <div id="ifm-geo"></div>
           </fieldset>
         </form>
+
+        <section id="ifm-popup-resize" class="ifm-oculto" aria-label="Redimensionar pop-ups">
+          <p class="ifm-dica">O ajuste é aplicado ao recorte inteiro: imagem, botões e elementos internos mantêm suas posições relativas.</p>
+          <fieldset class="ifm-bloco">
+            <legend>Pop-up</legend>
+            <label class="ifm-campo"><span>Escolha o recorte</span>
+              <select id="ifm-popup-scale-target">
+                <option value="imagens/biblioteca.png">Biblioteca</option>
+                <option value="imagens/cantina.png">Cantina</option>
+                <option value="imagens/cineteatro.png">Cine Teatro</option>
+                <option value="imagens/blocoAeB.png">Bloco A e B</option>
+                <option value="imagens/blocoCeD.png">Bloco C e D</option>
+                <option value="imagens/refeitorio.png">Refeitório</option>
+                <option value="imagens/quadra.png">Quadra e piscina</option>
+                <option value="imagens/hall.png">Hall</option>
+              </select>
+            </label>
+          </fieldset>
+          <fieldset class="ifm-bloco">
+            <legend>Tamanho proporcional</legend>
+            <label class="ifm-campo"><span>Escala: <strong id="ifm-popup-scale-value">100%</strong></span>
+              <input id="ifm-popup-scale-range" type="range" min="0.65" max="1.4" step="0.05" value="1">
+            </label>
+            <p class="ifm-dica">100% mantém o tamanho atual. Valores menores reduzem o recorte; valores maiores ampliam.</p>
+          </fieldset>
+          <fieldset class="ifm-bloco">
+            <legend>Ponto que permanece fixo</legend>
+            <label class="ifm-campo"><span>Alinhamento durante a redução/ampliação</span>
+              <select id="ifm-popup-scale-anchor">
+                <option value="center center">Centro</option>
+                <option value="left top">Canto superior esquerdo</option>
+                <option value="center top">Lado superior</option>
+                <option value="right top">Canto superior direito</option>
+                <option value="right center">Lado direito</option>
+                <option value="right bottom">Canto inferior direito</option>
+                <option value="center bottom">Lado inferior</option>
+                <option value="left bottom">Canto inferior esquerdo</option>
+                <option value="left center">Lado esquerdo</option>
+              </select>
+            </label>
+            <div class="ifm-preview-ancora" aria-label="Prévia ilustrativa do ponto de ancoragem">
+              <div class="ifm-preview-area">
+                <span id="ifm-popup-preview-point" class="ifm-preview-ponto"></span>
+                <div id="ifm-popup-preview-map" class="ifm-preview-mapa">Prévia do mapa</div>
+              </div>
+            </div>
+            <p class="ifm-dica">O ponto vermelho representa a referência fixa. A prévia é ilustrativa; a alteração real será aplicada ao pop-up escolhido.</p>
+          </fieldset>
+          <div class="ifm-popup-acoes">
+            <button type="button" id="ifm-popup-scale-save" class="ifm-btn ifm-verde">Salvar configuração</button>
+            <button type="button" id="ifm-popup-scale-reset" class="ifm-btn ifm-neutro">Restaurar padrão deste pop-up</button>
+          </div>
+        </section>
       </div>
 
       <footer class="ifm-rodape ifm-oculto" id="ifm-admin-rodape">
@@ -503,13 +564,14 @@
   let ultimoFoco = null, overflowAnterior = '', telaAtual = 'ifm-admin-menu';
   function mostrar(tela) {
     const ee = $('ifm-element-editor'); if (ee) ee.classList.add('ifm-oculto');
-    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form'].forEach(id => $(id).classList.add('ifm-oculto'));
+    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form', 'ifm-popup-resize'].forEach(id => $(id).classList.add('ifm-oculto'));
     $(tela).classList.remove('ifm-oculto');
     $('ifm-admin-rodape').classList.toggle('ifm-oculto', tela !== 'ifm-admin-form');
     mensagem('');
     const t = $('ifm-admin-title'), sub = $('ifm-admin-sub');
     if (tela === 'ifm-admin-menu') { t.textContent = 'Área administrativa'; sub.textContent = 'O que você quer fazer?'; }
     else if (tela === 'ifm-admin-search') { t.textContent = 'Editar sala existente'; sub.textContent = 'Escolha a sala que será editada.'; }
+    else if (tela === 'ifm-popup-resize') { t.textContent = 'Redimensionar pop-ups'; sub.textContent = 'Ajuste o tamanho e o ponto de referência de cada recorte.'; }
     else { t.textContent = modo === 'edit' ? 'Editar sala: ' + (sala ? sala.nome : '') : 'Criar uma nova sala'; sub.textContent = modo === 'edit' ? 'As alterações só valem depois de salvar.' : 'Preencha os dados da nova sala.'; }
     $('ifm-delete').classList.toggle('ifm-oculto', modo !== 'edit');
     telaAtual = tela;
@@ -582,9 +644,72 @@
       }
     } catch (e) { mensagem('Não foi possível gerenciar os e-mails: ' + e.message, 'erro'); }
   });
+
+  // Ajuste proporcional por pop-up: a escala e o ponto de origem ficam
+  // no estado compartilhado do site e são aplicados ao recorte inteiro.
+  const IFM_POPUP_SCALE_KEY = 'ifm-admin-popup-scales';
+  const IFM_POPUP_ANCHORS = {
+    'center center': [50, 50], 'left top': [0, 0], 'center top': [50, 0],
+    'right top': [100, 0], 'right center': [100, 50], 'right bottom': [100, 100],
+    'center bottom': [50, 100], 'left bottom': [0, 100], 'left center': [0, 50]
+  };
+  function lerEscalasPopups() {
+    try {
+      const v = JSON.parse(localStorage.getItem(IFM_POPUP_SCALE_KEY) || '{}');
+      return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    } catch (_) { return {}; }
+  }
+  function configPopupAtual() {
+    const key = $('ifm-popup-scale-target').value;
+    const c = lerEscalasPopups()[key] || {};
+    return {
+      scale: Math.min(1.4, Math.max(0.65, Number(c.scale) || 1)),
+      anchor: IFM_POPUP_ANCHORS[c.anchor] ? c.anchor : 'center center'
+    };
+  }
+  function atualizarPreviewPopup() {
+    const scale = Number($('ifm-popup-scale-range').value);
+    const anchor = $('ifm-popup-scale-anchor').value;
+    const point = IFM_POPUP_ANCHORS[anchor] || [50, 50];
+    $('ifm-popup-scale-value').textContent = Math.round(scale * 100) + '%';
+    $('ifm-popup-preview-map').style.transform = 'scale(' + scale + ')';
+    $('ifm-popup-preview-map').style.transformOrigin = anchor;
+    $('ifm-popup-preview-point').style.left = (20 + point[0] * 1.8) + 'px';
+    $('ifm-popup-preview-point').style.top = (14 + point[1] * 1.12) + 'px';
+  }
+  function carregarControlesPopup() {
+    const c = configPopupAtual();
+    $('ifm-popup-scale-range').value = String(c.scale);
+    $('ifm-popup-scale-anchor').value = c.anchor;
+    atualizarPreviewPopup();
+  }
+  $('ifm-resize-popups').addEventListener('click', () => {
+    carregarControlesPopup();
+    mostrar('ifm-popup-resize');
+  });
+  $('ifm-popup-scale-target').addEventListener('change', carregarControlesPopup);
+  $('ifm-popup-scale-range').addEventListener('input', atualizarPreviewPopup);
+  $('ifm-popup-scale-anchor').addEventListener('change', atualizarPreviewPopup);
+  $('ifm-popup-scale-save').addEventListener('click', () => {
+    const all = lerEscalasPopups();
+    all[$('ifm-popup-scale-target').value] = {
+      scale: Math.min(1.4, Math.max(0.65, Number($('ifm-popup-scale-range').value))),
+      anchor: $('ifm-popup-scale-anchor').value
+    };
+    localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(all));
+    mensagem('Configuração salva. A alteração será compartilhada com os demais dispositivos.', 'ok');
+  });
+  $('ifm-popup-scale-reset').addEventListener('click', () => {
+    const all = lerEscalasPopups();
+    delete all[$('ifm-popup-scale-target').value];
+    localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(all));
+    carregarControlesPopup();
+    mensagem('Padrão restaurado para este pop-up. A alteração será sincronizada.', 'ok');
+  });
+
   $('ifm-factory-reset').addEventListener('click', async () => {
     if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradoras podem restaurar as configurações de fábrica.', 'erro'); return; }
-    const texto = 'RETROCESSO PARA AS CONFIGURAÇÕES DE FÁBRICA — IFMA 2025\n\nEsta ação remove TODAS as alterações administrativas compartilhadas: renomeações, salas adicionadas/editadas, posições, corredores e paredes. O site voltará aos dados originais que acompanham esta versão do IF Mapeamento, referentes ao mapeamento do IFMA em 2025.\n\nRISCOS: alterações legítimas feitas depois de 2025 serão perdidas para todos os usuários; a restauração pode desfazer correções importantes e não deve ser usada como simples teste.\n\nUse somente se os dados tiverem sido corrompidos, houver alterações muito erradas ou inconsistentes, ou se a equipe decidir formalmente recomeçar a partir da versão-base de 2025. Se possível, registre antes as mudanças que precisam ser refeitas.\n\nDeseja continuar?';
+    const texto = 'RETROCESSO PARA AS CONFIGURAÇÕES DE FÁBRICA — IFMA 2025\n\nEsta ação remove TODAS as alterações administrativas compartilhadas: renomeações, salas adicionadas/editadas, posições, corredores, paredes e ajustes de tamanho/alinhamento dos pop-ups. O site voltará aos dados originais que acompanham esta versão do IF Mapeamento, referentes ao mapeamento do IFMA em 2025.\n\nRISCOS: alterações legítimas feitas depois de 2025 serão perdidas para todos os usuários; a restauração pode desfazer correções importantes e não deve ser usada como simples teste.\n\nUse somente se os dados tiverem sido corrompidos, houver alterações muito erradas ou inconsistentes, ou se a equipe decidir formalmente recomeçar a partir da versão-base de 2025. Se possível, registre antes as mudanças que precisam ser refeitas.\n\nDeseja continuar?';
     if (!window.confirm(texto)) return;
     const confirmacao = window.prompt('Para confirmar o retrocesso, digite exatamente: IFMA 2025');
     if (confirmacao !== 'IFMA 2025') { mensagem('Restauração cancelada. A confirmação não correspondeu.', ''); return; }
@@ -592,6 +717,7 @@
       await window.IFM_restoreFactoryState();
       localStorage.removeItem('ifm-admin-room-overrides');
       localStorage.removeItem('ifm-admin-map-elements');
+      localStorage.removeItem('ifm-admin-popup-scales');
       window.alert('Configurações de fábrica do IFMA 2025 restauradas. O site será recarregado.');
       location.reload();
     } catch (e) { mensagem('Não foi possível restaurar: ' + e.message, 'erro'); }

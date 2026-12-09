@@ -11,7 +11,7 @@
   window.IFM_AUTH_USER = null;
   window.IFM_AUTH_ROLE = null;
   window.IFM_SYNC_STATUS = pronto ? 'connecting' : 'not-configured';
-  const KEYS = ['ifm-admin-room-overrides', 'ifm-admin-map-elements'];
+  const KEYS = ['ifm-admin-room-overrides', 'ifm-admin-map-elements', 'ifm-admin-popup-scales'];
 
   function aviso(msg) { window.dispatchEvent(new CustomEvent('ifm:notice', { detail: msg })); }
   let carregandoEstado = false;
