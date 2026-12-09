@@ -603,14 +603,16 @@
   let ultimoFoco = null, overflowAnterior = '', telaAtual = 'ifm-admin-menu';
   function mostrar(tela) {
     const ee = $('ifm-element-editor'); if (ee) ee.classList.add('ifm-oculto');
-    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form', 'ifm-popup-resize'].forEach(id => $(id).classList.add('ifm-oculto'));
+    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form', 'ifm-popup-resize', 'ifm-users-screen', 'ifm-factory-screen'].forEach(id => $(id).classList.add('ifm-oculto'));
     $(tela).classList.remove('ifm-oculto');
     $('ifm-admin-rodape').classList.toggle('ifm-oculto', tela !== 'ifm-admin-form');
     mensagem('');
     const t = $('ifm-admin-title'), sub = $('ifm-admin-sub');
     if (tela === 'ifm-admin-menu') { t.textContent = 'Área administrativa'; sub.textContent = 'O que você quer fazer?'; }
     else if (tela === 'ifm-admin-search') { t.textContent = 'Editar sala existente'; sub.textContent = 'Escolha a sala que será editada.'; }
-    else if (tela === 'ifm-popup-resize') { t.textContent = 'Redimensionar pop-ups'; sub.textContent = 'Ajuste o tamanho e o ponto de referência de cada recorte.'; }
+    else if (tela === 'ifm-popup-resize') { t.textContent = 'Ajustar pop-ups'; sub.textContent = 'Defina a largura e a altura de cada janela.'; }
+    else if (tela === 'ifm-users-screen') { t.textContent = 'Gerenciar e-mails'; sub.textContent = 'Controle quem pode acessar a área administrativa.'; }
+    else if (tela === 'ifm-factory-screen') { t.textContent = 'Restaurar configurações de fábrica'; sub.textContent = 'Revise os efeitos e confirme o retorno à base IFMA 2025.'; }
     else { t.textContent = modo === 'edit' ? 'Editar sala: ' + (sala ? sala.nome : '') : 'Criar uma nova sala'; sub.textContent = modo === 'edit' ? 'As alterações só valem depois de salvar.' : 'Preencha os dados da nova sala.'; }
     $('ifm-delete').classList.toggle('ifm-oculto', modo !== 'edit');
     telaAtual = tela;
@@ -662,36 +664,69 @@
     if (error) mensagem('Não foi possível encerrar a sessão: ' + error.message, 'erro');
     else { fechar(); mensagem('Sessão encerrada.', 'ok'); }
   });
-  $('ifm-manage-users').addEventListener('click', async () => {
-    if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradoras podem gerenciar e-mails.', 'erro'); return; }
+  function mensagemUsuarios(texto, erro) {
+    const el = $('ifm-users-message');
+    el.textContent = texto || '';
+    el.classList.toggle('ifm-oculto', !texto);
+    el.classList.toggle('erro', !!erro);
+    el.setAttribute('role', erro ? 'alert' : 'status');
+  }
+  async function carregarUsuariosTela() {
+    const ul = $('ifm-users-list');
+    ul.innerHTML = '<li class="ifm-vazio">Carregando contas autorizadas…</li>';
     try {
       const lista = await window.IFM_listAuthorizedEmails();
-      const resumo = lista.map(x => x.email + ' (' + x.role + ')').join('\n') || 'Nenhum e-mail cadastrado.';
-      const acao = window.prompt('E-MAILS AUTORIZADOS\n' + resumo + '\n\nDigite ADICIONAR para autorizar um endereço ou REMOVER para revogar um acesso. Cancele para voltar.');
-      if (acao && acao.trim().toLowerCase() === 'adicionar') {
-        const email = window.prompt('Digite o e-mail Google exato que deseja autorizar:');
-        if (!email) return;
-        const nivel = window.confirm('OK = servidor (editor). Cancelar = administradora (também poderá gerenciar e-mails).') ? 'editor' : 'admin';
-        await window.IFM_addAuthorizedEmail(email, nivel);
-        mensagem('E-mail autorizado. A pessoa deverá entrar com exatamente essa conta Google.', 'ok');
-      } else if (acao && acao.trim().toLowerCase() === 'remover') {
-        const email = window.prompt('Digite o e-mail exato que deseja remover:');
-        if (!email) return;
-        if (!window.confirm('Revogar o acesso de ' + email + '?')) return;
-        await window.IFM_removeAuthorizedEmail(email);
-        mensagem('Acesso revogado para ' + email + '.', 'ok');
-      }
-    } catch (e) { mensagem('Não foi possível gerenciar os e-mails: ' + e.message, 'erro'); }
+      ul.innerHTML = '';
+      if (!lista.length) { ul.innerHTML = '<li class="ifm-vazio">Nenhum e-mail autorizado cadastrado.</li>'; return; }
+      lista.forEach(item => {
+        const li = document.createElement('li'); li.className = 'ifm-acesso-item';
+        const email = document.createElement('span'); email.className = 'ifm-acesso-email'; email.textContent = item.email;
+        const role = document.createElement('span'); role.className = 'ifm-tag ' + (item.role === 'admin' ? 'ifm-tag-terreo' : 'ifm-tag-primeiro');
+        role.textContent = item.role === 'admin' ? 'Administrador' : 'Editor';
+        li.append(email, role);
+        const propria = String(window.IFM_AUTH_USER && window.IFM_AUTH_USER.email || '').toLowerCase() === String(item.email).toLowerCase();
+        if (propria) {
+          const atual = document.createElement('span'); atual.className = 'ifm-dica'; atual.textContent = 'Sua conta'; li.appendChild(atual);
+        } else {
+          const remover = document.createElement('button'); remover.type = 'button'; remover.className = 'ifm-btn ifm-neutro ifm-mini'; remover.textContent = 'Revogar';
+          remover.addEventListener('click', async () => {
+            if (!window.confirm('Revogar o acesso de ' + item.email + '? A pessoa deixará de editar o mapa.')) return;
+            try { await window.IFM_removeAuthorizedEmail(item.email); mensagemUsuarios('Acesso revogado para ' + item.email + '.'); await carregarUsuariosTela(); }
+            catch (e) { mensagemUsuarios('Não foi possível revogar o acesso: ' + e.message, true); }
+          });
+          li.appendChild(remover);
+        }
+        ul.appendChild(li);
+      });
+    } catch (e) {
+      ul.innerHTML = '<li class="ifm-vazio">Não foi possível carregar a lista.</li>';
+      mensagemUsuarios('Erro ao consultar os e-mails: ' + e.message, true);
+    }
+  }
+  $('ifm-manage-users').addEventListener('click', async () => {
+    if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradores podem gerenciar e-mails.', 'erro'); return; }
+    mensagemUsuarios('');
+    $('ifm-user-add-form').reset();
+    mostrar('ifm-users-screen');
+    await carregarUsuariosTela();
+  });
+  $('ifm-user-add-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (window.IFM_AUTH_ROLE !== 'admin') { mensagemUsuarios('Apenas administradores podem autorizar e-mails.', true); return; }
+    const email = $('ifm-user-email').value.trim();
+    const role = $('ifm-user-role').value;
+    try {
+      await window.IFM_addAuthorizedEmail(email, role);
+      $('ifm-user-add-form').reset();
+      mensagemUsuarios('E-mail autorizado. A pessoa deve entrar usando exatamente essa conta Google.');
+      await carregarUsuariosTela();
+    } catch (err) { mensagemUsuarios('Não foi possível autorizar: ' + err.message, true); }
   });
 
   // Ajuste proporcional por pop-up: a escala e o ponto de origem ficam
   // no estado compartilhado do site e são aplicados ao recorte inteiro.
   const IFM_POPUP_SCALE_KEY = 'ifm-admin-popup-scales';
-  const IFM_POPUP_ANCHORS = {
-    'center center': [50, 50], 'left top': [0, 0], 'center top': [50, 0],
-    'right top': [100, 0], 'right center': [100, 50], 'right bottom': [100, 100],
-    'center bottom': [50, 100], 'left bottom': [0, 100], 'left center': [0, 50]
-  };
+  const limitarEscalaPopup = n => Math.min(1.4, Math.max(0.65, Number(n) || 1));
   function lerEscalasPopups() {
     try {
       const v = JSON.parse(localStorage.getItem(IFM_POPUP_SCALE_KEY) || '{}');
@@ -699,27 +734,24 @@
     } catch (_) { return {}; }
   }
   function configPopupAtual() {
-    const key = $('ifm-popup-scale-target').value;
-    const c = lerEscalasPopups()[key] || {};
+    const c = lerEscalasPopups()[$('ifm-popup-scale-target').value] || {};
+    const legado = limitarEscalaPopup(c.scale);
     return {
-      scale: Math.min(1.4, Math.max(0.65, Number(c.scale) || 1)),
-      anchor: IFM_POPUP_ANCHORS[c.anchor] ? c.anchor : 'center center'
+      scaleX: limitarEscalaPopup(c.scaleX === undefined ? legado : c.scaleX),
+      scaleY: limitarEscalaPopup(c.scaleY === undefined ? legado : c.scaleY)
     };
   }
   function atualizarPreviewPopup() {
-    const scale = Number($('ifm-popup-scale-range').value);
-    const anchor = $('ifm-popup-scale-anchor').value;
-    const point = IFM_POPUP_ANCHORS[anchor] || [50, 50];
-    $('ifm-popup-scale-value').textContent = Math.round(scale * 100) + '%';
-    $('ifm-popup-preview-map').style.transform = 'scale(' + scale + ')';
-    $('ifm-popup-preview-map').style.transformOrigin = anchor;
-    $('ifm-popup-preview-point').style.left = (20 + point[0] * 1.8) + 'px';
-    $('ifm-popup-preview-point').style.top = (14 + point[1] * 1.12) + 'px';
+    const x = limitarEscalaPopup($('ifm-popup-width-range').value);
+    const y = limitarEscalaPopup($('ifm-popup-height-range').value);
+    $('ifm-popup-width-value').textContent = Math.round(x * 100) + '%';
+    $('ifm-popup-height-value').textContent = Math.round(y * 100) + '%';
+    $('ifm-popup-preview-map').style.transform = 'scale(' + x + ',' + y + ')';
   }
   function carregarControlesPopup() {
     const c = configPopupAtual();
-    $('ifm-popup-scale-range').value = String(c.scale);
-    $('ifm-popup-scale-anchor').value = c.anchor;
+    $('ifm-popup-width-range').value = String(c.scaleX);
+    $('ifm-popup-height-range').value = String(c.scaleY);
     atualizarPreviewPopup();
   }
   $('ifm-resize-popups').addEventListener('click', () => {
@@ -727,39 +759,50 @@
     mostrar('ifm-popup-resize');
   });
   $('ifm-popup-scale-target').addEventListener('change', carregarControlesPopup);
-  $('ifm-popup-scale-range').addEventListener('input', atualizarPreviewPopup);
-  $('ifm-popup-scale-anchor').addEventListener('change', atualizarPreviewPopup);
+  $('ifm-popup-width-range').addEventListener('input', atualizarPreviewPopup);
+  $('ifm-popup-height-range').addEventListener('input', atualizarPreviewPopup);
   $('ifm-popup-scale-save').addEventListener('click', () => {
     const all = lerEscalasPopups();
     all[$('ifm-popup-scale-target').value] = {
-      scale: Math.min(1.4, Math.max(0.65, Number($('ifm-popup-scale-range').value))),
-      anchor: $('ifm-popup-scale-anchor').value
+      scaleX: limitarEscalaPopup($('ifm-popup-width-range').value),
+      scaleY: limitarEscalaPopup($('ifm-popup-height-range').value)
     };
     localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(all));
-    mensagem('Configuração salva. A alteração será compartilhada com os demais dispositivos.', 'ok');
+    mensagem('Tamanho salvo. A alteração será compartilhada com os demais dispositivos.', 'ok');
   });
   $('ifm-popup-scale-reset').addEventListener('click', () => {
     const all = lerEscalasPopups();
     delete all[$('ifm-popup-scale-target').value];
     localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(all));
     carregarControlesPopup();
-    mensagem('Padrão restaurado para este pop-up. A alteração será sincronizada.', 'ok');
+    mensagem('Tamanho padrão restaurado para este pop-up.', 'ok');
   });
 
-  $('ifm-factory-reset').addEventListener('click', async () => {
-    if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradoras podem restaurar as configurações de fábrica.', 'erro'); return; }
-    const texto = 'RETROCESSO PARA AS CONFIGURAÇÕES DE FÁBRICA — IFMA 2025\n\nEsta ação remove TODAS as alterações administrativas compartilhadas: renomeações, salas adicionadas/editadas, posições, corredores, paredes e ajustes de tamanho/alinhamento dos pop-ups. O site voltará aos dados originais que acompanham esta versão do IF Mapeamento, referentes ao mapeamento do IFMA em 2025.\n\nRISCOS: alterações legítimas feitas depois de 2025 serão perdidas para todos os usuários; a restauração pode desfazer correções importantes e não deve ser usada como simples teste.\n\nUse somente se os dados tiverem sido corrompidos, houver alterações muito erradas ou inconsistentes, ou se a equipe decidir formalmente recomeçar a partir da versão-base de 2025. Se possível, registre antes as mudanças que precisam ser refeitas.\n\nDeseja continuar?';
-    if (!window.confirm(texto)) return;
-    const confirmacao = window.prompt('Para confirmar o retrocesso, digite exatamente: IFMA 2025');
-    if (confirmacao !== 'IFMA 2025') { mensagem('Restauração cancelada. A confirmação não correspondeu.', ''); return; }
+  $('ifm-factory-reset').addEventListener('click', () => {
+    if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradores podem restaurar as configurações de fábrica.', 'erro'); return; }
+    $('ifm-factory-ack').checked = false;
+    $('ifm-factory-phrase').value = '';
+    mostrar('ifm-factory-screen');
+  });
+  $('ifm-factory-confirm').addEventListener('click', async () => {
+    if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradores podem restaurar as configurações de fábrica.', 'erro'); return; }
+    if (!$('ifm-factory-ack').checked || $('ifm-factory-phrase').value.trim() !== 'IFMA 2025') {
+      mensagem('Marque a confirmação e digite exatamente IFMA 2025.', 'erro');
+      return;
+    }
+    if (!window.confirm('Última confirmação: todas as alterações administrativas compartilhadas serão descartadas para todos os dispositivos. Deseja continuar?')) return;
+    const b = $('ifm-factory-confirm'); b.disabled = true; b.textContent = 'Restaurando…';
     try {
       await window.IFM_restoreFactoryState();
       localStorage.removeItem('ifm-admin-room-overrides');
       localStorage.removeItem('ifm-admin-map-elements');
       localStorage.removeItem('ifm-admin-popup-scales');
-      window.alert('Configurações de fábrica do IFMA 2025 restauradas. O site será recarregado.');
+      window.alert('Configurações-base do IFMA 2025 restauradas. O site será recarregado.');
       location.reload();
-    } catch (e) { mensagem('Não foi possível restaurar: ' + e.message, 'erro'); }
+    } catch (e) {
+      mensagem('Não foi possível restaurar: ' + e.message, 'erro');
+      b.disabled = false; b.textContent = 'Confirmar restauração';
+    }
   });
   $('ifm-admin-close').addEventListener('click', tentarFechar);
   $('ifm-admin-back').addEventListener('click', voltar);
