@@ -1135,7 +1135,7 @@
     $('ifm-admin-corpo').scrollTop = 0;   // senão o formulário abria rolado, herdando a posição da lista
     const dica = document.createElement('p'); dica.className = 'ifm-dica';
     dica.textContent = 'Os dados são guardados localmente. X e Y (canto superior esquerdo), comprimento' + (ehCorredor ? ' e espessura' : '') + ' são porcentagens do mapa.';
-    const opcoesPopup = Object.keys(POPUP_NOMES).map(k => '<option value="imagens/' + k + '.png">' + esc(POPUP_NOMES[k]) + '</option>').join('');
+    const opcoesPopup = popupsDisponiveis().map(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); const andarPopup = p ? p.andar : 'terreo'; return '<option value="' + esc(k) + '" data-andar="' + andarPopup + '">' + esc(popupRotulo(k)) + '</option>'; }).join('');
     const form = document.createElement('form'); form.noValidate = true;
     form.innerHTML =
       '<div class="ifm-geo-corpo"><div class="ifm-prev-caixa" id="ifm-element-prev"></div><div class="ifm-geo-campos">' +
@@ -1147,7 +1147,7 @@
         '<label class="ifm-campo"><span>Comprimento (%)</span><input name="comprimento" type="number" min="0.1" step="any" required></label>' +
         (ehCorredor ? '<label class="ifm-campo"><span>Espessura (%)</span><input name="espessura" type="number" min="0.1" step="any" required></label>' : '') +
         '<label class="ifm-campo"><span>Direção do comprimento</span><select name="direcao"><option value="h">Horizontal</option><option value="v">Vertical</option></select></label>' +
-        '<label class="ifm-campo" id="ifm-popup-location-field" style="grid-column:1/-1"><span>Pop-up do térreo (opcional)</span><select name="popup"><option value="">Mapa geral / andar</option>' + opcoesPopup + '</select></label>' +
+        '<label class="ifm-campo" id="ifm-popup-location-field" style="grid-column:1/-1"><span>Pop-up (opcional)</span><select name="popup"><option value="">Mapa geral / andar</option>' + opcoesPopup + '</select></label>' +
       '</div></fieldset></div></div>' +
       '<div class="ifm-rodape-botoes" style="margin-top:14px"><button class="ifm-btn ifm-verde" type="submit">Salvar</button>' +
         '<button class="ifm-btn ifm-neutro" type="button" data-acao="cancelar">Cancelar</button>' +
@@ -1157,9 +1157,11 @@
     Object.keys(it).forEach(k => { const c = campo(k); if (c) c.value = it[k]; });
     const campoPopup = campo('popup'), campoAndar = campo('andar'), campoPopupWrap = $('ifm-popup-location-field');
     const atualizarCampoPopup = () => {
-      const primeiroAndar = campoAndar.value === 'primeiro';
-      campoPopupWrap.hidden = primeiroAndar;
-      if (primeiroAndar) campoPopup.value = '';
+      const andarAtual = campoAndar.value;
+      [...campoPopup.options].forEach(op => { if (!op.value) return; op.hidden = op.dataset.andar !== andarAtual; });
+      const selecionada = campoPopup.selectedOptions[0];
+      if (selecionada && selecionada.value && selecionada.dataset.andar !== andarAtual) campoPopup.value = '';
+      campoPopupWrap.hidden = false;
     };
     atualizarCampoPopup();
     campoAndar.addEventListener('change', () => { atualizarCampoPopup(); atualizarPrev(); });
