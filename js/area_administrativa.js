@@ -694,6 +694,82 @@
 
   editBtn.addEventListener('click', abrir);
 
+  // Criação de pop-ups independentes de imagens. O registro fica na mesma
+  // chave sincronizada pelo Supabase e, portanto, aparece nos outros aparelhos.
+  const popupForm = $('ifm-popup-create-form');
+  const popupMsg = $('ifm-new-popup-message');
+  const popupShape = $('ifm-new-popup-shape');
+  const popupW = $('ifm-new-popup-width'), popupH = $('ifm-new-popup-height');
+  const popupPreview = $('ifm-new-popup-preview');
+  function dimensoesDoFormato() {
+    const formato = popupShape.value;
+    if (formato === 'quadrado') { popupW.value = '320'; popupH.value = '320'; }
+    if (formato === 'horizontal') { popupW.value = '480'; popupH.value = '260'; }
+    if (formato === 'vertical') { popupW.value = '260'; popupH.value = '480'; }
+    popupW.disabled = popupH.disabled = formato !== 'personalizado';
+    atualizarPreviewNovoPopup();
+  }
+  function atualizarPreviewNovoPopup() {
+    if (!popupPreview) return;
+    const w = Math.max(160, Math.min(900, Number(popupW.value) || 320));
+    const h = Math.max(140, Math.min(900, Number(popupH.value) || 320));
+    const fator = Math.min(180 / w, 112 / h);
+    popupPreview.style.width = Math.max(32, w * fator) + 'px';
+    popupPreview.style.height = Math.max(28, h * fator) + 'px';
+    popupPreview.textContent = $('ifm-new-popup-name').value.trim() || 'Prévia do pop-up';
+  }
+  function mensagemNovoPopup(texto, erro) {
+    popupMsg.textContent = texto || '';
+    popupMsg.classList.toggle('ifm-oculto', !texto);
+    popupMsg.classList.toggle('erro', !!erro);
+  }
+  popupShape.addEventListener('change', dimensoesDoFormato);
+  ['ifm-new-popup-name','ifm-new-popup-width','ifm-new-popup-height'].forEach(id => $(id).addEventListener('input', atualizarPreviewNovoPopup));
+  $('ifm-create-popup').addEventListener('click', () => {
+    popupForm.reset(); popupW.value='320'; popupH.value='320';
+    $('ifm-new-popup-floor').value = location.pathname.includes('primeiro_andar') ? 'primeiro' : 'terreo';
+    popupShape.value='quadrado'; dimensoesDoFormato();
+    $('ifm-new-popup-x').value='50'; $('ifm-new-popup-y').value='50';
+    mensagemNovoPopup('');
+    mostrar('ifm-popup-create-screen');
+  });
+  $('ifm-new-popup-cancel').addEventListener('click', () => mostrar('ifm-admin-menu'));
+  popupForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!window.IFM_AUTH_USER || !['admin','editor'].includes(window.IFM_AUTH_ROLE)) {
+      mensagemNovoPopup('Entre com uma conta autorizada para criar pop-ups.', true); return;
+    }
+    const nome = $('ifm-new-popup-name').value.trim();
+    const andar = $('ifm-new-popup-floor').value;
+    const formato = popupShape.value;
+    const largura = Number(popupW.value), altura = Number(popupH.value);
+    const x = Number($('ifm-new-popup-x').value), y = Number($('ifm-new-popup-y').value);
+    if (!nome || !['terreo','primeiro'].includes(andar) || !['quadrado','horizontal','vertical','personalizado'].includes(formato)
+      || !Number.isFinite(largura) || largura < 160 || largura > 900
+      || !Number.isFinite(altura) || altura < 140 || altura > 900
+      || !Number.isFinite(x) || x < 0 || x > 100 || !Number.isFinite(y) || y < 0 || y > 100) {
+      mensagemNovoPopup('Confira o nome, as dimensões e as posições. Os valores precisam estar dentro dos limites indicados.', true); return;
+    }
+    const estado = lerElementosSalvos();
+    if (estado.popup.some(p => p && !p._deleted && norm(p.nome) === norm(nome))) {
+      mensagemNovoPopup('Já existe um pop-up com esse nome. Escolha outro nome.', true); return;
+    }
+    const id = 'ifm-popup-' + Date.now() + '-' + Math.random().toString(36).slice(2,8);
+    estado.popup.push({id,nome,andar,formato,largura,altura,x,y});
+    try {
+      gravarElementosSalvos(estado);
+      const escalas = lerEscalasPopups();
+      escalas[id] = {scaleX:1,scaleY:1};
+      localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(escalas));
+      window.dispatchEvent(new Event('ifm:dynamic-popups-updated'));
+      mensagemNovoPopup('Pop-up criado e salvo. Ele já está disponível nos seletores de salas, corredores e paredes; a sincronização com os demais dispositivos será feita pelo Supabase.', false);
+      popupForm.reset();
+      setTimeout(() => { if (telaAtual === 'ifm-popup-create-screen') mostrar('ifm-admin-menu'); }, 1600);
+    } catch (err) {
+      mensagemNovoPopup('Não foi possível salvar o pop-up: ' + (err.message || err), true);
+    }
+  });
+
   // Administradoras podem autorizar e revogar outros endereços Google.
   $('ifm-signout').addEventListener('click', async () => {
     if (!window.IFM_SUPABASE_CLIENT) return;
