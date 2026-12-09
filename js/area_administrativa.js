@@ -538,7 +538,7 @@
   const ORDEM_CATS = ['terreoSq', 'popupSq', 'popupBtn', 'primSq', 'primBtn'];
   const POPUP_NOMES = { cineteatro: 'Cine Teatro', biblioteca: 'Biblioteca', blocoAeB: 'Bloco A e B', blocoCeD: 'Bloco C e D', refeitorio: 'Refeitório', quadra: 'Quadra e piscina', hall: 'Hall', cantina: 'Cantina' };
   const popupId = k => String(k).replace(/^.*\//, '').replace(/\.png$/i, '');
-  const popupRotulo = k => POPUP_NOMES[popupId(k)] || popupId(k);
+  const popupRotulo = k => { const id = popupId(k); if (POPUP_NOMES[id]) return POPUP_NOMES[id]; try { const p = JSON.parse(localStorage.getItem('ifm-admin-map-elements') || '{}').popup || []; const found = p.find(x => x && x.id === k); if (found) return found.nome; } catch (_) {} return id; };
 
   let D = {};          // dados lidos do site
   let indicePronto = false;   // true depois que montarIndice() rodou ao menos uma vez
@@ -594,6 +594,7 @@
 
   const popupsDisponiveis = () => {
     const ks = new Set([...Object.keys(D.quadradinhosDosPopups || {}), ...Object.keys(D.botoesDosPopups || {}), ...Object.keys(D.proporcaoRecortes || {})]);
+    try { (JSON.parse(localStorage.getItem('ifm-admin-map-elements') || '{}').popup || []).forEach(p => { if (p && p.id && !p._deleted) ks.add(p.id); }); } catch (_) {}
     return [...ks];
   };
   function razaoDe(cat, popup) {
@@ -1070,6 +1071,7 @@
       selRecorte = document.createElement('select');
       const op0 = document.createElement('option'); op0.value = ''; op0.textContent = 'Todos os pop-ups'; selRecorte.appendChild(op0);
       const vistos = new Map();
+      popupsDisponiveis().forEach(k => vistos.set(popupId(k), { chave: k, n: 0 }));
       elementoLista.forEach(it => { if (it.popup) { const id = popupId(it.popup); if (!vistos.has(id)) vistos.set(id, { chave: it.popup, n: 0 }); vistos.get(id).n++; } });
       [...vistos.values()].sort((a, b) => popupRotulo(a.chave).localeCompare(popupRotulo(b.chave), 'pt-BR')).forEach(v => {
         const op = document.createElement('option'); op.value = v.chave; op.textContent = popupRotulo(v.chave) + ' (' + v.n + ')'; selRecorte.appendChild(op);
