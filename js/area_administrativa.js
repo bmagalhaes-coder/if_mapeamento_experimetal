@@ -246,7 +246,7 @@
           <button type="button" id="ifm-create-wall" class="ifm-escolha"><b>Criar parede</b><span>Adicione uma parede ao mapa.</span></button>
           <button type="button" id="ifm-manage-users" class="ifm-escolha"><b>Gerenciar e-mails autorizados</b><span></span></button>
           <button type="button" id="ifm-factory-reset" class="ifm-escolha ifm-escolha-secundaria"><b>Restaurar configurações de fábrica</b><span>Descarta todas as alterações administrativas compartilhadas e restaura a configuração-base do IFMA 2026.</span></button>
-          <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão neste dispositivo, para acessar novamente será necessário refazer o login</span></button>
+          <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão neste dispositivo, para acessar novamente será necessário refazer o login.</span></button>
         </div>
 
         <div id="ifm-popup-create-screen" class="ifm-oculto">
@@ -659,7 +659,7 @@
     const t = $('ifm-admin-title'), sub = $('ifm-admin-sub');
     if (tela === 'ifm-admin-menu') { t.textContent = 'Área administrativa'; sub.textContent = 'O que você quer fazer?'; }
     else if (tela === 'ifm-admin-search') { t.textContent = 'Editar sala existente'; sub.textContent = 'Escolha a sala que será editada.'; }
-    else if (tela === 'ifm-popup-resize') { t.textContent = 'Ajustar pop-ups'; sub.textContent = 'Defina a largura e a altura de cada janela.'; }
+    else if (tela === 'ifm-popup-resize') { t.textContent = 'Ajustar pop-ups'; sub.textContent = ''; }
     else if (tela === 'ifm-popup-create-screen') { t.textContent = 'Criar pop-up'; sub.textContent = 'Configure uma janela independente de imagens.'; }
     else if (tela === 'ifm-users-screen') { t.textContent = 'Gerenciar e-mails'; sub.textContent = ''; }
     else if (tela === 'ifm-factory-screen') { t.textContent = 'Restaurar configurações de fábrica'; sub.textContent = ''; }
@@ -1735,6 +1735,6 @@
     } catch (err) { mensagem('Não foi possível salvar neste dispositivo. Verifique o armazenamento do navegador.', 'erro'); }
   });
   $('ifm-delete').addEventListener('click', () => {
-    if (window.confirm('Você tem certeza que quer deletar essa sala?')) { try { const k='ifm-admin-room-overrides'; const saved=JSON.parse(localStorage.getItem(k)||'{}'); if (sala) delete saved[sala.nome]; localStorage.setItem(k,JSON.stringify(saved)); mensagem('Registro local removido. Para remover a sala dos arquivos do mapa, a edição dos arquivos-fonte ainda será necessária.', 'ok'); } catch (_) { mensagem('Não foi possível excluir neste dispositivo.', 'erro'); } }
+    if (window.confirm('Tem certeza de que deseja deletar esta sala? Ela não poderá ser recuperada, a menos que seja recriada manualmente ou que o sistema seja restaurado às configurações de fábrica.')) { try { const k='ifm-admin-room-overrides'; const saved=JSON.parse(localStorage.getItem(k)||'{}'); if (sala) delete saved[sala.nome]; localStorage.setItem(k,JSON.stringify(saved)); mensagem('Registro local removido. Para remover a sala dos arquivos do mapa, a edição dos arquivos-fonte ainda será necessária.', 'ok'); } catch (_) { mensagem('Não foi possível excluir neste dispositivo.', 'erro'); } }
   });
 })();
