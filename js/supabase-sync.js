@@ -103,7 +103,7 @@
       try {
         const state = {};
         KEYS.forEach(k => { try { state[k] = JSON.parse(localStorage.getItem(k) || (k.includes('map-elements') ? '{"corredor":[],"parede":[]}' : '{}')); } catch (_) { state[k] = {}; } });
-        const { error } = await window.IFM_SUPABASE_CLIENT.from('site_state').upsert({ id: 1, state, updated_by: window.IFM_AUTH_USER.id, updated_at: new Date().toISOString() });
+        const { error } = await window.IFM_SUPABASE_CLIENT.rpc('ifm_save_site_state', { p_state: state });
         if (error) throw error;
         window.IFM_SYNC_STATUS = 'online';
         aviso('Alterações sincronizadas com o Supabase.');
@@ -114,8 +114,8 @@
     }, 450);
   }
 
-  // Mantém compatibilidade com a lógica atual do projeto. O banco continua
-  // protegido por RLS; a gravação só é aceita para usuários autorizados.
+  // A gravação passa por RPCs validadas no PostgreSQL. O cliente não grava
+  // diretamente em site_state; o banco confere identidade e papel em cada chamada.
   const originalSet = Storage.prototype.setItem;
   Storage.prototype.setItem = function (key, value) {
     originalSet.call(this, key, value);
@@ -142,9 +142,7 @@
 
   window.IFM_restoreFactoryState = async function () {
     if (!window.IFM_SUPABASE_CLIENT || !window.IFM_AUTH_USER) throw new Error('Faça login antes de restaurar.');
-    const state = {};
-    KEYS.forEach(k => { state[k] = k.includes('map-elements') ? { corredor: [], parede: [] } : {}; });
-    const { error } = await window.IFM_SUPABASE_CLIENT.from('site_state').upsert({ id: 1, state, updated_by: window.IFM_AUTH_USER.id, updated_at: new Date().toISOString() });
+    const { error } = await window.IFM_SUPABASE_CLIENT.rpc('ifm_restore_factory_state');
     if (error) throw error;
     KEYS.forEach(k => localStorage.removeItem(k));
     return true;
