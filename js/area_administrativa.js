@@ -532,10 +532,12 @@
     terreoSq: { aba: 'terreo', titulo: 'Quadradinho no mapa geral do térreo', popup: false, botao: false, ratio: [2047, 2400] },
     popupSq: { aba: 'terreo', titulo: 'Quadradinho dentro do pop-up', popup: true, botao: false },
     popupBtn: { aba: 'terreo', titulo: 'Botão verde dentro do pop-up', popup: true, botao: true },
+    popupPrimeiroSq: { aba: 'primeiro', titulo: 'Quadradinho dentro do pop-up do 1º andar', popup: true, botao: false },
+    popupPrimeiroBtn: { aba: 'primeiro', titulo: 'Botão verde dentro do pop-up do 1º andar', popup: true, botao: true },
     primSq: { aba: 'primeiro', titulo: 'Quadradinho no mapa do 1º andar', popup: false, botao: false, ratio: [3375, 6000] },
     primBtn: { aba: 'primeiro', titulo: 'Botão verde no mapa do 1º andar', popup: false, botao: true, ratio: [3375, 6000] }
   };
-  const ORDEM_CATS = ['terreoSq', 'popupSq', 'popupBtn', 'primSq', 'primBtn'];
+  const ORDEM_CATS = ['terreoSq', 'popupSq', 'popupBtn', 'primSq', 'primBtn', 'popupPrimeiroSq', 'popupPrimeiroBtn'];
   const POPUP_NOMES = { cineteatro: 'Cine Teatro', biblioteca: 'Biblioteca', blocoAeB: 'Bloco A e B', blocoCeD: 'Bloco C e D', refeitorio: 'Refeitório', quadra: 'Quadra e piscina', hall: 'Hall', cantina: 'Cantina' };
   const popupId = k => String(k).replace(/^.*\//, '').replace(/\.png$/i, '');
   const popupRotulo = k => { const id = popupId(k); if (POPUP_NOMES[id]) return POPUP_NOMES[id]; try { const p = JSON.parse(localStorage.getItem('ifm-admin-map-elements') || '{}').popup || []; const found = p.find(x => x && x.id === k); if (found) return found.nome; } catch (_) {} return id; };
@@ -551,7 +553,7 @@
       const k = norm(nome);
       if (!k) return null;
       let r = mapa.get(k);
-      if (!r) { r = { chave: k, nome: limpa(nome), dados: null, geo: { terreoSq: [], popupSq: [], popupBtn: [], primSq: [], primBtn: [] } }; mapa.set(k, r); }
+      if (!r) { r = { chave: k, nome: limpa(nome), dados: null, geo: { terreoSq: [], popupSq: [], popupBtn: [], primSq: [], primBtn: [], popupPrimeiroSq: [], popupPrimeiroBtn: [] } }; mapa.set(k, r); }
       return r;
     };
     Object.keys(D.dadosSalas || {}).forEach(n => { const r = obter(n); r.nome = n; r.dados = D.dadosSalas[n]; });
@@ -628,7 +630,8 @@
   const padraoGeo = cat => {
     const c = CATS[cat];
     const o = c.botao ? { x: 50, y: 50, w: 10, h: 4, fs: 2 } : { x: 0, y: 0, w: 10, h: 10 };
-    o.popup = c.popup ? (popupsDisponiveis()[0] || '') : '';
+    const andarPopup = (cat === 'popupPrimeiroSq' || cat === 'popupPrimeiroBtn') ? 'primeiro' : 'terreo';
+    o.popup = c.popup ? (popupsDisponiveis().find(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); return p ? p.andar === andarPopup : andarPopup === 'terreo'; }) || '') : '';
     return o;
   };
 
@@ -1537,7 +1540,8 @@
       const l = document.createElement('label'); l.className = 'ifm-campo'; l.style.gridColumn = '1/-1';
       const s = document.createElement('span'); s.textContent = 'Pop-up';
       const sel = document.createElement('select');
-      const ks = popupsDisponiveis(); if (it.popup && !ks.includes(it.popup)) ks.push(it.popup);
+      const andarPopup = (cat === 'popupPrimeiroSq' || cat === 'popupPrimeiroBtn') ? 'primeiro' : 'terreo';
+      const ks = popupsDisponiveis().filter(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); return p ? p.andar === andarPopup : andarPopup === 'terreo'; }); if (it.popup && !ks.includes(it.popup)) ks.push(it.popup);
       ks.forEach(k => { const op = document.createElement('option'); op.value = k; op.textContent = popupRotulo(k); sel.appendChild(op); });
       sel.value = it.popup;
       sel.addEventListener('change', () => { it.popup = sel.value; redesenhar(); });
