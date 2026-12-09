@@ -82,6 +82,8 @@
   #ifm-admin-panel .ifm-historico-data{font-size:12px;color:var(--suave)}
   #ifm-admin-panel .ifm-historico-acao{font-size:14px;font-weight:700;color:var(--texto)}
   #ifm-admin-panel .ifm-historico-email{font-size:12.5px;color:var(--suave);overflow-wrap:anywhere}
+  #ifm-admin-panel .ifm-historico-detalhes{display:grid;gap:5px;margin:6px 0 0;padding:9px 12px 9px 28px;border-radius:8px;background:var(--superficie);font-size:12.5px;overflow-wrap:anywhere}
+  #ifm-admin-panel .ifm-historico-detalhes strong{font-weight:700;color:var(--texto)}
   #ifm-admin-panel .ifm-history-actions{justify-content:center}
   #ifm-admin-panel .ifm-tela-aviso{padding:12px 14px;border:1px solid var(--linha);border-radius:10px;background:var(--superficie);color:var(--texto);font-size:13px;line-height:1.5}
   #ifm-admin-panel .ifm-tela-aviso.atencao{border-color:#b68a35;background:var(--aviso);color:var(--aviso-texto)}
@@ -791,14 +793,52 @@
       lista.forEach(item => {
         const li = document.createElement('li'); li.className = 'ifm-historico-item';
         const topo = document.createElement('div'); topo.className = 'ifm-historico-topo';
-        const acao = document.createElement('span'); acao.className = 'ifm-historico-acao'; acao.textContent = item.description || (item.changed_sections || []).join(', ') || 'Dados do mapa atualizados';
+        const acao = document.createElement('span'); acao.className = 'ifm-historico-acao'; acao.textContent = item.description || 'Dados do mapa atualizados';
         const data = document.createElement('time'); data.className = 'ifm-historico-data';
         const instante = new Date(item.changed_at);
         data.dateTime = item.changed_at;
         data.textContent = Number.isNaN(instante.getTime()) ? item.changed_at : instante.toLocaleString('pt-BR');
         const email = document.createElement('span'); email.className = 'ifm-historico-email';
         email.textContent = item.changed_by_email || 'Conta não identificada';
-        topo.append(acao, data); li.append(topo, email); ul.appendChild(li);
+        topo.append(acao, data); li.append(topo, email);
+        const detalhes = Array.isArray(item.details) ? item.details : [];
+        if (detalhes.length) {
+          const listaDetalhes = document.createElement('ul'); listaDetalhes.className = 'ifm-historico-detalhes';
+          detalhes.forEach(d => {
+            const linha = document.createElement('li');
+            const campo = document.createElement('strong');
+            campo.textContent = String(d.campo || 'Campo')
+              .replace(/^ifm-admin-room-overrides\./, 'Sala: ')
+              .replace(/^ifm-admin-map-elements\./, 'Mapa: ')
+              .replace(/\.posicoes\./g, ' · coordenada ')
+              .replace(/\./g, ' · ')
+              .replace(/\[(\d+)\]/g, ' · item $1');
+            const valores = document.createElement('span');
+            const fmt = v => v === null || v === undefined ? '(ausente)' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
+            valores.textContent = fmt(d.anterior) + ' → ' + fmt(d.novo);
+            linha.append(campo, document.createTextNode(': '), valores); listaDetalhes.appendChild(linha);
+          });
+          li.appendChild(listaDetalhes);
+        }
+        const recuperaveis = item.recoverable_rooms && typeof item.recoverable_rooms === 'object' ? Object.keys(item.recoverable_rooms) : [];
+        recuperaveis.forEach(chaveSala => {
+          const acoes = document.createElement('div'); acoes.className = 'ifm-popup-acoes';
+          const recuperar = document.createElement('button'); recuperar.type = 'button'; recuperar.className = 'ifm-btn ifm-neutro ifm-mini'; recuperar.textContent = 'Recuperar sala';
+          recuperar.addEventListener('click', async () => {
+            if (!window.confirm('Recuperar a sala "' + chaveSala + '" com os dados registrados antes da exclusão?')) return;
+            recuperar.disabled = true; recuperar.textContent = 'Recuperando…';
+            try {
+              await window.IFM_restoreDeletedRoom(item.id, chaveSala);
+              mensagemHistorico('Sala "' + chaveSala + '" recuperada. O mapa será atualizado.', false);
+              await carregarHistorico();
+            } catch (erro) {
+              recuperar.disabled = false; recuperar.textContent = 'Recuperar sala';
+              mensagemHistorico('Não foi possível recuperar a sala: ' + erro.message, true);
+            }
+          });
+          acoes.appendChild(recuperar); li.appendChild(acoes);
+        });
+        ul.appendChild(li);
       });
     } catch (e) {
       ul.innerHTML = '<li class="ifm-vazio">Não foi possível carregar o histórico.</li>';
@@ -1259,7 +1299,6 @@
         '<label class="ifm-campo" id="ifm-popup-location-field" style="grid-column:1/-1"><span>Pop-up (opcional)</span><select name="popup"><option value="">Mapa geral / andar</option>' + opcoesPopup + '</select></label>' +
       '</div></fieldset></div></div>' +
       '<div class="ifm-rodape-botoes" style="margin-top:14px"><button class="ifm-btn ifm-verde" type="submit">Salvar</button>' +
-        '<button class="ifm-btn ifm-neutro" type="button" data-acao="cancelar">Cancelar</button>' +
         (ehEdicao ? '<button class="ifm-btn ifm-perigo" type="button" data-acao="deletar">Deletar ' + tipo + '</button>' : '') + '</div>';
     corpo.append(dica, form);
     const campo = nome => form.querySelector('[name="' + nome + '"]');
@@ -1330,7 +1369,6 @@
     });
     form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); atualizarPrev(); });
 
-    form.querySelector('[data-acao=cancelar]').addEventListener('click', voltar);
     const del = form.querySelector('[data-acao=deletar]');
     if (del) del.addEventListener('click', () => {
       if (!window.confirm('Você tem certeza que quer deletar esse elemento?')) return;
