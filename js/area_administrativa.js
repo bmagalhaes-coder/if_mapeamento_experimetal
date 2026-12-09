@@ -1186,7 +1186,7 @@
   function renderResultados() {
     const ul = $('ifm-room-results'), cont = $('ifm-room-count');
     ul.innerHTML = '';
-    if (!indicePronto) { cont.textContent = ''; ul.innerHTML = '<li class="ifm-vazio">Carregando salas…</li>'; carregarFontes().then(() => { if (indicePronto) renderResultados(); }); return; }
+    if (!indicePronto) { cont.textContent = ''; ul.innerHTML = '<li class="ifm-vazio">Carregando salas…</li>'; carregarFontes().then(() => { if (indicePronto) { atualizarFiltros(); renderResultados(); } }); return; }
     const q = norm($('ifm-room-search').value);
     const lista = salas.filter(r => (!filtroAndar || r.andares.includes(filtroAndar)) && (!q || (r.chave + ' ' + norm(r.dados && r.dados.local)).includes(q)));
     if (q) lista.sort((a, b) => (b.chave.includes(q) - a.chave.includes(q)) || (b.chave.startsWith(q) - a.chave.startsWith(q)));
