@@ -35,13 +35,13 @@ begin
        or jsonb_typeof(item.value)<>'object'
        or not (
         ((item.value ?& array['scale','anchor']) and (item.value-array['scale','anchor'])='{}'::jsonb
-         and jsonb_typeof(item.value->'scale')='number' and (item.value->>'scale')::numeric between 0.65 and 1.4
+         and jsonb_typeof(item.value->'scale')='number' and (item.value->>'scale')::numeric between 0.2 and 3
          and jsonb_typeof(item.value->'anchor')='string'
          and item.value->>'anchor' in ('center center','left top','center top','right top','right center','right bottom','center bottom','left bottom','left center'))
         or
         ((item.value ?& array['scaleX','scaleY']) and (item.value-array['scaleX','scaleY'])='{}'::jsonb
-         and jsonb_typeof(item.value->'scaleX')='number' and (item.value->>'scaleX')::numeric between 0.65 and 1.4
-         and jsonb_typeof(item.value->'scaleY')='number' and (item.value->>'scaleY')::numeric between 0.65 and 1.4)
+         and jsonb_typeof(item.value->'scaleX')='number' and (item.value->>'scaleX')::numeric between 0.2 and 3
+         and jsonb_typeof(item.value->'scaleY')='number' and (item.value->>'scaleY')::numeric between 0.2 and 3)
        ))
   then raise exception 'Formato de estado do mapa inválido.' using errcode='22023'; end if;
   v_popups := coalesce(p_state->'ifm-admin-map-elements'->'popup',(select state->'ifm-admin-map-elements'->'popup' from public.site_state where id=1),'[]'::jsonb);
