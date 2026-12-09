@@ -58,7 +58,11 @@
   body.modo-escuro #ifm-auth-box .ifm-auth-description,body.modo-escuro #ifm-auth-box .ifm-auth-foot{color:#b5c0b7}
   body.modo-escuro #ifm-auth-box .ifm-auth-secondary{background:#242c25;border-color:#526255;color:#e8eee8}
   #ifm-admin-panel .ifm-acesso-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--linha);border-radius:10px;background:var(--papel)}
-  #ifm-admin-panel .ifm-acesso-email{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650}
+  #ifm-admin-panel .ifm-acesso-email{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650;font-size:12.5px}
+  #ifm-admin-panel .ifm-acesso-item .ifm-dica{align-self:center;margin:0}
+  #ifm-admin-panel #ifm-user-email{min-height:48px;font-size:16px}
+  #ifm-admin-panel #ifm-factory-reset{border-color:#b3261e;background:#b3261e;color:#fff}
+  #ifm-admin-panel #ifm-factory-reset:hover{background:#8f1d17}
   #ifm-admin-panel .ifm-acesso-lista{display:grid;gap:8px;margin:0;padding:0;list-style:none}
   #ifm-admin-panel .ifm-tela-aviso{padding:12px 14px;border:1px solid var(--linha);border-radius:10px;background:var(--superficie);color:var(--texto);font-size:13px;line-height:1.5}
   #ifm-admin-panel .ifm-tela-aviso.atencao{border-color:#b68a35;background:var(--aviso);color:var(--aviso-texto)}
@@ -322,7 +326,7 @@
           <fieldset class="ifm-bloco">
             <legend>Formato da janela</legend>
             <div class="ifm-popup-dimensoes">
-              <label class="ifm-campo"><span>Largura: <strong id="ifm-popup-width-value">100%</strong></span><input id="ifm-popup-width-range" type="range" min="0.65" max="1.4" step="0.05" value="1"></label>
+              <label class="ifm-campo"><span>Largura: <strong id="ifm-popup-width-value">100%</strong></span><input id="ifm-popup-width-range" type="range" min="0.2" max="3" step="0.05" value="1"></label>
               <label class="ifm-campo"><span>Altura: <strong id="ifm-popup-height-value">100%</strong></span><input id="ifm-popup-height-range" type="range" min="0.65" max="1.4" step="0.05" value="1"></label>
             </div>
             <div class="ifm-preview-ancora" aria-label="Prévia do formato escolhido"><div id="ifm-popup-preview-map" class="ifm-popup-preview-mapa">Prévia do pop-up</div></div>
@@ -336,7 +340,7 @@
         </section>
 
         <section id="ifm-users-screen" class="ifm-oculto" aria-label="Gerenciar e-mails autorizados">
-          <p class="ifm-dica">Autorize servidores a entrar na área administrativa usando seus respectivos e-mails acadêmicos</p>
+          <p class="ifm-dica">Autorize servidores a entrar na área administrativa usando seus respectivos e-mails acadêmicos.</p><p class="ifm-dica"><strong>Editor:</strong> pode editar, adicionar e apagar elementos e dados das salas.<br><strong>Administrador:</strong> pode fazer o mesmo que o editor, além de restaurar as configurações de fábrica e editar os e-mails autorizados.</p>
           <fieldset class="ifm-bloco">
             <legend>Adicionar acesso</legend>
             <form id="ifm-user-add-form" novalidate>
@@ -344,7 +348,7 @@
                 <label class="ifm-campo"><span>E-mail Google</span><input id="ifm-user-email" type="email" placeholder="ex: servidor@acad.ifma.edu.br" autocomplete="email" required></label>
                 <label class="ifm-campo"><span>Nível de acesso</span><select id="ifm-user-role"><option value="editor">Editor</option><option value="admin">Administrador</option></select></label>
               </div>
-              <div class="ifm-popup-acoes"><button type="submit" class="ifm-btn ifm-verde">Autorizar e-mail</button></div>
+              <div class="ifm-popup-acoes" style="justify-content:center"><button type="submit" class="ifm-btn ifm-verde">Autorizar e-mail</button></div>
             </form>
           </fieldset>
           <fieldset class="ifm-bloco">
@@ -355,13 +359,13 @@
         </section>
 
         <section id="ifm-factory-screen" class="ifm-oculto" aria-label="Restaurar configurações de fábrica">
-          <div class="ifm-tela-aviso atencao"><strong>Atenção: esta ação não pode ser desfeita pelo painel.</strong><br>Ela remove as alterações administrativas compartilhadas — salas, posições, corredores, paredes e tamanhos personalizados dos pop-ups — e retorna à configuração-base do IFMA 2025. Não apaga os arquivos originais do repositório nem altera as contas autorizadas.</div>
+          <div class="ifm-tela-aviso erro"><strong>Atenção: esta ação não pode ser desfeita, fale com os outros administradores para ver se esse recurso é realmente necessário.</strong><br>Ela remove TODAS as alterações administrativas — salas, posições, corredores, paredes e tamanhos personalizados dos pop-ups — e retorna à configuração-base do IFMA 2026. Não apaga os arquivos originais do repositório nem altera as contas autorizadas.</div>
           <div id="ifm-factory-message" class="ifm-tela-aviso ifm-oculto" role="status" style="margin-top:14px"></div>
           <fieldset class="ifm-bloco" style="margin-top:16px">
             <legend>Confirmação</legend>
             <p class="ifm-dica">Só prossiga se a equipe realmente quiser descartar as alterações atuais.</p>
             
-            <label class="ifm-campo" style="margin-top:12px"><span>Digite exatamente a frase de confirmação abaixo</span><input id="ifm-factory-phrase" type="text" autocomplete="off" placeholder="eu estou ciente dos riscos..."></label>
+            <label class="ifm-campo" style="margin-top:12px"><span>Digite exatamente: "eu estou ciente dos riscos e falei com os outros administradores, por fim concordamos em restaurar o site às configurações de fábrica, o que significa fazer ele voltar a ser o que era em 2026"</span><input id="ifm-factory-phrase" type="text" autocomplete="off"></label>
             <div class="ifm-popup-acoes"><button type="button" id="ifm-factory-confirm" class="ifm-btn ifm-verde">Confirmar restauração</button></div>
           </fieldset>
         </section>
@@ -640,7 +644,7 @@
     else if (tela === 'ifm-admin-search') { t.textContent = 'Editar sala existente'; sub.textContent = 'Escolha a sala que será editada.'; }
     else if (tela === 'ifm-popup-resize') { t.textContent = 'Ajustar pop-ups'; sub.textContent = 'Defina a largura e a altura de cada janela.'; }
     else if (tela === 'ifm-popup-create-screen') { t.textContent = 'Criar pop-up'; sub.textContent = 'Configure uma janela independente de imagens.'; }
-    else if (tela === 'ifm-users-screen') { t.textContent = 'Gerenciar e-mails'; sub.textContent = 'Controle quem pode acessar a área administrativa.'; }
+    else if (tela === 'ifm-users-screen') { t.textContent = 'Gerenciar e-mails'; sub.textContent = ''; }
     else if (tela === 'ifm-factory-screen') { t.textContent = 'Restaurar configurações de fábrica'; sub.textContent = 'Revise os efeitos e confirme o retorno à base IFMA 2025.'; }
     else { t.textContent = modo === 'edit' ? 'Editar sala: ' + (sala ? sala.nome : '') : 'Criar uma nova sala'; sub.textContent = modo === 'edit' ? 'As alterações só valem depois de salvar.' : 'Preencha os dados da nova sala.'; }
     $('ifm-delete').classList.toggle('ifm-oculto', modo !== 'edit');
@@ -716,7 +720,7 @@
         li.append(email, role);
         const propria = String(window.IFM_AUTH_USER && window.IFM_AUTH_USER.email || '').toLowerCase() === String(item.email).toLowerCase();
         if (propria) {
-          const atual = document.createElement('span'); atual.className = 'ifm-dica'; atual.textContent = 'Sua conta'; li.appendChild(atual);
+          const atual = document.createElement('span'); atual.className = 'ifm-dica'; atual.textContent = 'Sua conta'; atual.style.alignSelf = 'center'; li.appendChild(atual);
         } else {
           const remover = document.createElement('button'); remover.type = 'button'; remover.className = 'ifm-btn ifm-neutro ifm-mini'; remover.textContent = 'Revogar';
           remover.addEventListener('click', async () => {
