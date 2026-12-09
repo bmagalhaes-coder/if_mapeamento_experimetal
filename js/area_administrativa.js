@@ -1,7 +1,4 @@
-/* Protótipo da área administrativa do IF Mapeamento.
-   A autenticação real e o salvamento compartilhado serão integrados depois.
-   Este protótipo não deve ser publicado como protegido: ainda não exige login.
-
+/* Área administrativa do IF Mapeamento.
    Este arquivo é autossuficiente: injeta o próprio CSS e o próprio HTML,
    igual ao acessibilidade_sr_only.js. Basta incluir o <script> na página.
 
@@ -190,7 +187,6 @@
         <button type="button" id="ifm-admin-close" class="ifm-x" aria-label="Fechar">✕</button>
       </header>
       <div class="ifm-corpo" id="ifm-admin-corpo">
-        <p class="ifm-aviso">Acesso restrito a e-mails autorizados. As alterações são compartilhadas pelo Supabase quando a integração estiver configurada.</p>
         <div id="ifm-admin-menu" class="ifm-escolhas">
           <button type="button" id="ifm-edit-existing" class="ifm-escolha"><b>Editar sala existente</b><span>Altere textos, horários e a posição de uma sala já cadastrada.</span></button>
           <button type="button" id="ifm-create-new" class="ifm-escolha"><b>Criar uma nova sala</b><span>Cadastre uma sala que ainda não existe no mapa.</span></button>
@@ -200,7 +196,7 @@
           <button type="button" id="ifm-edit-wall" class="ifm-escolha"><b>Editar paredes</b><span>Altere paredes já cadastradas no mapa.</span></button>
           <button type="button" id="ifm-create-wall" class="ifm-escolha"><b>Criar parede</b><span>Adicione uma parede ao mapa.</span></button>
           <button type="button" id="ifm-manage-users" class="ifm-escolha"><b>Gerenciar e-mails autorizados</b><span>Disponível apenas para administradoras.</span></button>
-          <button type="button" id="ifm-factory-reset" class="ifm-escolha" style="border-color:#b3261e"><b>Voltar às configurações de fábrica — IFMA 2025</b><span>Descarta todas as alterações administrativas compartilhadas, inclusive redimensionamentos dos pop-ups, e restaura a configuração original dos arquivos do projeto.</span></button>
+          <button type="button" id="ifm-factory-reset" class="ifm-escolha ifm-escolha-secundaria"><b>Restaurar configurações de fábrica — IFMA 2025</b><span>Descarta todas as alterações administrativas compartilhadas, inclusive redimensionamentos dos pop-ups, e restaura a configuração original dos arquivos do projeto.</span></button>
           <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão administrativa neste dispositivo.</span></button>
         </div>
 
@@ -324,7 +320,15 @@
   const authBox = document.createElement('div');
   authBox.id = 'ifm-auth-box';
   authBox.style.cssText = 'position:fixed;inset:0;z-index:3000;background:#000a;display:none;align-items:center;justify-content:center;padding:18px;font-family:Segoe UI,Arial,sans-serif';
-  authBox.innerHTML = `<section style="background:#fff;color:#18221b;border-radius:16px;padding:24px;max-width:430px;width:100%;box-shadow:0 18px 50px #0006"><h2 style="margin:0 0 8px">Acesso administrativo</h2><p id="ifm-auth-message">Entre com sua conta Google autorizada do IFMA.</p><button id="ifm-google-login" type="button" style="width:100%;padding:12px;border:0;border-radius:9px;background:#1f7a3a;color:white;font-weight:700">Entrar com Google</button><button id="ifm-auth-close" type="button" style="margin-top:10px;width:100%;padding:10px;border:1px solid #aaa;border-radius:9px;background:white">Cancelar</button></section>`;
+  authBox.innerHTML = `<section class="ifm-auth-card" role="dialog" aria-modal="true" aria-labelledby="ifm-auth-title">
+    <div class="ifm-auth-mark" aria-hidden="true">IF</div>
+    <p class="ifm-auth-kicker">IF Mapeamento · IFMA Timon</p>
+    <h2 id="ifm-auth-title">Acesso administrativo</h2>
+    <p id="ifm-auth-message" class="ifm-auth-description">Entre com sua conta Google autorizada para editar as informações do mapa.</p>
+    <button id="ifm-google-login" class="ifm-auth-primary" type="button"><span aria-hidden="true">G</span> Entrar com Google</button>
+    <button id="ifm-auth-close" class="ifm-auth-secondary" type="button">Cancelar e voltar ao mapa</button>
+    <p class="ifm-auth-foot">O mapa público continua disponível sem login. Apenas as ferramentas administrativas exigem autorização.</p>
+  </section>`;
   document.body.appendChild(authBox);
   const authMsg = authBox.querySelector('#ifm-auth-message');
   function mostrarLogin(msg) { authMsg.textContent = msg || 'Entre com sua conta Google autorizada do IFMA.'; authBox.style.display = 'flex'; }
