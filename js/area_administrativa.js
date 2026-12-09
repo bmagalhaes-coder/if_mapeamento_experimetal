@@ -563,13 +563,14 @@
   let ultimoFoco = null, overflowAnterior = '', telaAtual = 'ifm-admin-menu';
   function mostrar(tela) {
     const ee = $('ifm-element-editor'); if (ee) ee.classList.add('ifm-oculto');
-    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form'].forEach(id => $(id).classList.add('ifm-oculto'));
+    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form', 'ifm-popup-resize'].forEach(id => $(id).classList.add('ifm-oculto'));
     $(tela).classList.remove('ifm-oculto');
     $('ifm-admin-rodape').classList.toggle('ifm-oculto', tela !== 'ifm-admin-form');
     mensagem('');
     const t = $('ifm-admin-title'), sub = $('ifm-admin-sub');
     if (tela === 'ifm-admin-menu') { t.textContent = 'Área administrativa'; sub.textContent = 'O que você quer fazer?'; }
     else if (tela === 'ifm-admin-search') { t.textContent = 'Editar sala existente'; sub.textContent = 'Escolha a sala que será editada.'; }
+    else if (tela === 'ifm-popup-resize') { t.textContent = 'Redimensionar pop-ups'; sub.textContent = 'Ajuste o tamanho e o ponto de referência de cada recorte.'; }
     else { t.textContent = modo === 'edit' ? 'Editar sala: ' + (sala ? sala.nome : '') : 'Criar uma nova sala'; sub.textContent = modo === 'edit' ? 'As alterações só valem depois de salvar.' : 'Preencha os dados da nova sala.'; }
     $('ifm-delete').classList.toggle('ifm-oculto', modo !== 'edit');
     telaAtual = tela;
@@ -642,6 +643,69 @@
       }
     } catch (e) { mensagem('Não foi possível gerenciar os e-mails: ' + e.message, 'erro'); }
   });
+
+  // Ajuste proporcional por pop-up: a escala e o ponto de origem ficam
+  // no estado compartilhado do site e são aplicados ao recorte inteiro.
+  const IFM_POPUP_SCALE_KEY = 'ifm-admin-popup-scales';
+  const IFM_POPUP_ANCHORS = {
+    'center center': [50, 50], 'left top': [0, 0], 'center top': [50, 0],
+    'right top': [100, 0], 'right center': [100, 50], 'right bottom': [100, 100],
+    'center bottom': [50, 100], 'left bottom': [0, 100], 'left center': [0, 50]
+  };
+  function lerEscalasPopups() {
+    try {
+      const v = JSON.parse(localStorage.getItem(IFM_POPUP_SCALE_KEY) || '{}');
+      return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    } catch (_) { return {}; }
+  }
+  function configPopupAtual() {
+    const key = $('ifm-popup-scale-target').value;
+    const c = lerEscalasPopups()[key] || {};
+    return {
+      scale: Math.min(1.4, Math.max(0.65, Number(c.scale) || 1)),
+      anchor: IFM_POPUP_ANCHORS[c.anchor] ? c.anchor : 'center center'
+    };
+  }
+  function atualizarPreviewPopup() {
+    const scale = Number($('ifm-popup-scale-range').value);
+    const anchor = $('ifm-popup-scale-anchor').value;
+    const point = IFM_POPUP_ANCHORS[anchor] || [50, 50];
+    $('ifm-popup-scale-value').textContent = Math.round(scale * 100) + '%';
+    $('ifm-popup-preview-map').style.transform = 'scale(' + scale + ')';
+    $('ifm-popup-preview-map').style.transformOrigin = anchor;
+    $('ifm-popup-preview-point').style.left = (20 + point[0] * 1.8) + 'px';
+    $('ifm-popup-preview-point').style.top = (14 + point[1] * 1.12) + 'px';
+  }
+  function carregarControlesPopup() {
+    const c = configPopupAtual();
+    $('ifm-popup-scale-range').value = String(c.scale);
+    $('ifm-popup-scale-anchor').value = c.anchor;
+    atualizarPreviewPopup();
+  }
+  $('ifm-resize-popups').addEventListener('click', () => {
+    carregarControlesPopup();
+    mostrar('ifm-popup-resize');
+  });
+  $('ifm-popup-scale-target').addEventListener('change', carregarControlesPopup);
+  $('ifm-popup-scale-range').addEventListener('input', atualizarPreviewPopup);
+  $('ifm-popup-scale-anchor').addEventListener('change', atualizarPreviewPopup);
+  $('ifm-popup-scale-save').addEventListener('click', () => {
+    const all = lerEscalasPopups();
+    all[$('ifm-popup-scale-target').value] = {
+      scale: Math.min(1.4, Math.max(0.65, Number($('ifm-popup-scale-range').value))),
+      anchor: $('ifm-popup-scale-anchor').value
+    };
+    localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(all));
+    mensagem('Configuração salva. A alteração será compartilhada com os demais dispositivos.', 'ok');
+  });
+  $('ifm-popup-scale-reset').addEventListener('click', () => {
+    const all = lerEscalasPopups();
+    delete all[$('ifm-popup-scale-target').value];
+    localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(all));
+    carregarControlesPopup();
+    mensagem('Padrão restaurado para este pop-up. A alteração será sincronizada.', 'ok');
+  });
+
   $('ifm-factory-reset').addEventListener('click', async () => {
     if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradoras podem restaurar as configurações de fábrica.', 'erro'); return; }
     const texto = 'RETROCESSO PARA AS CONFIGURAÇÕES DE FÁBRICA — IFMA 2025\n\nEsta ação remove TODAS as alterações administrativas compartilhadas: renomeações, salas adicionadas/editadas, posições, corredores e paredes. O site voltará aos dados originais que acompanham esta versão do IF Mapeamento, referentes ao mapeamento do IFMA em 2025.\n\nRISCOS: alterações legítimas feitas depois de 2025 serão perdidas para todos os usuários; a restauração pode desfazer correções importantes e não deve ser usada como simples teste.\n\nUse somente se os dados tiverem sido corrompidos, houver alterações muito erradas ou inconsistentes, ou se a equipe decidir formalmente recomeçar a partir da versão-base de 2025. Se possível, registre antes as mudanças que precisam ser refeitas.\n\nDeseja continuar?';
@@ -652,6 +716,7 @@
       await window.IFM_restoreFactoryState();
       localStorage.removeItem('ifm-admin-room-overrides');
       localStorage.removeItem('ifm-admin-map-elements');
+      localStorage.removeItem('ifm-admin-popup-scales');
       window.alert('Configurações de fábrica do IFMA 2025 restauradas. O site será recarregado.');
       location.reload();
     } catch (e) { mensagem('Não foi possível restaurar: ' + e.message, 'erro'); }
