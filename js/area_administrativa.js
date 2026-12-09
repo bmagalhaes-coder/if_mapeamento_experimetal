@@ -332,6 +332,7 @@
 
         <section id="ifm-factory-screen" class="ifm-oculto" aria-label="Restaurar configurações de fábrica">
           <div class="ifm-tela-aviso atencao"><strong>Atenção: esta ação não pode ser desfeita pelo painel.</strong><br>Ela remove as alterações administrativas compartilhadas — salas, posições, corredores, paredes e tamanhos personalizados dos pop-ups — e retorna à configuração-base do IFMA 2025. Não apaga os arquivos originais do repositório nem altera as contas autorizadas.</div>
+          <div id="ifm-factory-message" class="ifm-tela-aviso ifm-oculto" role="status" style="margin-top:14px"></div>
           <fieldset class="ifm-bloco" style="margin-top:16px">
             <legend>Confirmação</legend>
             <p class="ifm-dica">Só prossiga se a equipe realmente quiser descartar as alterações atuais.</p>
