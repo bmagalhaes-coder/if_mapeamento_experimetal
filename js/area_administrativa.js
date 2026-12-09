@@ -832,6 +832,14 @@
     $('ifm-popup-height-value').textContent = Math.round(y * 100) + '%';
     $('ifm-popup-preview-map').style.transform = 'scale(' + x + ',' + y + ')';
   }
+  function atualizarOpcoesPopups() {
+    const sel = $('ifm-popup-scale-target');
+    [...sel.querySelectorAll('option[data-dynamic="1"]')].forEach(o => o.remove());
+    const popups = lerElementosSalvos().popup || [];
+    popups.filter(p => p && p.id && !p._deleted).forEach(p => {
+      const op = document.createElement('option'); op.value = p.id; op.textContent = p.nome + ' (' + (p.andar === 'primeiro' ? '1º andar' : 'Térreo') + ')'; op.dataset.dynamic = '1'; sel.appendChild(op);
+    });
+  }
   function carregarControlesPopup() {
     const c = configPopupAtual();
     $('ifm-popup-width-range').value = String(c.scaleX);
@@ -839,7 +847,7 @@
     atualizarPreviewPopup();
   }
   $('ifm-resize-popups').addEventListener('click', () => {
-    carregarControlesPopup();
+    atualizarOpcoesPopups(); carregarControlesPopup();
     mensagemPopup('');
     mostrar('ifm-popup-resize');
   });
