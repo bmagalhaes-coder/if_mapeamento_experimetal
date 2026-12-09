@@ -825,12 +825,36 @@
       scaleY: limitarEscalaPopup(c.scaleY === undefined ? legado : c.scaleY)
     };
   }
+  function desenharMiniMapaPopup() {
+    const p = $('ifm-popup-preview-map'), alvo = $('ifm-popup-scale-target').value;
+    p.innerHTML = ''; p.style.position = 'relative'; p.style.overflow = 'hidden';
+    const adicionar = (o, classe) => {
+      if (!o || ![o.x,o.y,o.w,o.h].every(v => Number.isFinite(Number(v)))) return;
+      const d = document.createElement('i'); d.style.cssText = 'position:absolute;display:block;box-sizing:border-box;left:'+o.x+'%;top:'+o.y+'%;width:'+o.w+'%;height:'+o.h+'%;';
+      d.style.background = classe === 'botao' ? '#cdeccd' : '#faf8c0'; d.style.border = '1px solid ' + (classe === 'botao' ? '#5aa874' : '#333'); p.appendChild(d);
+    };
+    if (alvo.startsWith('imagens/')) {
+      ((D.quadradinhosDosPopups || {})[alvo] || []).forEach(o => { if (o.cor !== 'escura') adicionar(o,'sala'); });
+      ((D.botoesDosPopups || {})[alvo] || []).forEach(o => adicionar(o,'botao'));
+    } else {
+      let rooms = {}; try { rooms = JSON.parse(localStorage.getItem('ifm-admin-room-overrides') || '{}'); } catch (_) {}
+      Object.values(rooms).forEach(room => {
+        const pos = room && room.posicoes || {};
+        ['popupSq','popupPrimeiroSq'].forEach(k => (pos[k] || []).filter(g => g.popup === alvo).forEach(g => adicionar(g,'sala')));
+        ['popupBtn','popupPrimeiroBtn'].forEach(k => (pos[k] || []).filter(g => g.popup === alvo).forEach(g => adicionar(g,'botao')));
+      });
+      const el = lerElementosSalvos();
+      (el.corredor || []).filter(o => o.popup === alvo && !o._deleted).forEach(o => adicionar({x:o.x,y:o.y,w:o.direcao==='h'?o.comprimento:o.espessura,h:o.direcao==='h'?o.espessura:o.comprimento},'corredor'));
+      (el.parede || []).filter(o => o.popup === alvo && !o._deleted).forEach(o => adicionar({x:o.x,y:o.y,w:o.direcao==='h'?o.comprimento:0.5,h:o.direcao==='h'?0.5:o.comprimento},'parede'));
+    }
+  }
   function atualizarPreviewPopup() {
     const x = limitarEscalaPopup($('ifm-popup-width-range').value);
     const y = limitarEscalaPopup($('ifm-popup-height-range').value);
     $('ifm-popup-width-value').textContent = Math.round(x * 100) + '%';
     $('ifm-popup-height-value').textContent = Math.round(y * 100) + '%';
     $('ifm-popup-preview-map').style.transform = 'scale(' + x + ',' + y + ')';
+    desenharMiniMapaPopup();
   }
   function atualizarOpcoesPopups() {
     const sel = $('ifm-popup-scale-target');
