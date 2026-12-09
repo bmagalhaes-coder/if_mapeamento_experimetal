@@ -1139,6 +1139,7 @@
       const triggers = lerGatilhosPopups();
       triggers[popupEmEdicao.id] = { x,y,botaoLargura,botaoAltura };
       localStorage.setItem(IFM_POPUP_TRIGGER_KEY, JSON.stringify(triggers));
+      window.dispatchEvent(new CustomEvent('ifm:popup-triggers-updated'));
     } else {
       const all = lerElementosSalvos(), idx = all.popup.findIndex(p => p && p.id === popupEmEdicao.id);
       if (idx < 0) { mensagemPopupEdicao('O pop-up foi removido enquanto você o editava.', true); return; }
