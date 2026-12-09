@@ -778,6 +778,38 @@
     el.classList.toggle('erro', !!erro);
     el.setAttribute('role', erro ? 'alert' : 'status');
   }
+  function nomeCampoHistorico(campo) {
+    const partes = String(campo || '').split('.');
+    const chave = partes.shift() || '';
+    const mapaCategorias = {terreoSq:'Térreo · quadradinho',popupSq:'Recorte · quadradinho',popupBtn:'Recorte · botão',primSq:'1º andar · quadradinho',primBtn:'1º andar · botão',popupPrimeiroSq:'Pop-up novo · quadradinho',popupPrimeiroBtn:'Pop-up novo · botão'};
+    const rotulos = {nome:'Nome',nomeBotao:'Nome do botão',local:'Local',descricao:'Descrição',equipamentos:'Equipamentos',observacao:'Observação',observacoes:'Observação',x:'Coordenada X',y:'Coordenada Y',w:'Largura',h:'Altura',fs:'Tamanho do texto',comprimento:'Comprimento',espessura:'Espessura',direcao:'Direção',popup:'Pop-up vinculado',scaleX:'Largura da janela',scaleY:'Altura da janela'};
+    if (chave === 'ifm-admin-room-overrides') {
+      const salaNome = partes.shift() || 'Sala';
+      const campo = partes.pop() || 'dados';
+      const categoria = partes.find(p => mapaCategorias[p]);
+      const indice = partes.find(p => /^\[\d+\]$/.test(p));
+      let contexto = 'Sala “' + salaNome + '”';
+      if (categoria) contexto += ' · ' + mapaCategorias[categoria];
+      if (indice) contexto += ' · elemento ' + (Number(indice.slice(1,-1)) + 1);
+      return contexto + ' · ' + (rotulos[campo] || campo);
+    }
+    if (chave === 'ifm-admin-map-elements') {
+      const tipo = partes.shift() || 'elemento', indice = partes.shift() || '', campo = partes.pop() || tipo;
+      const tipoNome = ({corredor:'Corredor',parede:'Parede',popup:'Pop-up'})[tipo] || tipo;
+      const n = /^\[\d+\]$/.test(indice) ? ' · item ' + (Number(indice.slice(1,-1)) + 1) : '';
+      return tipoNome + n + ' · ' + (rotulos[campo] || campo);
+    }
+    if (chave === 'ifm-admin-popup-scales') {
+      const id = partes.shift() || 'Pop-up', campo = partes.pop() || '';
+      return 'Pop-up “' + id + '” · ' + (rotulos[campo] || campo);
+    }
+    return (partes.length ? partes.join(' · ') : chave).replace(/\[(\d+)\]/g, (_, n) => ' · item ' + (Number(n) + 1));
+  }
+  function valorHistorico(valor) {
+    if (valor === null || valor === undefined) return 'não definido';
+    const texto = typeof valor === 'object' ? JSON.stringify(valor) : String(valor);
+    return texto.length > 180 ? texto.slice(0,177) + '…' : texto;
+  }
   async function carregarHistorico() {
     const ul = $('ifm-history-list');
     ul.innerHTML = '<li class="ifm-vazio">Carregando histórico…</li>';
@@ -807,16 +839,11 @@
           detalhes.forEach(d => {
             const linha = document.createElement('li');
             const campo = document.createElement('strong');
-            campo.textContent = String(d.campo || 'Campo')
-              .replace(/^ifm-admin-room-overrides\./, 'Sala: ')
-              .replace(/^ifm-admin-map-elements\./, 'Mapa: ')
-              .replace(/\.posicoes\./g, ' · coordenada ')
-              .replace(/\./g, ' · ')
-              .replace(/\[(\d+)\]/g, ' · item $1');
+            campo.textContent = nomeCampoHistorico(d.campo);
             const valores = document.createElement('span');
-            const fmt = v => v === null || v === undefined ? '(ausente)' : (typeof v === 'object' ? JSON.stringify(v) : String(v));
-            valores.textContent = fmt(d.anterior) + ' → ' + fmt(d.novo);
-            linha.append(campo, document.createTextNode(': '), valores); listaDetalhes.appendChild(linha);
+            valores.textContent = valorHistorico(d.anterior) + ' → ' + valorHistorico(d.novo);
+            linha.append(campo, document.createTextNode(': '), valores);
+            listaDetalhes.appendChild(linha);
           });
           li.appendChild(listaDetalhes);
         }
@@ -895,22 +922,35 @@
     atualizarPreviaNovoPopup(); mostrar('ifm-popup-create-screen');
   });
   $('ifm-new-popup-cancel').addEventListener('click', () => mostrar('ifm-admin-menu'));
-  $('ifm-popup-create-form').addEventListener('submit', e => {
+  $('ifm-popup-create-form').addEventListener('submit', async e => {
     e.preventDefault();
     if (!['admin','editor'].includes(window.IFM_AUTH_ROLE)) { $('ifm-new-popup-message').textContent = 'Sua conta não tem permissão para criar pop-ups.'; $('ifm-new-popup-message').classList.remove('ifm-oculto'); return; }
     const nome = $('ifm-new-popup-name').value.trim();
     const w = Number($('ifm-new-popup-width').value), h = Number($('ifm-new-popup-height').value);
     const x = Number($('ifm-new-popup-x').value), y = Number($('ifm-new-popup-y').value);
+    const andar = $('ifm-new-popup-floor').value;
     if (!nome || !Number.isFinite(w) || !Number.isFinite(h) || w < 160 || w > 900 || h < 140 || h > 900 || x < 0 || x > 100 || y < 0 || y > 100) {
       $('ifm-new-popup-message').textContent = 'Confira o nome, as dimensões e as posições informadas.'; $('ifm-new-popup-message').classList.remove('ifm-oculto'); return;
     }
     const all = lerElementosSalvos();
+    if ((all.popup || []).some(p => p && !p._deleted && p.andar === andar && norm(p.nome) === norm(nome))) {
+      $('ifm-new-popup-message').textContent = 'Já existe um pop-up com esse nome neste andar. Escolha outro nome.';
+      $('ifm-new-popup-message').classList.remove('ifm-oculto'); return;
+    }
     const id = 'ifm-popup-' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
-    all.popup.push({ id, nome, andar: $('ifm-new-popup-floor').value, formato: popupShape.value, largura:w, altura:h, x, y });
+    all.popup = Array.isArray(all.popup) ? all.popup : [];
+    all.popup.push({ id, nome, andar, formato: popupShape.value, largura:w, altura:h, x, y });
     localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(all));
     window.dispatchEvent(new CustomEvent('ifm:dynamic-popups-updated'));
-    $('ifm-new-popup-message').textContent = 'Pop-up criado. Ele já aparece no mapa e será sincronizado com os demais dispositivos.';
+    $('ifm-new-popup-message').textContent = 'Pop-up criado neste dispositivo. Sincronizando…';
     $('ifm-new-popup-message').classList.remove('ifm-oculto');
+    try {
+      if (typeof window.IFM_syncNow !== 'function') throw new Error('A sincronização não está disponível nesta página.');
+      await window.IFM_syncNow();
+      $('ifm-new-popup-message').textContent = 'Pop-up criado e sincronizado com os demais dispositivos.';
+    } catch (erro) {
+      $('ifm-new-popup-message').textContent = 'Pop-up criado apenas neste dispositivo. Não foi possível sincronizar: ' + erro.message;
+    }
   });
 
   // Ajuste proporcional por pop-up: largura e altura ficam no estado
@@ -991,21 +1031,32 @@
   $('ifm-popup-scale-target').addEventListener('change', carregarControlesPopup);
   $('ifm-popup-width-range').addEventListener('input', atualizarPreviewPopup);
   $('ifm-popup-height-range').addEventListener('input', atualizarPreviewPopup);
-  $('ifm-popup-scale-save').addEventListener('click', () => {
+  $('ifm-popup-scale-save').addEventListener('click', async () => {
     const all = lerEscalasPopups();
-    all[$('ifm-popup-scale-target').value] = {
-      scaleX: limitarEscalaPopup($('ifm-popup-width-range').value),
-      scaleY: limitarEscalaPopup($('ifm-popup-height-range').value)
-    };
+    all[$('ifm-popup-scale-target').value] = {scaleX:limitarEscalaPopup($('ifm-popup-width-range').value),scaleY:limitarEscalaPopup($('ifm-popup-height-range').value)};
     localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(all));
-    mensagemPopup('Tamanho salvo. A alteração será compartilhada com os demais dispositivos.');
+    try {
+      if (typeof window.IFM_syncNow !== 'function') throw new Error('A sincronização não está disponível nesta página.');
+      await window.IFM_syncNow();
+      mensagemPopup('Tamanho salvo e sincronizado com os demais dispositivos.');
+    } catch (erro) {
+      mensagemPopup('Tamanho salvo apenas neste dispositivo. Não foi possível sincronizar: ' + erro.message);
+      $('ifm-popup-message').classList.add('erro');
+    }
   });
-  $('ifm-popup-scale-reset').addEventListener('click', () => {
+  $('ifm-popup-scale-reset').addEventListener('click', async () => {
     const all = lerEscalasPopups();
     delete all[$('ifm-popup-scale-target').value];
     localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(all));
     carregarControlesPopup();
-    mensagemPopup('Tamanho padrão restaurado para este pop-up.');
+    try {
+      if (typeof window.IFM_syncNow !== 'function') throw new Error('A sincronização não está disponível nesta página.');
+      await window.IFM_syncNow();
+      mensagemPopup('Tamanho padrão restaurado e sincronizado.');
+    } catch (erro) {
+      mensagemPopup('Padrão restaurado apenas neste dispositivo. Não foi possível sincronizar: ' + erro.message);
+      $('ifm-popup-message').classList.add('erro');
+    }
   });
 
   function mensagemFabrica(texto, erro) {
@@ -1836,6 +1887,6 @@
     } catch (err) { mensagem('Não foi possível salvar neste dispositivo. Verifique o armazenamento do navegador.', 'erro'); }
   });
   $('ifm-delete').addEventListener('click', () => {
-    if (window.confirm('Tem certeza de que deseja deletar esta sala? Ela não poderá ser recuperada, a menos que seja recriada manualmente ou que o sistema seja restaurado às configurações de fábrica.')) { try { const k='ifm-admin-room-overrides'; const saved=JSON.parse(localStorage.getItem(k)||'{}'); if (sala) delete saved[sala.nome]; localStorage.setItem(k,JSON.stringify(saved)); mensagem('Registro local removido. Para remover a sala dos arquivos do mapa, a edição dos arquivos-fonte ainda será necessária.', 'ok'); } catch (_) { mensagem('Não foi possível excluir neste dispositivo.', 'erro'); } }
+    if (window.confirm('Tem certeza de que deseja excluir esta sala? Ela poderá ser recuperada pelo histórico enquanto a exclusão estiver entre as 100 atualizações mais recentes. Depois desse limite, será necessário recriá-la manualmente.')) { try { const k='ifm-admin-room-overrides'; const saved=JSON.parse(localStorage.getItem(k)||'{}'); if (sala) delete saved[sala.nome]; localStorage.setItem(k,JSON.stringify(saved)); mensagem('Sala removida dos dados administrativos. A exclusão foi enviada para o Supabase e poderá ser recuperada pelo histórico durante as 100 atualizações mais recentes.', 'ok'); } catch (_) { mensagem('Não foi possível excluir neste dispositivo.', 'erro'); } }
   });
 })();
