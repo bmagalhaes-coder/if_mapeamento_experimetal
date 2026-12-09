@@ -382,15 +382,15 @@
             <legend>Ponto de ancoragem</legend>
             <p class="ifm-dica">Ao reduzir, escolha qual ponto deve permanecer fixo. Use o centro para reduzir por igual ou um lado/canto para manter os elementos encostados naquela direção.</p>
             <div id="ifm-popup-anchor-grid" class="ifm-popup-anchor-grid" role="group" aria-label="Ponto de ancoragem do pop-up">
-              <button type="button" data-anchor="left top" aria-label="Superior esquerdo" title="Superior esquerdo">↖</button>
-              <button type="button" data-anchor="center top" aria-label="Superior central" title="Superior central">↑</button>
-              <button type="button" data-anchor="right top" aria-label="Superior direito" title="Superior direito">↗</button>
-              <button type="button" data-anchor="left center" aria-label="Centro esquerdo" title="Centro esquerdo">←</button>
+              <button type="button" data-anchor="left top" aria-pressed="false" aria-label="Superior esquerdo" title="Superior esquerdo">↖</button>
+              <button type="button" data-anchor="center top" aria-pressed="false" aria-label="Superior central" title="Superior central">↑</button>
+              <button type="button" data-anchor="right top" aria-pressed="false" aria-label="Superior direito" title="Superior direito">↗</button>
+              <button type="button" data-anchor="left center" aria-pressed="false" aria-label="Centro esquerdo" title="Centro esquerdo">←</button>
               <button type="button" data-anchor="center center" aria-label="Centro" title="Centro" aria-pressed="true">●</button>
-              <button type="button" data-anchor="right center" aria-label="Centro direito" title="Centro direito">→</button>
-              <button type="button" data-anchor="left bottom" aria-label="Inferior esquerdo" title="Inferior esquerdo">↙</button>
-              <button type="button" data-anchor="center bottom" aria-label="Inferior central" title="Inferior central">↓</button>
-              <button type="button" data-anchor="right bottom" aria-label="Inferior direito" title="Inferior direito">↘</button>
+              <button type="button" data-anchor="right center" aria-pressed="false" aria-label="Centro direito" title="Centro direito">→</button>
+              <button type="button" data-anchor="left bottom" aria-pressed="false" aria-label="Inferior esquerdo" title="Inferior esquerdo">↙</button>
+              <button type="button" data-anchor="center bottom" aria-pressed="false" aria-label="Inferior central" title="Inferior central">↓</button>
+              <button type="button" data-anchor="right bottom" aria-pressed="false" aria-label="Inferior direito" title="Inferior direito">↘</button>
             </div>
           </fieldset>
           <div id="ifm-popup-message" class="ifm-tela-aviso ifm-oculto" role="status" style="margin-top:12px"></div>
