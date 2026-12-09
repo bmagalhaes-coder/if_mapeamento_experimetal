@@ -498,7 +498,7 @@
 
   const CATS = {
     terreoSq: { aba: 'terreo', titulo: 'Quadradinho no mapa geral do térreo', popup: false, botao: false, ratio: [2047, 2400] },
-    popupSq: { aba: 'terreo', titulo: 'Quadradinho dentro do pop-up (recorte do térreo)', popup: true, botao: false },
+    popupSq: { aba: 'terreo', titulo: 'Quadradinho dentro do pop-up', popup: true, botao: false },
     popupBtn: { aba: 'terreo', titulo: 'Botão verde dentro do pop-up', popup: true, botao: true },
     primSq: { aba: 'primeiro', titulo: 'Quadradinho no mapa do 1º andar', popup: false, botao: false, ratio: [3375, 6000] },
     primBtn: { aba: 'primeiro', titulo: 'Botão verde no mapa do 1º andar', popup: false, botao: true, ratio: [3375, 6000] }
@@ -940,7 +940,7 @@
     telaAtual = 'ifm-element-editor';
     elementoAviso('');
     if (modoEl === 'edit') elementoListar();
-    else elementoFormulario({ nome: '', andar: 'terreo', x: 10, y: 10, comprimento: 5, espessura: ESPESSURA_PADRAO, direcao: 'h' }, -1);
+    else elementoFormulario({ nome: '', andar: location.pathname.indexOf('primeiro_andar') >= 0 ? 'primeiro' : 'terreo', x: 10, y: 10, comprimento: 5, espessura: ESPESSURA_PADRAO, direcao: 'h' }, -1);
     $('ifm-admin-corpo').scrollTop = 0;
     $('ifm-admin-title').focus();
   }
@@ -948,7 +948,7 @@
   // Filtros da lista (guardados enquanto o editor está aberto, para não zerarem ao voltar do formulário).
   let elFiltro = { local: '', popup: '', q: '' };
   // Onde o elemento fica: térreo (mapa geral), 1º andar ou um recorte/pop-up do térreo.
-  const localDoElemento = it => it.popup ? { k: 'recorte', rot: 'Recorte · ' + popupRotulo(it.popup) }
+  const localDoElemento = it => it.popup ? { k: 'popup', rot: 'Pop-up · ' + popupRotulo(it.popup) }
     : it.andar === 'primeiro' ? { k: 'primeiro', rot: '1º andar' } : { k: 'terreo', rot: 'Térreo' };
 
   function elementoListar() {
@@ -964,12 +964,11 @@
     const lb = document.createElement('label'); lb.className = 'ifm-campo'; lb.style.flex = '1 1 220px';
     const sp = document.createElement('span'); sp.textContent = ehParede ? 'Nome da parede' : 'Nome do corredor';
     const busca = document.createElement('input'); busca.type = 'search'; busca.autocomplete = 'off'; busca.value = elFiltro.q;
-    busca.placeholder = 'Digite o nome ou o recorte…';
+    busca.placeholder = 'Digite o nome ou o local…';
     lb.append(sp, busca); linha.appendChild(lb);
 
     const filtros = document.createElement('div'); filtros.className = 'ifm-filtros'; filtros.setAttribute('role', 'group'); filtros.setAttribute('aria-label', 'Filtrar por local'); filtros.style.marginBottom = '12px';
     const opcoes = [['', rotulo === 'parede' ? 'Todas' : 'Todos', elementoLista.length], ['terreo', 'Térreo', cont('terreo')], ['primeiro', '1º andar', cont('primeiro')]];
-    opcoes.push(['recorte', 'Recortes', cont('recorte')]);
     opcoes.forEach(([k, rot, n]) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ifm-chip'; b.dataset.local = k; b.textContent = rot + ' (' + n + ')';
       filtros.appendChild(b);
@@ -979,9 +978,9 @@
     let selRecorte = null, boxRecorte = null;
     {
       boxRecorte = document.createElement('label'); boxRecorte.className = 'ifm-campo'; boxRecorte.style.marginBottom = '12px';
-      const sr = document.createElement('span'); sr.textContent = 'Recorte/pop-up específico';
+      const sr = document.createElement('span'); sr.textContent = 'Pop-up específico';
       selRecorte = document.createElement('select');
-      const op0 = document.createElement('option'); op0.value = ''; op0.textContent = 'Todos os recortes'; selRecorte.appendChild(op0);
+      const op0 = document.createElement('option'); op0.value = ''; op0.textContent = 'Todos os pop-ups'; selRecorte.appendChild(op0);
       const vistos = new Map();
       elementoLista.forEach(it => { if (it.popup) { const id = popupId(it.popup); if (!vistos.has(id)) vistos.set(id, { chave: it.popup, n: 0 }); vistos.get(id).n++; } });
       [...vistos.values()].sort((a, b) => popupRotulo(a.chave).localeCompare(popupRotulo(b.chave), 'pt-BR')).forEach(v => {
@@ -1025,12 +1024,12 @@
     filtros.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       elFiltro.local = b.dataset.local;
-      if (elFiltro.local !== 'recorte') elFiltro.popup = '';
+      if (elFiltro.local !== 'popup') elFiltro.popup = '';
       desenharLista();
     });
     if (selRecorte) selRecorte.addEventListener('change', () => {
       elFiltro.popup = selRecorte.value;
-      elFiltro.local = selRecorte.value ? 'recorte' : (elFiltro.local === 'recorte' ? 'recorte' : elFiltro.local);
+      elFiltro.local = selRecorte.value ? 'popup' : (elFiltro.local === 'popup' ? '' : elFiltro.local);
       desenharLista();
     });
     desenharLista();
@@ -1058,7 +1057,7 @@
         '<label class="ifm-campo"><span>Comprimento (%)</span><input name="comprimento" type="number" min="0.1" step="any" required></label>' +
         (ehCorredor ? '<label class="ifm-campo"><span>Espessura (%)</span><input name="espessura" type="number" min="0.1" step="any" required></label>' : '') +
         '<label class="ifm-campo"><span>Direção do comprimento</span><select name="direcao"><option value="h">Horizontal</option><option value="v">Vertical</option></select></label>' +
-        '<label class="ifm-campo" style="grid-column:1/-1"><span>Recorte do térreo (se aplicável)</span><select name="popup"><option value="">Mapa geral / andar</option>' + opcoesPopup + '</select></label>' +
+        '<label class="ifm-campo" id="ifm-popup-location-field" style="grid-column:1/-1"><span>Pop-up do térreo (opcional)</span><select name="popup"><option value="">Mapa geral / andar</option>' + opcoesPopup + '</select></label>' +
       '</div></fieldset></div></div>' +
       '<div class="ifm-rodape-botoes" style="margin-top:14px"><button class="ifm-btn ifm-verde" type="submit">Salvar</button>' +
         '<button class="ifm-btn ifm-neutro" type="button" data-acao="cancelar">Cancelar</button>' +
@@ -1066,6 +1065,14 @@
     corpo.append(dica, form);
     const campo = nome => form.querySelector('[name="' + nome + '"]');
     Object.keys(it).forEach(k => { const c = campo(k); if (c) c.value = it[k]; });
+    const campoPopup = campo('popup'), campoAndar = campo('andar'), campoPopupWrap = $('ifm-popup-location-field');
+    const atualizarCampoPopup = () => {
+      const primeiroAndar = campoAndar.value === 'primeiro';
+      campoPopupWrap.hidden = primeiroAndar;
+      if (primeiroAndar) campoPopup.value = '';
+    };
+    atualizarCampoPopup();
+    campoAndar.addEventListener('change', () => { atualizarCampoPopup(); atualizarPrev(); });
     // Elemento que vem do arquivo-fonte só é desenhado no lugar de origem: trocar de recorte não o moveria.
     if (ehEdicao && it.origem === 'original' && campo('popup')) {
       campo('popup').disabled = true;
@@ -1097,7 +1104,8 @@
         const ruim = form.querySelector('[aria-invalid=true]'); if (ruim) ruim.focus();
         return;
       }
-      if (v.popup) v.andar = 'terreo';   // os recortes (pop-ups) só existem no térreo
+      if (v.popup) v.andar = 'terreo';   // pop-ups só existem no térreo
+      if (v.andar === 'primeiro') v.popup = '';
       const todos = lerElementosSalvos();
       if (ehEdicao) {
         const atual = elementoLista[indice];
@@ -1160,7 +1168,18 @@
     modo = 'create'; sala = null;
     abrirFormulario(null);
   });
-  function atualizarFiltros() { $('ifm-filtros').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.andar === filtroAndar))); }
+  function atualizarFiltros() {
+    const totalTerreo = salas.filter(r => r.andares.includes('terreo')).length;
+    const totalPrimeiro = salas.filter(r => r.andares.includes('primeiro')).length;
+    $('ifm-filtros').querySelectorAll('button').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.andar === filtroAndar));
+      const n = b.dataset.andar === 'terreo' ? totalTerreo : b.dataset.andar === 'primeiro' ? totalPrimeiro : salas.length;
+      const rot = b.dataset.andar === 'terreo' ? 'Térreo' : b.dataset.andar === 'primeiro' ? '1º andar' : 'Todas';
+      b.textContent = rot + ' (' + n + ')';
+      b.classList.toggle('ifm-chip-terreo', b.dataset.andar === 'terreo');
+      b.classList.toggle('ifm-chip-primeiro', b.dataset.andar === 'primeiro');
+    });
+  }
   $('ifm-filtros').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filtroAndar = b.dataset.andar; atualizarFiltros(); renderResultados(); });
   $('ifm-room-search').addEventListener('input', renderResultados);
 
@@ -1177,7 +1196,7 @@
       const li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button'; b.className = 'ifm-sala';
       const n = document.createElement('span'); n.className = 'ifm-sala-nome'; n.textContent = r.nome; b.appendChild(n);
-      r.andares.forEach(a => { const t = document.createElement('span'); t.className = 'ifm-tag'; t.textContent = a === 'terreo' ? 'Térreo' : '1º andar'; b.appendChild(t); });
+      r.andares.forEach(a => { const t = document.createElement('span'); t.className = 'ifm-tag ifm-tag-' + a; t.textContent = a === 'terreo' ? 'Térreo' : '1º andar'; b.appendChild(t); });
       b.addEventListener('click', () => { modo = 'edit'; sala = r; abrirFormulario(r); });
       li.appendChild(b); ul.appendChild(li);
     });
@@ -1324,7 +1343,7 @@
     const [rw, rh] = razaoMapa(cfg.andar, cfg.popup);
     // Em telas estreitas a miniatura encolhe para caber ao lado/acima dos campos.
     const fator = Math.min(Math.min(MM_MAX_LARGURA, Math.max(160, window.innerWidth - 80)) / rw, MM_MAX_ALTURA / rh);
-    const titulo = cfg.popup ? 'Recorte: ' + popupRotulo(cfg.popup) : MM_NOME_ANDAR[cfg.andar === 'primeiro' ? 'primeiro' : 'terreo'];
+    const titulo = cfg.popup ? 'Pop-up: ' + popupRotulo(cfg.popup) : MM_NOME_ANDAR[cfg.andar === 'primeiro' ? 'primeiro' : 'terreo'];
 
     const mm = document.createElement('div');
     mm.className = 'ifm-mm';
