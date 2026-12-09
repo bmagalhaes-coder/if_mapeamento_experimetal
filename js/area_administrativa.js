@@ -82,6 +82,7 @@
   #ifm-admin-panel .ifm-historico-data{font-size:12px;color:var(--suave)}
   #ifm-admin-panel .ifm-historico-acao{font-size:14px;font-weight:700;color:var(--texto)}
   #ifm-admin-panel .ifm-historico-email{font-size:12.5px;color:var(--suave);overflow-wrap:anywhere}
+  #ifm-admin-panel .ifm-history-actions{justify-content:center}
   #ifm-admin-panel .ifm-tela-aviso{padding:12px 14px;border:1px solid var(--linha);border-radius:10px;background:var(--superficie);color:var(--texto);font-size:13px;line-height:1.5}
   #ifm-admin-panel .ifm-tela-aviso.atencao{border-color:#b68a35;background:var(--aviso);color:var(--aviso-texto)}
   #ifm-admin-panel .ifm-tela-aviso.erro{border-color:var(--perigo);background:var(--perigo-claro);color:var(--perigo)}
@@ -378,10 +379,10 @@
         </section>
 
         <section id="ifm-history-screen" class="ifm-oculto" aria-label="Histórico de atualizações">
-          <p class="ifm-dica">As atualizações são registradas automaticamente pelo banco de dados. O histórico começa a contar a partir da instalação deste recurso; alterações anteriores não podem ser recuperadas.</p>
+          <p class="ifm-dica">Alterações anteriores não podem ser recuperadas.</p>
           <div id="ifm-history-message" class="ifm-tela-aviso ifm-oculto" role="status"></div>
           <ul id="ifm-history-list" class="ifm-acesso-lista"><li class="ifm-vazio">Carregando histórico…</li></ul>
-          <div class="ifm-popup-acoes"><button type="button" id="ifm-history-refresh" class="ifm-btn ifm-neutro">Atualizar histórico</button></div>
+          <div class="ifm-popup-acoes ifm-history-actions"><button type="button" id="ifm-history-refresh" class="ifm-btn ifm-neutro">Atualizar histórico</button></div>
         </section>
 
         <section id="ifm-factory-screen" class="ifm-oculto" aria-label="Restaurar configurações de fábrica">
