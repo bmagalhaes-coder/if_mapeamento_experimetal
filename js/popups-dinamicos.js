@@ -1,16 +1,108 @@
-(function(){'use strict';
-const KEY='ifm-admin-map-elements',floor=location.pathname.includes('primeiro_andar')?'primeiro':'terreo';
-const css=document.createElement('style');css.textContent='.ifm-dynamic-popup-trigger{position:absolute;z-index:30;transform:translate(-50%,-50%);min-width:28px;min-height:28px;padding:5px 9px;border:2px solid #247a3c;border-radius:8px;background:#d9f1df;color:#164b28;font:700 12px Arial;box-shadow:0 2px 6px #0004;cursor:pointer;max-width:140px;overflow-wrap:anywhere}.ifm-dynamic-popup-overlay{position:fixed;inset:0;z-index:1900;display:none;align-items:center;justify-content:center;padding:16px;background:#0009}.ifm-dynamic-popup-overlay.aberto{display:flex}.ifm-dynamic-popup-window{display:flex;flex-direction:column;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);background:#fff;color:#18221b;border:2px solid #247a3c;border-radius:14px;box-shadow:0 16px 48px #0006;overflow:hidden}.ifm-dynamic-popup-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid #d5ded7;font:700 16px Arial}.ifm-dynamic-popup-close{width:34px;height:34px;border:0;border-radius:8px;background:#edf3ee;font-size:20px}.ifm-dynamic-popup-body{min-height:60px;flex:1;overflow:auto;padding:10px;font:14px/1.45 Arial}.ifm-dynamic-popup-canvas{position:relative;width:100%;height:100%;min-height:120px;background:#fff;border:1px solid #d4ded5}.ifm-dynamic-room{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2px;border:1px solid #333;background:#faf8c0;color:#111;font:600 11px/1.1 Arial;text-align:center;white-space:pre-line}.ifm-dynamic-room.button{background:#cdeccd;border-color:#5aa874;border-radius:4px}.ifm-dynamic-corridor{position:absolute;background:#e7e693}.ifm-dynamic-wall{position:absolute;background:#171717}';document.head.appendChild(css);
-const overlay=document.createElement('div');overlay.className='ifm-dynamic-popup-overlay';overlay.innerHTML='<section class="ifm-dynamic-popup-window" role="dialog" aria-modal="true"><header class="ifm-dynamic-popup-head"><span></span><button type="button" class="ifm-dynamic-popup-close" aria-label="Fechar">×</button></header><div class="ifm-dynamic-popup-body"></div></section>';document.body.appendChild(overlay);
-const win=overlay.querySelector('.ifm-dynamic-popup-window'),title=overlay.querySelector('.ifm-dynamic-popup-head span'),body=overlay.querySelector('.ifm-dynamic-popup-body');
-function close(){overlay.classList.remove('aberto')}overlay.querySelector('button').addEventListener('click',close);overlay.addEventListener('click',e=>{if(e.target===overlay)close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-function data(){try{const v=JSON.parse(localStorage.getItem(KEY)||'{}');return Array.isArray(v.popup)?v.popup:[]}catch(_){return []}}
-function render(){const w=document.querySelector('.mapa-wrapper');if(!w)return;w.querySelectorAll('.ifm-dynamic-popup-trigger').forEach(x=>x.remove());data().filter(p=>p&&p.andar===floor&&Number.isFinite(+p.x)&&Number.isFinite(+p.y)).forEach(p=>{const b=document.createElement('button');b.type='button';b.className='ifm-dynamic-popup-trigger';b.textContent=p.nome||'Pop-up';b.style.left=p.x+'%';b.style.top=p.y+'%';b.addEventListener('click',()=>{title.textContent=p.nome||'Pop-up';let scales={};try{scales=JSON.parse(localStorage.getItem('ifm-admin-popup-scales')||'{}')}catch(_){}const scale=scales[p.id]||{};const sx=Math.min(3,Math.max(.2,Number(scale.scaleX)||1)),sy=Math.min(3,Math.max(.2,Number(scale.scaleY)||1));win.style.width=Math.min(900,Math.max(160,(+p.largura||320)*sx))+'px';win.style.height=Math.min(900,Math.max(140,(+p.altura||320)*sy))+'px';body.innerHTML='';const canvas=document.createElement('div');canvas.className='ifm-dynamic-popup-canvas';body.appendChild(canvas);
-const state=(()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(_){return {}}})();
-(state.corredor||[]).filter(e=>e&&e.popup===p.id&&!e._deleted).forEach(e=>{const d=document.createElement('i');d.className='ifm-dynamic-corridor';d.style.left=e.x+'%';d.style.top=e.y+'%';if(e.direcao==='h'){d.style.width=e.comprimento+'%';d.style.height=(e.espessura||1.2)+'%'}else{d.style.width=(e.espessura||1.2)+'%';d.style.height=e.comprimento+'%'}canvas.appendChild(d)});
-(state.parede||[]).filter(e=>e&&e.popup===p.id&&!e._deleted).forEach(e=>{const d=document.createElement('i');d.className='ifm-dynamic-wall';d.style.left=e.x+'%';d.style.top=e.y+'%';if(e.direcao==='h'){d.style.width=e.comprimento+'%';d.style.height='1px'}else{d.style.width='1px';d.style.height=e.comprimento+'%'}canvas.appendChild(d)});
-let rooms={};try{rooms=JSON.parse(localStorage.getItem('ifm-admin-room-overrides')||'{}')}catch(_){}
-Object.values(rooms).forEach(room=>{const pos=room&&room.posicoes||{};[['popupSq','room'],['popupBtn','button'],['popupPrimeiroSq','room'],['popupPrimeiroBtn','button']].forEach(([cat,kind])=>(pos[cat]||[]).filter(g=>g&&g.popup===p.id).forEach(g=>{const d=document.createElement('div');d.className='ifm-dynamic-room '+kind;d.style.left=g.x+'%';d.style.top=g.y+'%';d.style.width=g.w+'%';d.style.height=g.h+'%';d.textContent=room.nomeBotao||room.nome||'';d.title=room.nome||'';canvas.appendChild(d)}))});
-overlay.classList.add('aberto')});w.appendChild(b)})}
-window.addEventListener('ifm:dynamic-popups-updated',render);window.addEventListener('storage',e=>{if(!e.key||e.key===KEY)render()});window.addEventListener('ifm:remote-update',render);window.addEventListener('pageshow',render);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',render);else render();
+(function () {
+  'use strict';
+  const KEY = 'ifm-admin-map-elements';
+  const ROOM_KEY = 'ifm-admin-room-overrides';
+  const floor = location.pathname.includes('primeiro_andar') ? 'primeiro' : 'terreo';
+  const css = document.createElement('style');
+  css.textContent = `
+    .ifm-dynamic-popup-trigger{position:absolute;z-index:30;transform:translate(-50%,-50%);min-width:28px;min-height:28px;padding:5px 9px;border:2px solid #247a3c;border-radius:8px;background:#d9f1df;color:#164b28;font:700 12px Arial;box-shadow:0 2px 6px #0004;cursor:pointer;max-width:140px;overflow-wrap:anywhere}
+    .ifm-dynamic-popup-overlay{position:fixed;inset:0;z-index:1900;display:none;align-items:center;justify-content:center;padding:16px;background:#0009}
+    .ifm-dynamic-popup-overlay.aberto{display:flex}
+    .ifm-dynamic-popup-window{display:flex;flex-direction:column;max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);background:#fff;color:#18221b;border:2px solid #247a3c;border-radius:14px;box-shadow:0 16px 48px #0006;overflow:hidden}
+    .ifm-dynamic-popup-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-bottom:1px solid #d5ded7;font:700 16px Arial}
+    .ifm-dynamic-popup-close{width:34px;height:34px;border:0;border-radius:8px;background:#edf3ee;font-size:20px;cursor:pointer}
+    .ifm-dynamic-popup-body{min-height:60px;flex:1;overflow:auto;padding:10px;font:14px/1.45 Arial}
+    .ifm-dynamic-popup-canvas{position:relative;width:100%;height:100%;min-height:120px;background:#fff;border:1px solid #d4ded5;overflow:hidden}
+    .ifm-dynamic-room{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2px;border:1px solid #333;background:#faf8c0;color:#111;font:600 11px/1.1 Arial;text-align:center;white-space:pre-line;box-sizing:border-box}
+    .ifm-dynamic-room.button{background:#cdeccd;border-color:#5aa874;border-radius:4px}
+    .ifm-dynamic-corridor{position:absolute;background:#e7e693;pointer-events:none}
+    .ifm-dynamic-wall{position:absolute;background:#171717;pointer-events:none}
+  `;
+  document.head.appendChild(css);
+  const overlay = document.createElement('div');
+  overlay.className = 'ifm-dynamic-popup-overlay';
+  overlay.innerHTML = '<section class="ifm-dynamic-popup-window" role="dialog" aria-modal="true"><header class="ifm-dynamic-popup-head"><span></span><button type="button" class="ifm-dynamic-popup-close" aria-label="Fechar">×</button></header><div class="ifm-dynamic-popup-body"></div></section>';
+  document.body.appendChild(overlay);
+  const win = overlay.querySelector('.ifm-dynamic-popup-window');
+  const title = overlay.querySelector('.ifm-dynamic-popup-head span');
+  const body = overlay.querySelector('.ifm-dynamic-popup-body');
+  const read = key => { try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (_) { return {}; } };
+  const close = () => overlay.classList.remove('aberto');
+  overlay.querySelector('button').addEventListener('click', close);
+  overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+
+  function drawPopup(p) {
+    title.textContent = p.nome || 'Pop-up';
+    const scales = read('ifm-admin-popup-scales');
+    const scale = scales[p.id] || {};
+    const sx = Math.min(3, Math.max(.2, Number(scale.scaleX) || 1));
+    const sy = Math.min(3, Math.max(.2, Number(scale.scaleY) || 1));
+    const width = Math.min(900, Math.max(160, (+p.largura || 320) * sx));
+    const height = Math.min(900, Math.max(140, (+p.altura || 320) * sy));
+    win.style.width = width + 'px';
+    win.style.height = height + 'px';
+    body.replaceChildren();
+    const canvas = document.createElement('div');
+    canvas.className = 'ifm-dynamic-popup-canvas';
+    body.appendChild(canvas);
+    const state = read(KEY);
+    (state.corredor || []).filter(e => e && e.popup === p.id && !e._deleted).forEach(e => {
+      const d = document.createElement('i'); d.className = 'ifm-dynamic-corridor';
+      d.style.left = Number(e.x || 0) + '%'; d.style.top = Number(e.y || 0) + '%';
+      if (e.direcao === 'h') { d.style.width = Number(e.comprimento || 0) + '%'; d.style.height = Number(e.espessura || 1.2) + '%'; }
+      else { d.style.width = Number(e.espessura || 1.2) + '%'; d.style.height = Number(e.comprimento || 0) + '%'; }
+      canvas.appendChild(d);
+    });
+    (state.parede || []).filter(e => e && e.popup === p.id && !e._deleted).forEach(e => {
+      const d = document.createElement('i'); d.className = 'ifm-dynamic-wall';
+      d.style.left = Number(e.x || 0) + '%'; d.style.top = Number(e.y || 0) + '%';
+      if (e.direcao === 'h') d.style.cssText += ';width:' + Number(e.comprimento || 0) + '%;height:1px';
+      else d.style.cssText += ';width:1px;height:' + Number(e.comprimento || 0) + '%';
+      canvas.appendChild(d);
+    });
+    const rooms = read(ROOM_KEY);
+    const categories = ['popupSq','popupBtn','popupPrimeiroSq','popupPrimeiroBtn'];
+    Object.values(rooms).forEach(room => {
+      const positions = room && room.posicoes || {};
+      categories.forEach(cat => (positions[cat] || []).filter(g => g && g.popup === p.id).forEach(g => {
+        const d = document.createElement('div');
+        const isButton = cat.toLowerCase().includes('btn');
+        d.className = 'ifm-dynamic-room' + (isButton ? ' button' : '');
+        d.style.left = Number(g.x || 0) + '%'; d.style.top = Number(g.y || 0) + '%';
+        d.style.width = Number(g.w || 0) + '%'; d.style.height = Number(g.h || 0) + '%';
+        d.textContent = (isButton ? (room.nomeBotao || room.nome || '') : '');
+        d.title = room.nome || '';
+        canvas.appendChild(d);
+      }));
+    });
+    overlay.classList.add('aberto');
+  }
+
+  function mapLayer() {
+    // No térreo, o mapa é o próprio .mapa (não existe .mapa-wrapper).
+    // No 1º andar, as coordenadas usam o wrapper em pé, que gira junto do mapa.
+    return floor === 'primeiro' ? document.querySelector('.mapa-wrapper') : document.querySelector('.mapa');
+  }
+  function render() {
+    const layer = mapLayer();
+    if (!layer) return;
+    if (getComputedStyle(layer).position === 'static') layer.style.position = 'relative';
+    layer.querySelectorAll('.ifm-dynamic-popup-trigger').forEach(el => el.remove());
+    const state = read(KEY);
+    (Array.isArray(state.popup) ? state.popup : []).filter(p => p && !p._deleted && p.andar === floor).forEach(p => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'ifm-dynamic-popup-trigger';
+      b.textContent = p.nome || 'Pop-up';
+      b.style.left = Number(p.x) + '%'; b.style.top = Number(p.y) + '%';
+      b.setAttribute('aria-label', 'Abrir pop-up ' + (p.nome || ''));
+      b.addEventListener('click', () => drawPopup(p));
+      layer.appendChild(b);
+    });
+  }
+  window.addEventListener('ifm:dynamic-popups-updated', render);
+  window.addEventListener('storage', e => { if (!e.key || e.key === KEY || e.key === ROOM_KEY || e.key === 'ifm-admin-popup-scales') render(); });
+  window.addEventListener('ifm:remote-update', render);
+  window.addEventListener('pageshow', render);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', render); else render();
 })();
