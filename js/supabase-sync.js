@@ -147,6 +147,19 @@
     KEYS.forEach(k => localStorage.removeItem(k));
     return true;
   };
+  window.IFM_listSiteHistory = async function (limit) {
+    const c = window.IFM_SUPABASE_CLIENT;
+    if (!c || !window.IFM_AUTH_USER || !['admin', 'editor'].includes(window.IFM_AUTH_ROLE)) {
+      throw new Error('Apenas contas autorizadas podem consultar o histórico.');
+    }
+    const quantidade = Math.max(1, Math.min(100, Number(limit) || 100));
+    const { data, error } = await c.from('site_state_history')
+      .select('id,changed_at,changed_by_email,changed_sections,description')
+      .order('changed_at', { ascending: false })
+      .limit(quantidade);
+    if (error) throw error;
+    return data || [];
+  };
   window.IFM_addAuthorizedEmail = async function (email, role) {
     const c = window.IFM_SUPABASE_CLIENT;
     if (!c || !window.IFM_AUTH_USER || window.IFM_AUTH_ROLE !== 'admin') throw new Error('Apenas administradoras podem autorizar e-mails.');
