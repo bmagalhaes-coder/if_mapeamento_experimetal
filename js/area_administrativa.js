@@ -221,6 +221,7 @@
         <div id="ifm-admin-menu" class="ifm-escolhas">
           <button type="button" id="ifm-edit-existing" class="ifm-escolha"><b>Editar sala existente</b><span>Altere textos, horários e a posição de uma sala já cadastrada.</span></button>
           <button type="button" id="ifm-create-new" class="ifm-escolha"><b>Criar uma nova sala</b><span>Cadastre uma sala que ainda não existe no mapa.</span></button>
+          <button type="button" id="ifm-create-popup" class="ifm-escolha"><b>Criar pop-up</b><span>Crie uma janela independente de imagens no térreo ou no 1º andar.</span></button>
           <button type="button" id="ifm-resize-popups" class="ifm-escolha"><b>Redimensionar pop-ups</b><span>Ajuste a largura e a altura de cada janela.</span></button>
           <button type="button" id="ifm-edit-corridor" class="ifm-escolha"><b>Editar corredores</b><span>Altere corredores já cadastrados no mapa.</span></button>
           <button type="button" id="ifm-create-corridor" class="ifm-escolha"><b>Criar corredor</b><span>Adicione um corredor ao mapa.</span></button>
@@ -231,6 +232,28 @@
           <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão administrativa neste dispositivo.</span></button>
         </div>
 
+        <div id="ifm-popup-create-screen" class="ifm-oculto">
+          <p class="ifm-dica">O pop-up será desenhado diretamente no mapa, sem depender de imagens. A posição define onde ficará o botão que abre a janela.</p>
+          <form id="ifm-popup-create-form">
+            <label class="ifm-campo"><span>Nome do pop-up</span><input id="ifm-new-popup-name" type="text" maxlength="70" required placeholder="Ex.: Laboratório novo"></label>
+            <div class="ifm-grade" style="margin-top:12px">
+              <label class="ifm-campo"><span>Andar</span><select id="ifm-new-popup-floor"><option value="terreo">Térreo</option><option value="primeiro">1º andar</option></select></label>
+              <label class="ifm-campo"><span>Formato</span><select id="ifm-new-popup-shape"><option value="quadrado">Quadrado</option><option value="horizontal">Retângulo horizontal</option><option value="vertical">Retângulo vertical</option><option value="personalizado">Dimensões personalizadas</option></select></label>
+            </div>
+            <div class="ifm-grade" style="margin-top:12px">
+              <label class="ifm-campo"><span>Largura (px)</span><input id="ifm-new-popup-width" type="number" min="160" max="900" value="320" required></label>
+              <label class="ifm-campo"><span>Altura (px)</span><input id="ifm-new-popup-height" type="number" min="140" max="900" value="320" required></label>
+            </div>
+            <p class="ifm-dica">Posição do botão de abertura no mapa (em porcentagem).</p>
+            <div class="ifm-grade">
+              <label class="ifm-campo"><span>Posição horizontal (%)</span><input id="ifm-new-popup-x" type="number" min="0" max="100" value="50" required></label>
+              <label class="ifm-campo"><span>Posição vertical (%)</span><input id="ifm-new-popup-y" type="number" min="0" max="100" value="50" required></label>
+            </div>
+            <div class="ifm-preview-ancora"><div id="ifm-new-popup-preview" class="ifm-popup-preview-mapa">Prévia do pop-up</div></div>
+            <div id="ifm-new-popup-message" class="ifm-oculto" role="status"></div>
+            <div class="ifm-popup-acoes"><button type="submit" class="ifm-btn ifm-verde">Criar pop-up</button><button type="button" id="ifm-new-popup-cancel" class="ifm-btn ifm-neutro">Cancelar</button></div>
+          </form>
+        </div>
         <div id="ifm-admin-search" class="ifm-oculto">
           <div class="ifm-busca-linha">
             <label class="ifm-campo" style="flex:1 1 220px"><span>Nome da sala</span><input id="ifm-room-search" type="search" placeholder="Digite o nome ou o bloco…" autocomplete="off"></label>
@@ -608,7 +631,7 @@
   let ultimoFoco = null, overflowAnterior = '', telaAtual = 'ifm-admin-menu';
   function mostrar(tela) {
     const ee = $('ifm-element-editor'); if (ee) ee.classList.add('ifm-oculto');
-    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form', 'ifm-popup-resize', 'ifm-users-screen', 'ifm-factory-screen'].forEach(id => $(id).classList.add('ifm-oculto'));
+    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form', 'ifm-popup-resize', 'ifm-popup-create-screen', 'ifm-users-screen', 'ifm-factory-screen'].forEach(id => $(id).classList.add('ifm-oculto'));
     $(tela).classList.remove('ifm-oculto');
     $('ifm-admin-rodape').classList.toggle('ifm-oculto', tela !== 'ifm-admin-form');
     mensagem('');
@@ -616,6 +639,7 @@
     if (tela === 'ifm-admin-menu') { t.textContent = 'Área administrativa'; sub.textContent = 'O que você quer fazer?'; }
     else if (tela === 'ifm-admin-search') { t.textContent = 'Editar sala existente'; sub.textContent = 'Escolha a sala que será editada.'; }
     else if (tela === 'ifm-popup-resize') { t.textContent = 'Ajustar pop-ups'; sub.textContent = 'Defina a largura e a altura de cada janela.'; }
+    else if (tela === 'ifm-popup-create-screen') { t.textContent = 'Criar pop-up'; sub.textContent = 'Configure uma janela independente de imagens.'; }
     else if (tela === 'ifm-users-screen') { t.textContent = 'Gerenciar e-mails'; sub.textContent = 'Controle quem pode acessar a área administrativa.'; }
     else if (tela === 'ifm-factory-screen') { t.textContent = 'Restaurar configurações de fábrica'; sub.textContent = 'Revise os efeitos e confirme o retorno à base IFMA 2025.'; }
     else { t.textContent = modo === 'edit' ? 'Editar sala: ' + (sala ? sala.nome : '') : 'Criar uma nova sala'; sub.textContent = modo === 'edit' ? 'As alterações só valem depois de salvar.' : 'Preencha os dados da nova sala.'; }
@@ -726,6 +750,45 @@
       mensagemUsuarios('E-mail autorizado. A pessoa deve entrar usando exatamente essa conta Google.');
       await carregarUsuariosTela();
     } catch (err) { mensagemUsuarios('Não foi possível autorizar: ' + err.message, true); }
+  });
+
+  // Criação de pop-ups nativos: os dados ficam na mesma chave compartilhada do mapa.
+  const popupShape = $('ifm-new-popup-shape');
+  function atualizarPreviaNovoPopup() {
+    const w = Math.max(160, Math.min(900, Number($('ifm-new-popup-width').value) || 320));
+    const h = Math.max(140, Math.min(900, Number($('ifm-new-popup-height').value) || 320));
+    const p = $('ifm-new-popup-preview');
+    p.style.width = Math.min(220, w) + 'px'; p.style.height = Math.min(140, h) + 'px';
+  }
+  popupShape.addEventListener('change', () => {
+    const presets = { quadrado:[320,320], horizontal:[440,250], vertical:[250,420] };
+    if (presets[popupShape.value]) { $('ifm-new-popup-width').value = presets[popupShape.value][0]; $('ifm-new-popup-height').value = presets[popupShape.value][1]; }
+    atualizarPreviaNovoPopup();
+  });
+  ['ifm-new-popup-width','ifm-new-popup-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaNovoPopup));
+  $('ifm-create-popup').addEventListener('click', () => {
+    $('ifm-popup-create-form').reset(); $('ifm-new-popup-width').value = 320; $('ifm-new-popup-height').value = 320;
+    $('ifm-new-popup-floor').value = location.pathname.includes('primeiro_andar') ? 'primeiro' : 'terreo';
+    $('ifm-new-popup-message').textContent = ''; $('ifm-new-popup-message').classList.add('ifm-oculto');
+    atualizarPreviaNovoPopup(); mostrar('ifm-popup-create-screen');
+  });
+  $('ifm-new-popup-cancel').addEventListener('click', () => mostrar('ifm-admin-menu'));
+  $('ifm-popup-create-form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!['admin','editor'].includes(window.IFM_AUTH_ROLE)) { $('ifm-new-popup-message').textContent = 'Sua conta não tem permissão para criar pop-ups.'; $('ifm-new-popup-message').classList.remove('ifm-oculto'); return; }
+    const nome = $('ifm-new-popup-name').value.trim();
+    const w = Number($('ifm-new-popup-width').value), h = Number($('ifm-new-popup-height').value);
+    const x = Number($('ifm-new-popup-x').value), y = Number($('ifm-new-popup-y').value);
+    if (!nome || !Number.isFinite(w) || !Number.isFinite(h) || w < 160 || w > 900 || h < 140 || h > 900 || x < 0 || x > 100 || y < 0 || y > 100) {
+      $('ifm-new-popup-message').textContent = 'Confira o nome, as dimensões e as posições informadas.'; $('ifm-new-popup-message').classList.remove('ifm-oculto'); return;
+    }
+    const all = lerElementosSalvos();
+    const id = 'ifm-popup-' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
+    all.popup.push({ id, nome, andar: $('ifm-new-popup-floor').value, formato: popupShape.value, largura:w, altura:h, x, y });
+    localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(all));
+    window.dispatchEvent(new CustomEvent('ifm:dynamic-popups-updated'));
+    $('ifm-new-popup-message').textContent = 'Pop-up criado. Ele já aparece no mapa e será sincronizado com os demais dispositivos.';
+    $('ifm-new-popup-message').classList.remove('ifm-oculto');
   });
 
   // Ajuste proporcional por pop-up: largura e altura ficam no estado
@@ -867,10 +930,10 @@
   function lerElementosSalvos() {
     try {
       const p = JSON.parse(localStorage.getItem(ELEMENTOS_CHAVE) || '{}') || {};
-      return { corredor: Array.isArray(p.corredor) ? p.corredor : [], parede: Array.isArray(p.parede) ? p.parede : [] };
-    } catch (_) { return { corredor: [], parede: [] }; }   // armazenamento corrompido: não impede abrir o editor
+      return { corredor: Array.isArray(p.corredor) ? p.corredor : [], parede: Array.isArray(p.parede) ? p.parede : [], popup: Array.isArray(p.popup) ? p.popup : [] };
+    } catch (_) { return { corredor: [], parede: [], popup: [] }; }   // armazenamento corrompido: não impede abrir o editor
   }
-  function gravarElementosSalvos(todos) { localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(todos)); }
+  function gravarElementosSalvos(todos) { const atual = lerElementosSalvos(); localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify({ ...todos, popup: Array.isArray(todos.popup) ? todos.popup : atual.popup })); }
   const novoIdElemento = tipo => 'ifm-' + tipo + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
 
   // Elementos dos arquivos-fonte + alterações locais.
