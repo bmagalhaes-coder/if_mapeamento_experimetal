@@ -53,11 +53,16 @@
   #ifm-auth-box .ifm-auth-primary:hover{background:#17602d}
   #ifm-auth-box .ifm-auth-secondary{width:100%;margin-top:10px;min-height:42px;border:1px solid #d4ded5;border-radius:12px;background:#fff;color:#425147;font-weight:650;cursor:pointer}
   #ifm-auth-box .ifm-auth-foot{margin:18px 0 0;color:#6c786e;font-size:11.5px;line-height:1.45;text-align:center}
+  body.modo-escuro #ifm-auth-box .ifm-auth-card{background:linear-gradient(145deg,#202820 0%,#18221b 100%);border-color:#405044;color:#f0f4f0}
+  body.modo-escuro #ifm-auth-box h2{color:#f0f4f0}
+  body.modo-escuro #ifm-auth-box .ifm-auth-description,body.modo-escuro #ifm-auth-box .ifm-auth-foot{color:#b5c0b7}
+  body.modo-escuro #ifm-auth-box .ifm-auth-secondary{background:#242c25;border-color:#526255;color:#e8eee8}
   #ifm-admin-panel .ifm-acesso-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--linha);border-radius:10px;background:var(--papel)}
   #ifm-admin-panel .ifm-acesso-email{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650}
   #ifm-admin-panel .ifm-acesso-lista{display:grid;gap:8px;margin:0;padding:0;list-style:none}
   #ifm-admin-panel .ifm-tela-aviso{padding:12px 14px;border:1px solid var(--linha);border-radius:10px;background:var(--superficie);color:var(--texto);font-size:13px;line-height:1.5}
   #ifm-admin-panel .ifm-tela-aviso.atencao{border-color:#b68a35;background:var(--aviso);color:var(--aviso-texto)}
+  #ifm-admin-panel .ifm-tela-aviso.erro{border-color:var(--perigo);background:var(--perigo-claro);color:var(--texto)}
   #ifm-admin-panel .ifm-popup-preview-mapa{width:190px;height:116px;border:2px solid var(--verde);border-radius:8px;background:linear-gradient(135deg,var(--verde-claro),var(--papel));display:flex;align-items:center;justify-content:center;color:var(--texto);font-size:12px;font-weight:700;transform-origin:center;transition:transform .12s}
   #ifm-admin-panel .ifm-popup-dimensoes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   #ifm-admin-panel .ifm-popup-dimensoes input{margin-top:8px}
@@ -778,16 +783,24 @@
     mensagem('Tamanho padrão restaurado para este pop-up.', 'ok');
   });
 
+  function mensagemFabrica(texto, erro) {
+    const el = $('ifm-factory-message');
+    el.textContent = texto || '';
+    el.classList.toggle('ifm-oculto', !texto);
+    el.classList.toggle('erro', !!erro);
+    el.setAttribute('role', erro ? 'alert' : 'status');
+  }
   $('ifm-factory-reset').addEventListener('click', () => {
     if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradores podem restaurar as configurações de fábrica.', 'erro'); return; }
     $('ifm-factory-ack').checked = false;
     $('ifm-factory-phrase').value = '';
+    mensagemFabrica('');
     mostrar('ifm-factory-screen');
   });
   $('ifm-factory-confirm').addEventListener('click', async () => {
     if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradores podem restaurar as configurações de fábrica.', 'erro'); return; }
     if (!$('ifm-factory-ack').checked || $('ifm-factory-phrase').value.trim() !== 'IFMA 2025') {
-      mensagem('Marque a confirmação e digite exatamente IFMA 2025.', 'erro');
+      mensagemFabrica('Marque a confirmação e digite exatamente IFMA 2025.', true);
       return;
     }
     if (!window.confirm('Última confirmação: todas as alterações administrativas compartilhadas serão descartadas para todos os dispositivos. Deseja continuar?')) return;
@@ -800,7 +813,7 @@
       window.alert('Configurações-base do IFMA 2025 restauradas. O site será recarregado.');
       location.reload();
     } catch (e) {
-      mensagem('Não foi possível restaurar: ' + e.message, 'erro');
+      mensagemFabrica('Não foi possível restaurar: ' + e.message, true);
       b.disabled = false; b.textContent = 'Confirmar restauração';
     }
   });
