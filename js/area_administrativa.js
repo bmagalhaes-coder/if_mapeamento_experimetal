@@ -71,6 +71,12 @@
   #ifm-admin-panel .ifm-tag-primeiro{background:rgba(11,107,203,.13);color:var(--foco);border-color:rgba(11,107,203,.35)}
   #ifm-admin-panel .ifm-tag-recorte{background:var(--aviso);color:var(--aviso-texto);border-color:rgba(160,120,0,.4)}
   #ifm-admin-panel .ifm-vazio{padding:22px 10px;text-align:center;color:var(--suave);font-size:14px}
+  #ifm-admin-panel .ifm-preview-ancora{height:190px;border:1px dashed var(--linha);border-radius:12px;background:var(--superficie);display:flex;align-items:center;justify-content:center;overflow:hidden;margin:12px 0}
+  #ifm-admin-panel .ifm-preview-area{width:220px;height:140px;display:flex;align-items:center;justify-content:center;position:relative}
+  #ifm-admin-panel .ifm-preview-mapa{width:180px;height:112px;border:2px solid var(--verde);border-radius:7px;background:linear-gradient(135deg,var(--verde-claro),var(--papel));display:flex;align-items:center;justify-content:center;color:var(--texto);font-size:12px;font-weight:700;transform-origin:center center;transition:transform .12s}
+  #ifm-admin-panel .ifm-preview-ponto{position:absolute;width:10px;height:10px;border-radius:50%;background:var(--perigo);border:2px solid var(--papel);z-index:2;transform:translate(-50%,-50%)}
+  #ifm-admin-panel .ifm-popup-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
 
   #ifm-admin-panel fieldset.ifm-bloco{min-width:0;margin:0 0 16px;padding:14px 14px 16px;border:1px solid var(--linha);border-radius:12px;background:var(--papel)}
   #ifm-admin-panel fieldset.ifm-bloco>legend{padding:0 8px;font-size:15px;font-weight:700;color:var(--texto)}
@@ -191,6 +197,7 @@
           <button type="button" id="ifm-create-corridor" class="ifm-escolha"><b>Criar corredor</b><span>Adicione um corredor ao mapa.</span></button>
           <button type="button" id="ifm-edit-wall" class="ifm-escolha"><b>Editar paredes</b><span>Altere paredes já cadastradas no mapa.</span></button>
           <button type="button" id="ifm-create-wall" class="ifm-escolha"><b>Criar parede</b><span>Adicione uma parede ao mapa.</span></button>
+          <button type="button" id="ifm-resize-popups" class="ifm-escolha"><b>Redimensionar pop-ups</b><span>Ajuste o tamanho dos recortes e escolha o ponto que deve permanecer fixo.</span></button>
           <button type="button" id="ifm-manage-users" class="ifm-escolha"><b>Gerenciar e-mails autorizados</b><span>Disponível apenas para administradoras.</span></button>
           <button type="button" id="ifm-factory-reset" class="ifm-escolha" style="border-color:#b3261e"><b>Voltar às configurações de fábrica — IFMA 2025</b><span>Descarta todas as alterações administrativas compartilhadas e restaura a configuração original dos arquivos do projeto.</span></button>
           <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão administrativa neste dispositivo.</span></button>
@@ -243,6 +250,59 @@
             <div id="ifm-geo"></div>
           </fieldset>
         </form>
+
+        <section id="ifm-popup-resize" class="ifm-oculto" aria-label="Redimensionar pop-ups">
+          <p class="ifm-dica">O ajuste é aplicado ao recorte inteiro: imagem, botões e elementos internos mantêm suas posições relativas.</p>
+          <fieldset class="ifm-bloco">
+            <legend>Pop-up</legend>
+            <label class="ifm-campo"><span>Escolha o recorte</span>
+              <select id="ifm-popup-scale-target">
+                <option value="imagens/biblioteca.png">Biblioteca</option>
+                <option value="imagens/cantina.png">Cantina</option>
+                <option value="imagens/cineteatro.png">Cine Teatro</option>
+                <option value="imagens/blocoAeB.png">Bloco A e B</option>
+                <option value="imagens/blocoCeD.png">Bloco C e D</option>
+                <option value="imagens/refeitorio.png">Refeitório</option>
+                <option value="imagens/quadra.png">Quadra e piscina</option>
+                <option value="imagens/hall.png">Hall</option>
+              </select>
+            </label>
+          </fieldset>
+          <fieldset class="ifm-bloco">
+            <legend>Tamanho proporcional</legend>
+            <label class="ifm-campo"><span>Escala: <strong id="ifm-popup-scale-value">100%</strong></span>
+              <input id="ifm-popup-scale-range" type="range" min="0.65" max="1.4" step="0.05" value="1">
+            </label>
+            <p class="ifm-dica">100% mantém o tamanho atual. Valores menores reduzem o recorte; valores maiores ampliam.</p>
+          </fieldset>
+          <fieldset class="ifm-bloco">
+            <legend>Ponto que permanece fixo</legend>
+            <label class="ifm-campo"><span>Alinhamento durante a redução/ampliação</span>
+              <select id="ifm-popup-scale-anchor">
+                <option value="center center">Centro</option>
+                <option value="left top">Canto superior esquerdo</option>
+                <option value="center top">Lado superior</option>
+                <option value="right top">Canto superior direito</option>
+                <option value="right center">Lado direito</option>
+                <option value="right bottom">Canto inferior direito</option>
+                <option value="center bottom">Lado inferior</option>
+                <option value="left bottom">Canto inferior esquerdo</option>
+                <option value="left center">Lado esquerdo</option>
+              </select>
+            </label>
+            <div class="ifm-preview-ancora" aria-label="Prévia ilustrativa do ponto de ancoragem">
+              <div class="ifm-preview-area">
+                <span id="ifm-popup-preview-point" class="ifm-preview-ponto"></span>
+                <div id="ifm-popup-preview-map" class="ifm-preview-mapa">Prévia do mapa</div>
+              </div>
+            </div>
+            <p class="ifm-dica">O ponto vermelho representa a referência fixa. A prévia é ilustrativa; a alteração real será aplicada ao pop-up escolhido.</p>
+          </fieldset>
+          <div class="ifm-popup-acoes">
+            <button type="button" id="ifm-popup-scale-save" class="ifm-btn ifm-verde">Salvar configuração</button>
+            <button type="button" id="ifm-popup-scale-reset" class="ifm-btn ifm-neutro">Restaurar padrão deste pop-up</button>
+          </div>
+        </section>
       </div>
 
       <footer class="ifm-rodape ifm-oculto" id="ifm-admin-rodape">
