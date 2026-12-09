@@ -50,11 +50,12 @@
     const finalY = Math.min(sy, maxHeight / height);
     win.style.width = width + 'px';
     win.style.height = height + 'px';
-    win.style.transform = 'scale(' + finalX + ',' + finalY + ')';
-    win.style.transformOrigin = anchor;
+    win.style.transform = 'none';
     body.replaceChildren();
     const canvas = document.createElement('div');
     canvas.className = 'ifm-dynamic-popup-canvas';
+    canvas.style.transform = 'scale(' + finalX + ',' + finalY + ')';
+    canvas.style.transformOrigin = anchor;
     body.appendChild(canvas);
     const state = read(KEY);
     (state.corredor || []).filter(e => e && e.popup === p.id && !e._deleted).forEach(e => {
