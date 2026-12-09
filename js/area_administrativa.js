@@ -1448,6 +1448,20 @@
         if (o && o.cor !== 'escura' && !fora(o, cfg.excluirSalas)) ctx.salas.push(o);
       });
       ctx.botoes = ((D.botoesDosPopups || {})[cfg.popup] || []).filter(o => o && !fora(o, cfg.excluirBotoes));
+      // Também inclui elementos adicionados pelo painel (inclusive em pop-ups
+      // recém-criados), para a miniatura refletir o conteúdo real da janela.
+      const categoriasPopup = ['popupSq','popupBtn','popupPrimeiroSq','popupPrimeiroBtn'];
+      let overrides = {};
+      try { overrides = JSON.parse(localStorage.getItem('ifm-admin-room-overrides') || '{}') || {}; } catch (_) {}
+      Object.values(overrides).forEach(room => {
+        const pos = room && room.posicoes || {};
+        categoriasPopup.forEach(cat => (pos[cat] || []).forEach(g => {
+          if (!g || g.popup !== cfg.popup) return;
+          const obj = {x:g.x,y:g.y,w:g.w,h:g.h,nome:room.nomeBotao || room.nome || '',cor:'clara'};
+          if (cat.toLowerCase().includes('btn')) ctx.botoes.push(obj);
+          else if (!fora(obj, cfg.excluirSalas)) ctx.salas.push(obj);
+        }));
+      });
     } else {
       ((cfg.andar === 'primeiro' ? D.salasPrimeiroAndar : D.salasTerreo) || []).forEach(o => {
         if (o && o.cor !== 'escura' && !fora(o, cfg.excluirSalas)) ctx.salas.push(o);
