@@ -31,7 +31,7 @@ begin
        or jsonb_typeof(p->'y')<>'number' or (p->>'y')::numeric not between 0 and 100)
     or (p_state ? 'ifm-admin-popup-scales' and jsonb_typeof(p_state->'ifm-admin-popup-scales')<>'object')
     or exists(select 1 from jsonb_each(coalesce(p_state->'ifm-admin-popup-scales','{}'::jsonb)) item(key,value)
-      where item.key not in ('imagens/biblioteca.png','imagens/cantina.png','imagens/cineteatro.png','imagens/blocoAeB.png','imagens/blocoCeD.png','imagens/refeitorio.png','imagens/quadra.png','imagens/hall.png')
+      where (item.key not in ('imagens/biblioteca.png','imagens/cantina.png','imagens/cineteatro.png','imagens/blocoAeB.png','imagens/blocoCeD.png','imagens/refeitorio.png','imagens/quadra.png','imagens/hall.png') and not exists (select 1 from jsonb_array_elements(coalesce(p_state->'ifm-admin-map-elements'->'popup','[]'::jsonb)) dynamic_popup where dynamic_popup->>'id'=item.key))
        or jsonb_typeof(item.value)<>'object'
        or not (
         ((item.value ?& array['scale','anchor']) and (item.value-array['scale','anchor'])='{}'::jsonb
