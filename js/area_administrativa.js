@@ -71,6 +71,7 @@
   #ifm-admin-panel .ifm-tag-primeiro{background:rgba(11,107,203,.13);color:var(--foco);border-color:rgba(11,107,203,.35)}
   #ifm-admin-panel .ifm-tag-recorte{background:var(--aviso);color:var(--aviso-texto);border-color:rgba(160,120,0,.4)}
   #ifm-admin-panel .ifm-vazio{padding:22px 10px;text-align:center;color:var(--suave);font-size:14px}
+  #ifm-admin-panel input[type=range]{width:100%;accent-color:var(--verde)}
   #ifm-admin-panel .ifm-preview-ancora{height:190px;border:1px dashed var(--linha);border-radius:12px;background:var(--superficie);display:flex;align-items:center;justify-content:center;overflow:hidden;margin:12px 0}
   #ifm-admin-panel .ifm-preview-area{width:220px;height:140px;display:flex;align-items:center;justify-content:center;position:relative}
   #ifm-admin-panel .ifm-preview-mapa{width:180px;height:112px;border:2px solid var(--verde);border-radius:7px;background:linear-gradient(135deg,var(--verde-claro),var(--papel));display:flex;align-items:center;justify-content:center;color:var(--texto);font-size:12px;font-weight:700;transform-origin:center center;transition:transform .12s}
@@ -199,7 +200,7 @@
           <button type="button" id="ifm-create-wall" class="ifm-escolha"><b>Criar parede</b><span>Adicione uma parede ao mapa.</span></button>
           <button type="button" id="ifm-resize-popups" class="ifm-escolha"><b>Redimensionar pop-ups</b><span>Ajuste o tamanho dos recortes e escolha o ponto que deve permanecer fixo.</span></button>
           <button type="button" id="ifm-manage-users" class="ifm-escolha"><b>Gerenciar e-mails autorizados</b><span>Disponível apenas para administradoras.</span></button>
-          <button type="button" id="ifm-factory-reset" class="ifm-escolha" style="border-color:#b3261e"><b>Voltar às configurações de fábrica — IFMA 2025</b><span>Descarta todas as alterações administrativas compartilhadas e restaura a configuração original dos arquivos do projeto.</span></button>
+          <button type="button" id="ifm-factory-reset" class="ifm-escolha" style="border-color:#b3261e"><b>Voltar às configurações de fábrica — IFMA 2025</b><span>Descarta todas as alterações administrativas compartilhadas, inclusive redimensionamentos dos pop-ups, e restaura a configuração original dos arquivos do projeto.</span></button>
           <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão administrativa neste dispositivo.</span></button>
         </div>
 
@@ -708,7 +709,7 @@
 
   $('ifm-factory-reset').addEventListener('click', async () => {
     if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradoras podem restaurar as configurações de fábrica.', 'erro'); return; }
-    const texto = 'RETROCESSO PARA AS CONFIGURAÇÕES DE FÁBRICA — IFMA 2025\n\nEsta ação remove TODAS as alterações administrativas compartilhadas: renomeações, salas adicionadas/editadas, posições, corredores e paredes. O site voltará aos dados originais que acompanham esta versão do IF Mapeamento, referentes ao mapeamento do IFMA em 2025.\n\nRISCOS: alterações legítimas feitas depois de 2025 serão perdidas para todos os usuários; a restauração pode desfazer correções importantes e não deve ser usada como simples teste.\n\nUse somente se os dados tiverem sido corrompidos, houver alterações muito erradas ou inconsistentes, ou se a equipe decidir formalmente recomeçar a partir da versão-base de 2025. Se possível, registre antes as mudanças que precisam ser refeitas.\n\nDeseja continuar?';
+    const texto = 'RETROCESSO PARA AS CONFIGURAÇÕES DE FÁBRICA — IFMA 2025\n\nEsta ação remove TODAS as alterações administrativas compartilhadas: renomeações, salas adicionadas/editadas, posições, corredores, paredes e ajustes de tamanho/alinhamento dos pop-ups. O site voltará aos dados originais que acompanham esta versão do IF Mapeamento, referentes ao mapeamento do IFMA em 2025.\n\nRISCOS: alterações legítimas feitas depois de 2025 serão perdidas para todos os usuários; a restauração pode desfazer correções importantes e não deve ser usada como simples teste.\n\nUse somente se os dados tiverem sido corrompidos, houver alterações muito erradas ou inconsistentes, ou se a equipe decidir formalmente recomeçar a partir da versão-base de 2025. Se possível, registre antes as mudanças que precisam ser refeitas.\n\nDeseja continuar?';
     if (!window.confirm(texto)) return;
     const confirmacao = window.prompt('Para confirmar o retrocesso, digite exatamente: IFMA 2025');
     if (confirmacao !== 'IFMA 2025') { mensagem('Restauração cancelada. A confirmação não correspondeu.', ''); return; }
