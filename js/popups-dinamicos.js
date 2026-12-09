@@ -38,10 +38,20 @@
     const scale = scales[p.id] || {};
     const sx = Math.min(3, Math.max(.2, Number(scale.scaleX) || 1));
     const sy = Math.min(3, Math.max(.2, Number(scale.scaleY) || 1));
-    const width = Math.min(900, Math.max(160, (+p.largura || 320) * sx));
-    const height = Math.min(900, Math.max(140, (+p.altura || 320) * sy));
+    const anchors = ['left top','center top','right top','left center','center center','right center','left bottom','center bottom','right bottom'];
+    const anchor = anchors.includes(scale.anchor) ? scale.anchor : 'center center';
+    // Mantém a caixa-base e transforma a janela inteira. Assim o ponto de
+    // ancoragem escolhido continua fixo quando a janela é reduzida.
+    const maxWidth = Math.max(160, window.innerWidth - 32);
+    const maxHeight = Math.max(140, window.innerHeight - 32);
+    const width = Math.min(900, Math.max(160, +p.largura || 320), maxWidth);
+    const height = Math.min(900, Math.max(140, +p.altura || 320), maxHeight);
+    const finalX = Math.min(sx, maxWidth / width);
+    const finalY = Math.min(sy, maxHeight / height);
     win.style.width = width + 'px';
     win.style.height = height + 'px';
+    win.style.transform = 'scale(' + finalX + ',' + finalY + ')';
+    win.style.transformOrigin = anchor;
     body.replaceChildren();
     const canvas = document.createElement('div');
     canvas.className = 'ifm-dynamic-popup-canvas';
