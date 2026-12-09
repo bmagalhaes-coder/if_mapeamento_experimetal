@@ -177,72 +177,38 @@ números, tratar hífen como espaço, etc.), atualize `normalizar()` e
 
 ## 4. Cuidados ao renomear salas
 
-> **Atalho:** na maioria dos casos, não precisa mexer em arquivo nenhum — a
-> área administrativa (seção 8) renomeia a sala em todos os lugares de uma vez.
-> Mas ela só grava no navegador de quem editou; para o site publicado mudar para
-> todo mundo, ainda é preciso editar os arquivos como descrito abaixo.
+A área administrativa permite renomear salas sem editar manualmente todos os arquivos do mapa. Ao salvar, os dados do override são sincronizados pelo Supabase e o site mantém um identificador interno estável (`_id`) para reconhecer que a sala continua sendo a mesma, mesmo quando a chave/nome muda.
 
-O projeto não usa banco de dados nem um arquivo único de configuração
-por sala. Os dados de cada sala estão espalhados em vários arquivos JS,
-cada um com uma finalidade diferente (texto de busca, posição no mapa,
-rótulo do botão verde...). Na prática, isso quer dizer que **renomear
-uma sala precisa ser feito em mais de um lugar** — esquecer um deles
-deixa uma parte do site dessincronizada da outra.
+**Uma renomeação não é uma exclusão.** O histórico deve registrar o nome anterior → nome novo e não deve oferecer “Recuperar sala” para essa operação. A exclusão real remove a sala do conjunto de overrides e gera um snapshot recuperável, disponível enquanto o evento estiver entre as 100 atualizações mais recentes.
 
-O nome de uma sala (ex. `"Biblioteca"`) é repetido, como texto igual,
-em até 3 lugares:
+Para alterar os dados-base do projeto (os arquivos originais que definem as salas antes de qualquer override), ainda é necessário editar todos os pontos correspondentes:
+1. `js/pesquisa.js`: array `salas` e objeto `dadosSalas`.
+2. Arquivo de quadradinhos: `js/quadradinhos_primeiro_andar.js` para o 1º andar; `js/quadradinhos_terreo.js` e `js/quadradinhos_recortes_terreo.js` para salas do térreo.
+3. Arquivo de botões verdes: `js/botoes_verdes_primeiro_andar.js` ou `js/botoes_verdes_recortes_terreo.js`.
 
-1. **`js/pesquisa.js`** — no array `salas` (faz a sala aparecer na
-   busca) e como chave do objeto `dadosSalas` (local, horário,
-   descrição, equipamentos).
-2. Campo `nome` do quadradinho daquela sala (é o que permite
-   destacá-la ao buscar), em um destes arquivos, dependendo de onde a
-   sala fica:
-   - **`js/quadradinhos_primeiro_andar.js`**, se for sala do 1º andar;
-   - **`js/quadradinhos_terreo.js`** e **também**
-     **`js/quadradinhos_recortes_terreo.js`**, se for sala do térreo
-     (as duas, porque uma é o quadradinho do mapa principal e a outra
-     é o quadradinho dela dentro do pop-up de recorte — ver seção 1).
-3. **`js/botoes_verdes_recortes_terreo.js`** ou
-   **`js/botoes_verdes_primeiro_andar.js`** — campo `nome` do botão
-   verde visível daquela sala.
-
-O `js/acessibilidade_sr_only.js` fica de fora dessa lista: ele não
-guarda nome de sala em lugar nenhum, só lê os nomes direto dos arquivos
-do item 3 para montar um dicionário "nome abreviado → nome completo".
-Ou seja, renomeando a sala nos arquivos do item 3, o leitor de tela já
-passa a ler certo, sem precisar tocar nesse arquivo. A única coisa fixa
-nele são os rótulos dos **blocos** do térreo (ex. `"Ampliar bloco da
-Biblioteca"`), que identificam o bloco clicável — não uma sala — então
-não precisam bater com nenhum nome de sala.
-
-**Se for renomear uma sala**, busque o nome antigo (`Ctrl+Shift+F`) nos
-arquivos dos itens 1 a 3 e troque em todos os lugares onde aparecer.
-Esquecer um lugar dá um sintoma bem específico: a busca encontra a sala
-normalmente, mas o destaque no mapa não funciona — porque o nome usado
-pela busca deixou de ser idêntico (mesmos acentos, maiúsculas etc.) ao
-nome usado no quadradinho do mapa.
+Use o mesmo nome em todos os pontos. O leitor de tela obtém os nomes dos botões verdes; por isso, ao alterar o nome-base no código, confira também o rótulo que será lido. Para mudanças administrativas normais, prefira o editor: ele mantém a sincronização e registra a alteração no histórico.
 
 ---
 
 ## 5. Fluxo típico de manutenção
 
-**Testar uma mudança sem mexer no código**
-→ área administrativa (seção 8). Serve para ver como ficaria; para publicar, passe a mudança para os arquivos.
+**Editar nome, local, descrição, equipamentos ou horários de uma sala**
+→ área administrativa → **Editar sala existente**. O Supabase sincroniza a alteração entre os dispositivos autorizados.
 
-**Mudar o texto/horário/descrição de uma sala que já existe**
-→ só `js/pesquisa.js`, dentro do objeto `dadosSalas`.
+**Adicionar uma sala que ainda não existe**
+→ área administrativa → **Criar uma nova sala**. Informe os dados e posicione os quadradinhos/botões no mapa; depois recarregue a página para redesenhar os elementos.
 
-**Adicionar uma sala nova**
-→ 1) adicionar o nome no array `salas` e um bloco em `dadosSalas`,
-ambos em `pesquisa.js`; 2) adicionar o quadradinho (posição) em
-`quadradinhos_primeiro_andar.js` (1º andar) ou em
-`quadradinhos_terreo.js` **e também** em
-`quadradinhos_recortes_terreo.js` (térreo — as duas, ver seção 4);
-3) se quiser um botão verde visível, adicionar em
-`botoes_verdes_primeiro_andar.js` (1º andar) ou em
-`botoes_verdes_recortes_terreo.js` (térreo).
-Use exatamente o mesmo texto de nome em todos os lugares (ver seção 4).
+**Criar uma janela independente no mapa**
+→ área administrativa → **Criar pop-up**. Escolha o andar, formato, dimensões e posição do botão que abrirá a janela. A prévia mostra tanto o tamanho da janela quanto a posição do botão no mapa.
+
+**Ajustar uma janela existente**
+→ área administrativa → **Redimensionar pop-ups**. Selecione o pop-up, ajuste largura e altura e escolha o ponto de ancoragem (centro, lados ou cantos).
+
+**Consultar ou corrigir uma alteração**
+→ área administrativa → **Histórico de atualizações**. Os detalhes ficam recolhidos para facilitar a leitura; abra “Ver detalhes” para consultar valores anteriores e novos. Uma sala excluída pode ser recuperada enquanto seu snapshot estiver disponível.
+
+**Alterar os arquivos-base do mapa**
+→ edite os arquivos descritos nas seções 2, 3 e 4. Essa manutenção é diferente de um override administrativo salvo no Supabase.
 
 **Mudar o tamanho/posição do mapa na tela**
 → `css/tamanho_mapa_terreo.css` ou `css/tamanho_mapa_primeiro_andar.css`.
@@ -332,9 +298,14 @@ sala está destacada). Abre uma janela com o menu:
 
 | Opção | O que faz |
 |---|---|
-| **Editar sala existente** / **Criar nova sala** | Nome, local, descrição, equipamentos, observação, horários (simples ou por curso/turma) e **posição no mapa** (quadradinhos e botões verdes, no térreo, nos recortes e no 1º andar), com miniatura do mapa que acompanha o que é digitado. É possível adicionar vários quadradinhos e vários botões verdes à mesma sala. Na miniatura, o que está sendo editado aparece em verde translúcido, sempre por cima, então dá para ver o que há embaixo (ex.: um corredor sob uma sala). |
-| **Editar / Criar corredor** | X, Y, comprimento, espessura e direção de corredores (inclusive dentro de um recorte do térreo). A lista tem busca por nome, filtro Térreo / 1º andar / Recortes e um seletor de recorte específico; cada item mostra uma etiqueta com o local. |
-| **Editar / Criar parede** | X, Y, comprimento e direção de paredes (inclusive dentro de um recorte do térreo). A lista tem busca por nome, filtro Térreo / 1º andar / Recortes e um seletor de recorte específico; cada item mostra uma etiqueta colorida com o local (Térreo, 1º andar ou Recorte · nome). |
+| **Editar sala existente** / **Criar nova sala** | Nome, local, descrição, equipamentos, observação, horários (simples ou por curso/turma) e **posição no mapa** (quadradinhos e botões verdes, no térreo, nos recortes e no 1º andar), com miniatura do mapa. É possível adicionar vários quadradinhos e botões à mesma sala. |
+| **Criar pop-up** | Cria uma janela independente de imagens e um botão de abertura no andar escolhido. Permite definir formato, largura, altura e posição do botão; mostra prévias da janela e do botão no mapa. |
+| **Redimensionar pop-ups** | Ajusta largura e altura separadamente. O ponto de ancoragem (centro, lados e quatro cantos) determina qual parte permanece fixa ao reduzir ou ampliar. |
+| **Histórico de atualizações** | Mostra data, conta, resumo e detalhes das alterações. Renomeações são registradas como nome anterior → nome novo; exclusões reais podem oferecer **Recuperar sala** enquanto o snapshot estiver dentro das 100 atualizações mais recentes. |
+| **Gerenciar e-mails autorizados** | Administradores autorizam ou revogam e-mails Google e definem os papéis `admin` e `editor`. |
+| **Editar / Criar corredor** | X, Y, comprimento, espessura e direção de corredores (inclusive dentro de um recorte do térreo). A lista tem busca por nome, filtro Térreo / 1º andar / Recortes e um seletor de recorte específico. |
+| **Editar / Criar parede** | X, Y, comprimento e direção de paredes (inclusive dentro de um recorte do térreo). A lista tem busca por nome, filtro Térreo / 1º andar / Recortes e um seletor de recorte específico. |
+| **Restaurar configurações de fábrica** | Apenas administradores. Descarta os overrides administrativos compartilhados e volta à configuração-base; exige confirmação reforçada. |
 
 ### 8.1 Onde os dados ficam (leia isto antes de usar)
 
@@ -349,7 +320,8 @@ do mapa. As políticas RLS também protegem as operações diretamente no banco.
 | Chave do `localStorage` | Conteúdo | Quem lê |
 |---|---|---|
 | `ifm-admin-room-overrides` | Cache local dos overrides de sala: textos, horários, nome e posições. A fonte compartilhada é `site_state` no Supabase. | `pesquisa.js` (lista, textos e renomeações) e `ifmAplicarPosicoes()` (posições). |
-| `ifm-admin-map-elements` | Cache local dos corredores e paredes; a fonte compartilhada é `site_state` no Supabase. | `quadradinhos_*.js` (corredores) e `paredes_*.js` (paredes). |
+| `ifm-admin-map-elements` | Cache local dos corredores, paredes e pop-ups dinâmicos; a fonte compartilhada é `site_state` no Supabase. | Scripts do mapa, editores de corredores/paredes e `popups-dinamicos.js`. |
+| `ifm-admin-popup-scales` | Escala horizontal/vertical e ponto de ancoragem de cada pop-up; sincronizada pelo Supabase. | `area_administrativa.js`, `botoes_verdes_recortes_terreo.js` e `popups-dinamicos.js`. |
 | `modoEscuro` | Preferência do tema (não é da área administrativa). | `modo_escuro.js` |
 
 Como as mudanças chegam ao mapa:
@@ -415,6 +387,26 @@ elementos no mapa. Se escolher cancelar, o item permanece.
 - Nome com quebra de linha (Enter) vale só para o botão verde; no resto do site vira uma
   linha só (regra na seção 3.3).
 
+
+### 8.5 Histórico de atualizações e recuperação
+
+O histórico é gravado automaticamente pelo trigger do Supabase quando o estado compartilhado muda. Cada registro identifica a conta, a data, o resumo e os campos alterados. Os detalhes são apresentados sob **“Ver detalhes”** para que listas extensas de coordenadas não deixem a tela confusa.
+
+- Alterar o nome de uma sala preserva o identificador interno \`_id\`; o banco compara esse identificador e registra uma **renomeação**, não uma exclusão.
+- Excluir uma sala salva um snapshot dos dados anteriores. O botão **“Recuperar sala”** aparece somente quando há snapshot disponível.
+- Os snapshots de recuperação são mantidos nas 100 atualizações mais recentes. Depois desse limite, o histórico continua como auditoria, mas o snapshot antigo é descartado.
+- Registros criados antes da auditoria detalhada podem não conter os campos anteriores/novos nem um snapshot recuperável.
+
+### 8.6 Pop-ups dinâmicos e redimensionamento
+
+Os pop-ups criados pela área administrativa são armazenados em \`ifm-admin-map-elements\` e sincronizados com os demais dispositivos. Cada um tem identificador próprio, nome, andar, formato, dimensões e posição do botão que o abre.
+
+O redimensionamento é salvo por pop-up em \`ifm-admin-popup-scales\`:
+- **Largura e altura** são independentes, com limites de 20% a 300%.
+- **Ponto de ancoragem** aceita nove posições: centro, quatro lados e quatro cantos. O ponto escolhido permanece fixo durante a transformação.
+- A prévia acompanha os controles antes de salvar. **Salvar tamanho** sincroniza a escala e a ancoragem; **Voltar ao tamanho padrão** remove a personalização daquele pop-up.
+
+
 ---
 
 ## 9. Modo escuro
@@ -445,3 +437,18 @@ Detalhes que já causaram confusão:
 ## Login Google e Supabase (nova integração)
 
 Consulte [`SUPABASE-E-LOGIN.md`](SUPABASE-E-LOGIN.md) para configurar o login Google, cadastrar administradoras/servidores, ativar sincronização entre celulares e usar a restauração da configuração-base IFMA 2025. Antes da configuração, o painel administrativo permanece bloqueado e o login não funciona.
+
+
+## 10. Verificações antes de publicar
+
+O projeto é estático e não possui etapa de build. Antes de mesclar uma alteração, confira:
+
+1. Sintaxe de todos os scripts: execute \`node --check\` em cada arquivo de \`js/\`.
+2. Referências locais de CSS, JavaScript e imagens nas páginas \`index.html\`, \`primeiro_andar.html\` e \`pesquisa.html\`.
+3. Térreo: busca, destaque de sala, abertura/fechamento dos recortes, modal de detalhes e modo escuro.
+4. 1º andar: busca, destaque, botões verdes, modal e alternância entre andares.
+5. Área administrativa com conta autorizada: editar/criar sala, corredores, paredes, criar pop-up, redimensionar, histórico, recuperação e sincronização entre dispositivos.
+6. Acesso com conta Google não autorizada: a área administrativa deve permanecer bloqueada; as páginas públicas continuam acessíveis sem login.
+7. Teste em tela estreita (celular) e em tela larga, incluindo orientação vertical/horizontal.
+
+Os testes de interface que dependem de uma sessão Google real e de interação no navegador devem ser feitos com uma conta de teste autorizada e outra não autorizada. Não execute o recurso de restauração de fábrica como teste em produção.
