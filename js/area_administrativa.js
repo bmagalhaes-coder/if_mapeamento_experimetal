@@ -45,10 +45,10 @@
   #ifm-admin-panel .ifm-aviso{margin:0 0 14px;padding:9px 12px;border-radius:10px;background:var(--aviso);color:var(--aviso-texto);font-size:12.5px;line-height:1.4}
   #ifm-auth-box{color:#18221b}
   #ifm-auth-box .ifm-auth-card{width:100%;max-width:460px;padding:30px;border:1px solid #dce7dc;border-radius:22px;background:linear-gradient(145deg,#fff 0%,#f3f8f2 100%);box-shadow:0 24px 70px #0005}
-  #ifm-auth-box .ifm-auth-mark{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin-bottom:20px;border-radius:16px;background:#e4f3e7;color:#17602d;font-size:25px;font-weight:800}
-  #ifm-auth-box .ifm-auth-kicker{margin:0 0 7px;color:#26713b;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
-  #ifm-auth-box h2{margin:0 0 9px;font-size:25px;line-height:1.2;color:#18221b}
-  #ifm-auth-box .ifm-auth-description{margin:0 0 22px;color:#58675c;font-size:14px;line-height:1.55}
+  #ifm-auth-box .ifm-auth-mark{display:flex;align-items:center;justify-content:center;width:64px;height:64px;margin:0 auto 20px;border-radius:14px;background:transparent}
+  #ifm-auth-box .ifm-auth-mark img{display:block;width:100%;height:100%;object-fit:contain}
+  #ifm-auth-box h2{margin:0 0 9px;font-size:25px;line-height:1.2;color:#18221b;text-align:center}
+  #ifm-auth-box .ifm-auth-description{margin:0 0 22px;color:#58675c;font-size:14px;line-height:1.55;text-align:center}
   #ifm-auth-box .ifm-auth-primary{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:12px 16px;border:0;border-radius:12px;background:#1f7a3a;color:#fff;font-weight:750;font-size:15px;cursor:pointer}
   #ifm-auth-box .ifm-auth-primary:hover{background:#17602d}
   #ifm-auth-box .ifm-auth-secondary{width:100%;margin-top:10px;min-height:42px;border:1px solid #d4ded5;border-radius:12px;background:#fff;color:#425147;font-weight:650;cursor:pointer}
@@ -363,13 +363,11 @@
   authBox.id = 'ifm-auth-box';
   authBox.style.cssText = 'position:fixed;inset:0;z-index:3000;background:#000a;display:none;align-items:center;justify-content:center;padding:18px;font-family:Segoe UI,Arial,sans-serif';
   authBox.innerHTML = `<section class="ifm-auth-card" role="dialog" aria-modal="true" aria-labelledby="ifm-auth-title">
-    <div class="ifm-auth-mark" aria-hidden="true">IF</div>
-    <p class="ifm-auth-kicker">IF Mapeamento · IFMA Timon</p>
+    <div class="ifm-auth-mark"><img src="imagens/if.png" alt="IFMA"></div>
     <h2 id="ifm-auth-title">Acesso administrativo</h2>
-    <p id="ifm-auth-message" class="ifm-auth-description">Entre com sua conta Google autorizada para editar as informações do mapa.</p>
+    <p id="ifm-auth-message" class="ifm-auth-description">Entre com uma conta Google autorizada para poder atualizar os dados do site.</p>
     <button id="ifm-google-login" class="ifm-auth-primary" type="button"><span aria-hidden="true">G</span> Entrar com Google</button>
     <button id="ifm-auth-close" class="ifm-auth-secondary" type="button">Cancelar e voltar ao mapa</button>
-    <p class="ifm-auth-foot">O mapa público continua disponível sem login. Apenas as ferramentas administrativas exigem autorização.</p>
   </section>`;
   document.body.appendChild(authBox);
   const authMsg = authBox.querySelector('#ifm-auth-message');
