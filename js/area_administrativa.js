@@ -232,7 +232,7 @@
           <button type="button" id="ifm-edit-wall" class="ifm-escolha"><b>Editar paredes</b><span>Altere paredes já cadastradas no mapa.</span></button>
           <button type="button" id="ifm-create-wall" class="ifm-escolha"><b>Criar parede</b><span>Adicione uma parede ao mapa.</span></button>
           <button type="button" id="ifm-manage-users" class="ifm-escolha"><b>Gerenciar e-mails autorizados</b><span></span></button>
-          <button type="button" id="ifm-factory-reset" class="ifm-escolha ifm-escolha-secundaria"><b>Restaurar configurações de fábrica</b><span>Descarta todas as alterações administrativas compartilhadas, inclusive redimensionamentos dos pop-ups, e restaura a configuração original dos arquivos do projeto.</span></button>
+          <button type="button" id="ifm-factory-reset" class="ifm-escolha ifm-escolha-secundaria"><b>Restaurar configurações de fábrica</b><span>Descarta todas as alterações administrativas compartilhadas e restaura a configuração-base do IFMA 2026.</span></button>
           <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão neste dispositivo, para acessar novamente será necessário refazer o login</span></button>
         </div>
 
@@ -327,7 +327,7 @@
             <legend>Formato da janela</legend>
             <div class="ifm-popup-dimensoes">
               <label class="ifm-campo"><span>Largura: <strong id="ifm-popup-width-value">100%</strong></span><input id="ifm-popup-width-range" type="range" min="0.2" max="3" step="0.05" value="1"></label>
-              <label class="ifm-campo"><span>Altura: <strong id="ifm-popup-height-value">100%</strong></span><input id="ifm-popup-height-range" type="range" min="0.65" max="1.4" step="0.05" value="1"></label>
+              <label class="ifm-campo"><span>Altura: <strong id="ifm-popup-height-value">100%</strong></span><input id="ifm-popup-height-range" type="range" min="0.2" max="3" step="0.05" value="1"></label>
             </div>
             <div class="ifm-preview-ancora" aria-label="Prévia do formato escolhido"><div id="ifm-popup-preview-map" class="ifm-popup-preview-mapa">Prévia do pop-up</div></div>
             <p class="ifm-dica">100% mantém a proporção atual. Aumente só a largura ou só a altura para deixar o pop-up mais retangular.</p>
@@ -649,7 +649,7 @@
     else if (tela === 'ifm-popup-resize') { t.textContent = 'Ajustar pop-ups'; sub.textContent = 'Defina a largura e a altura de cada janela.'; }
     else if (tela === 'ifm-popup-create-screen') { t.textContent = 'Criar pop-up'; sub.textContent = 'Configure uma janela independente de imagens.'; }
     else if (tela === 'ifm-users-screen') { t.textContent = 'Gerenciar e-mails'; sub.textContent = ''; }
-    else if (tela === 'ifm-factory-screen') { t.textContent = 'Restaurar configurações de fábrica'; sub.textContent = 'Revise os efeitos e confirme o retorno à base IFMA 2025.'; }
+    else if (tela === 'ifm-factory-screen') { t.textContent = 'Restaurar configurações de fábrica'; sub.textContent = ''; }
     else { t.textContent = modo === 'edit' ? 'Editar sala: ' + (sala ? sala.nome : '') : 'Criar uma nova sala'; sub.textContent = modo === 'edit' ? 'As alterações só valem depois de salvar.' : 'Preencha os dados da nova sala.'; }
     $('ifm-delete').classList.toggle('ifm-oculto', modo !== 'edit');
     telaAtual = tela;
