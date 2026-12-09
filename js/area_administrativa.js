@@ -340,7 +340,7 @@
         </section>
 
         <section id="ifm-users-screen" class="ifm-oculto" aria-label="Gerenciar e-mails autorizados">
-          <p class="ifm-dica">Autorize servidores a entrar na área administrativa usando seus respectivos e-mails acadêmicos.</p><p class="ifm-dica"><strong>Editor:</strong> pode editar, adicionar e apagar elementos e dados das salas.<br><strong>Administrador:</strong> pode fazer o mesmo que o editor, além de restaurar as configurações de fábrica e editar os e-mails autorizados.</p>
+          <p class="ifm-dica">Autorize servidores a entrar na área administrativa usando seus respectivos e-mails acadêmicos.</p><p class="ifm-dica">Adicionar servidor como editor: ele pode editar, adicionar e apagar elementos e dados das salas.<br>Adicionar servidor como administrador: ele pode fazer o mesmo que o editor, mas também pode voltar o site às configurações de fábrica e editar os e-mails autorizados.</p>
           <fieldset class="ifm-bloco">
             <legend>Adicionar acesso</legend>
             <form id="ifm-user-add-form" novalidate>
