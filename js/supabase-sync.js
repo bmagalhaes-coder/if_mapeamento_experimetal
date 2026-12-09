@@ -96,18 +96,26 @@
   }
 
   let gravacaoPendente = null;
+  window.IFM_syncNow = async function () {
+    if (!window.IFM_SUPABASE_CLIENT || !window.IFM_AUTH_USER) throw new Error('Entre com uma conta autorizada antes de sincronizar.');
+    clearTimeout(gravacaoPendente);
+    const state = {};
+    KEYS.forEach(k => {
+      try { state[k] = JSON.parse(localStorage.getItem(k) || (k.includes('map-elements') ? '{"corredor":[],"parede":[]}' : '{}')); }
+      catch (_) { state[k] = {}; }
+    });
+    const { error } = await window.IFM_SUPABASE_CLIENT.rpc('ifm_save_site_state', { p_state: state });
+    if (error) { window.IFM_SYNC_STATUS = 'error'; throw error; }
+    window.IFM_SYNC_STATUS = 'online';
+    aviso('Alterações sincronizadas com o Supabase.');
+    return true;
+  };
   async function salvarEstado() {
     if (!window.IFM_SUPABASE_CLIENT || !window.IFM_AUTH_USER) return;
     clearTimeout(gravacaoPendente);
     gravacaoPendente = setTimeout(async () => {
-      try {
-        const state = {};
-        KEYS.forEach(k => { try { state[k] = JSON.parse(localStorage.getItem(k) || (k.includes('map-elements') ? '{"corredor":[],"parede":[]}' : '{}')); } catch (_) { state[k] = {}; } });
-        const { error } = await window.IFM_SUPABASE_CLIENT.rpc('ifm_save_site_state', { p_state: state });
-        if (error) throw error;
-        window.IFM_SYNC_STATUS = 'online';
-        aviso('Alterações sincronizadas com o Supabase.');
-      } catch (e) {
+      try { await window.IFM_syncNow(); }
+      catch (e) {
         console.error('[IFM] Falha ao sincronizar:', e);
         aviso('A alteração ficou apenas neste dispositivo porque não foi possível sincronizar. Não feche a página até conferir a conexão.');
       }
