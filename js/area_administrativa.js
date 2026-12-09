@@ -246,7 +246,7 @@
           <button type="button" id="ifm-create-wall" class="ifm-escolha"><b>Criar parede</b><span>Adicione uma parede ao mapa.</span></button>
           <button type="button" id="ifm-manage-users" class="ifm-escolha"><b>Gerenciar e-mails autorizados</b><span></span></button>
           <button type="button" id="ifm-factory-reset" class="ifm-escolha ifm-escolha-secundaria"><b>Restaurar configurações de fábrica</b><span>Descarta todas as alterações administrativas compartilhadas e restaura a configuração-base do IFMA 2026.</span></button>
-          <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão neste dispositivo, para acessar novamente será necessário refazer o login</span></button>
+          <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão neste dispositivo, para acessar novamente será necessário refazer o login.</span></button>
         </div>
 
         <div id="ifm-popup-create-screen" class="ifm-oculto">
@@ -1735,6 +1735,6 @@
     } catch (err) { mensagem('Não foi possível salvar neste dispositivo. Verifique o armazenamento do navegador.', 'erro'); }
   });
   $('ifm-delete').addEventListener('click', () => {
-    if (window.confirm('Você tem certeza que quer deletar essa sala?')) { try { const k='ifm-admin-room-overrides'; const saved=JSON.parse(localStorage.getItem(k)||'{}'); if (sala) delete saved[sala.nome]; localStorage.setItem(k,JSON.stringify(saved)); mensagem('Registro local removido. Para remover a sala dos arquivos do mapa, a edição dos arquivos-fonte ainda será necessária.', 'ok'); } catch (_) { mensagem('Não foi possível excluir neste dispositivo.', 'erro'); } }
+    if (window.confirm('Tem certeza de que deseja deletar esta sala? Ela não poderá ser recuperada, a menos que seja recriada manualmente ou que o sistema seja restaurado às configurações de fábrica.')) { try { const k='ifm-admin-room-overrides'; const saved=JSON.parse(localStorage.getItem(k)||'{}'); if (sala) delete saved[sala.nome]; localStorage.setItem(k,JSON.stringify(saved)); mensagem('Registro local removido. Para remover a sala dos arquivos do mapa, a edição dos arquivos-fonte ainda será necessária.', 'ok'); } catch (_) { mensagem('Não foi possível excluir neste dispositivo.', 'erro'); } }
   });
 })();
