@@ -1019,12 +1019,15 @@
       const base = triggers.find(p => p && p.imagem === id) || {};
       const override = lerGatilhosPopups()[id] || {};
       const scale = lerEscalasPopups()[id] || {};
+      const ratio = String((D.proporcaoRecortes || {})[id] || '1 / 1').split('/').map(v => Number(v.trim()));
+      const larguraPadrao = Number(scale.widthPx) || 320;
+      const alturaPadrao = Number(scale.heightPx) || Math.round(larguraPadrao * ((ratio[1] || 1) / (ratio[0] || 1)));
       return { id, original: true, nome: override.nome || popupRotulo(id), andar: 'terreo',
         x: Number(override.x === undefined ? base.x : override.x) || 0,
         y: Number(override.y === undefined ? base.y : override.y) || 0,
         botaoLargura: Number(override.botaoLargura === undefined ? base.w : override.botaoLargura) || 8,
         botaoAltura: Number(override.botaoAltura === undefined ? base.h : override.botaoAltura) || 6,
-        largura: Number(scale.widthPx) || 320, altura: Number(scale.heightPx) || 320 };
+        largura: larguraPadrao, altura: alturaPadrao };
     });
   }
   function todosPopupsEditaveis() {
