@@ -341,7 +341,7 @@ const TAMANHO_FECHAR_MINIMO_PX = 23;
 // (em telas giradas/baixas a caixa do popup encolhe bem mais que nas
 // verticais, e sem isso o X ficava com o tamanho fixo de sempre — enorme
 // perto de um popup pequeno).
-function aplicarTamanhoPopup(elemento, wrapperElemento, proporcao, escalaX, escalaY, btnFechar) {
+function aplicarTamanhoPopup(elemento, wrapperElemento, proporcao, escalaX, escalaY, btnFechar, dimensoesBase) {
 
     const [razaoLargura, razaoAltura] = proporcao
         .split('/')
@@ -360,6 +360,10 @@ function aplicarTamanhoPopup(elemento, wrapperElemento, proporcao, escalaX, esca
     if (altura > alturaMaxima) {
         altura = alturaMaxima;
         largura = altura * (razaoLargura / razaoAltura);
+    }
+    if (dimensoesBase && Number(dimensoesBase.width) > 0 && Number(dimensoesBase.height) > 0) {
+        largura = Math.min(larguraMaxima, Number(dimensoesBase.width));
+        altura = Math.min(alturaMaxima, Number(dimensoesBase.height));
     }
 
     elemento.style.width = `${largura}px`;
@@ -465,7 +469,8 @@ function inicializarBotoesRecortesTerreo() {
             proporcaoRecortes[popupAberto.imagem] || "1 / 1",
             popupAberto.escalaFinalX,
             popupAberto.escalaFinalY,
-            btnFechar
+            btnFechar,
+            popupAberto.dimensoes
         );
         popupConteudo.style.transform = `scale(${popupAberto.escalaFinalX}, ${popupAberto.escalaFinalY})`;
         popupConteudo.style.transformOrigin = popupAberto.origemPopup || 'center center';
@@ -525,7 +530,10 @@ function inicializarBotoesRecortesTerreo() {
         return btn;
     }
 
-    botoesparaverpopup.forEach(info => {
+    let gatilhosEditados = {};
+    try { gatilhosEditados = JSON.parse(localStorage.getItem('ifm-admin-popup-triggers') || '{}') || {}; } catch (_) {}
+    botoesparaverpopup.forEach(infoBase => {
+        const info = Object.assign({}, infoBase, gatilhosEditados[infoBase.imagem] || {});
 
         const btn = criarBotao(
             info,
@@ -551,8 +559,9 @@ function inicializarBotoesRecortesTerreo() {
             const origemPopup = origensValidas.includes(ajustePopup.anchor) ? ajustePopup.anchor : 'center center';
 
             // Tamanho (px) da caixa do pop-up, respeitando largura e altura.
-            aplicarTamanhoPopup(imagemPopup, popupImagemWrapper, proporcaoRecortes[info.imagem] || "1 / 1", escalaFinalX, escalaFinalY, btnFechar);
-            popupAberto = { imagem: info.imagem, escalaFinalX, escalaFinalY, origemPopup };
+            const dimensoesBase = { width: Number(ajustePopup.widthPx) || 0, height: Number(ajustePopup.heightPx) || 0 };
+            aplicarTamanhoPopup(imagemPopup, popupImagemWrapper, proporcaoRecortes[info.imagem] || "1 / 1", escalaFinalX, escalaFinalY, btnFechar, dimensoesBase);
+            popupAberto = { imagem: info.imagem, escalaFinalX, escalaFinalY, origemPopup, dimensoes: dimensoesBase };
             popupConteudo.style.transform = `scale(${escalaFinalX}, ${escalaFinalY})`;
             popupConteudo.style.transformOrigin = origemPopup;
 
