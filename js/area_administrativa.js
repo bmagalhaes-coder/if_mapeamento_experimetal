@@ -274,11 +274,11 @@
           </fieldset>
         </form>
 
-        <section id="ifm-popup-resize" class="ifm-oculto" aria-label="Redimensionar pop-ups">
-          <p class="ifm-dica">O ajuste é aplicado ao recorte inteiro: imagem, botões e elementos internos mantêm suas posições relativas.</p>
+        <section id="ifm-popup-resize" class="ifm-oculto" aria-label="Ajustar tamanho dos pop-ups">
+          <p class="ifm-dica">Escolha uma janela e ajuste sua largura e altura separadamente. Assim você pode deixá-la mais retangular, sem deformar os demais pop-ups.</p>
           <fieldset class="ifm-bloco">
-            <legend>Pop-up</legend>
-            <label class="ifm-campo"><span>Escolha o recorte</span>
+            <legend>Qual pop-up deseja ajustar?</legend>
+            <label class="ifm-campo"><span>Local</span>
               <select id="ifm-popup-scale-target">
                 <option value="imagens/biblioteca.png">Biblioteca</option>
                 <option value="imagens/cantina.png">Cantina</option>
@@ -292,39 +292,48 @@
             </label>
           </fieldset>
           <fieldset class="ifm-bloco">
-            <legend>Tamanho proporcional</legend>
-            <label class="ifm-campo"><span>Escala: <strong id="ifm-popup-scale-value">100%</strong></span>
-              <input id="ifm-popup-scale-range" type="range" min="0.65" max="1.4" step="0.05" value="1">
-            </label>
-            <p class="ifm-dica">100% mantém o tamanho atual. Valores menores reduzem o recorte; valores maiores ampliam.</p>
-          </fieldset>
-          <fieldset class="ifm-bloco">
-            <legend>Ponto que permanece fixo</legend>
-            <label class="ifm-campo"><span>Alinhamento durante a redução/ampliação</span>
-              <select id="ifm-popup-scale-anchor">
-                <option value="center center">Centro</option>
-                <option value="left top">Canto superior esquerdo</option>
-                <option value="center top">Lado superior</option>
-                <option value="right top">Canto superior direito</option>
-                <option value="right center">Lado direito</option>
-                <option value="right bottom">Canto inferior direito</option>
-                <option value="center bottom">Lado inferior</option>
-                <option value="left bottom">Canto inferior esquerdo</option>
-                <option value="left center">Lado esquerdo</option>
-              </select>
-            </label>
-            <div class="ifm-preview-ancora" aria-label="Prévia ilustrativa do ponto de ancoragem">
-              <div class="ifm-preview-area">
-                <span id="ifm-popup-preview-point" class="ifm-preview-ponto"></span>
-                <div id="ifm-popup-preview-map" class="ifm-preview-mapa">Prévia do mapa</div>
-              </div>
+            <legend>Formato da janela</legend>
+            <div class="ifm-popup-dimensoes">
+              <label class="ifm-campo"><span>Largura: <strong id="ifm-popup-width-value">100%</strong></span><input id="ifm-popup-width-range" type="range" min="0.65" max="1.4" step="0.05" value="1"></label>
+              <label class="ifm-campo"><span>Altura: <strong id="ifm-popup-height-value">100%</strong></span><input id="ifm-popup-height-range" type="range" min="0.65" max="1.4" step="0.05" value="1"></label>
             </div>
-            <p class="ifm-dica">O ponto vermelho representa a referência fixa. A prévia é ilustrativa; a alteração real será aplicada ao pop-up escolhido.</p>
+            <div class="ifm-preview-ancora" aria-label="Prévia do formato escolhido"><div id="ifm-popup-preview-map" class="ifm-popup-preview-mapa">Prévia do pop-up</div></div>
+            <p class="ifm-dica">100% mantém a proporção atual. Aumente só a largura ou só a altura para deixar o pop-up mais retangular.</p>
           </fieldset>
           <div class="ifm-popup-acoes">
-            <button type="button" id="ifm-popup-scale-save" class="ifm-btn ifm-verde">Salvar configuração</button>
-            <button type="button" id="ifm-popup-scale-reset" class="ifm-btn ifm-neutro">Restaurar padrão deste pop-up</button>
+            <button type="button" id="ifm-popup-scale-save" class="ifm-btn ifm-verde">Salvar tamanho</button>
+            <button type="button" id="ifm-popup-scale-reset" class="ifm-btn ifm-neutro">Voltar ao tamanho padrão</button>
           </div>
+        </section>
+
+        <section id="ifm-users-screen" class="ifm-oculto" aria-label="Gerenciar e-mails autorizados">
+          <p class="ifm-dica">Autorize pessoas a entrar na área administrativa usando exatamente o endereço da conta Google delas.</p>
+          <fieldset class="ifm-bloco">
+            <legend>Adicionar acesso</legend>
+            <form id="ifm-user-add-form" novalidate>
+              <div class="ifm-grade largo">
+                <label class="ifm-campo"><span>E-mail Google</span><input id="ifm-user-email" type="email" placeholder="nome@instituicao.edu.br" autocomplete="email" required></label>
+                <label class="ifm-campo"><span>Nível de acesso</span><select id="ifm-user-role"><option value="editor">Editor — editar o mapa</option><option value="admin">Administrador — gerenciar acessos e restaurar</option></select></label>
+              </div>
+              <div class="ifm-popup-acoes"><button type="submit" class="ifm-btn ifm-verde">Autorizar e-mail</button></div>
+            </form>
+          </fieldset>
+          <fieldset class="ifm-bloco">
+            <legend>Contas autorizadas</legend>
+            <div id="ifm-users-message" class="ifm-tela-aviso ifm-oculto" role="status"></div>
+            <ul id="ifm-users-list" class="ifm-acesso-lista"><li class="ifm-vazio">Carregando contas…</li></ul>
+          </fieldset>
+        </section>
+
+        <section id="ifm-factory-screen" class="ifm-oculto" aria-label="Restaurar configurações de fábrica">
+          <div class="ifm-tela-aviso atencao"><strong>Atenção: esta ação não pode ser desfeita pelo painel.</strong><br>Ela remove as alterações administrativas compartilhadas — salas, posições, corredores, paredes e tamanhos personalizados dos pop-ups — e retorna à configuração-base do IFMA 2025. Não apaga os arquivos originais do repositório nem altera as contas autorizadas.</div>
+          <fieldset class="ifm-bloco" style="margin-top:16px">
+            <legend>Confirmação</legend>
+            <p class="ifm-dica">Só prossiga se a equipe realmente quiser descartar as alterações atuais.</p>
+            <label class="ifm-check"><input type="checkbox" id="ifm-factory-ack"> Li o aviso e quero restaurar os dados-base.</label>
+            <label class="ifm-campo" style="margin-top:12px"><span>Digite exatamente IFMA 2025 para confirmar</span><input id="ifm-factory-phrase" type="text" autocomplete="off" placeholder="IFMA 2025"></label>
+            <div class="ifm-popup-acoes"><button type="button" id="ifm-factory-confirm" class="ifm-btn ifm-verde">Confirmar restauração</button></div>
+          </fieldset>
         </section>
       </div>
 
