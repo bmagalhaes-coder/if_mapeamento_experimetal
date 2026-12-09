@@ -111,8 +111,13 @@
   #ifm-admin-panel #ifm-popup-content-map-preview{display:flex;align-items:center;justify-content:center;max-width:100%;max-height:300px;overflow:visible}
   #ifm-admin-panel #ifm-popup-content-map-preview .ifm-mm{flex:none}
   #ifm-admin-panel #ifm-new-popup-map-preview,#ifm-admin-panel #ifm-edit-popup-map-preview{width:100%;max-height:420px;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:10px;background:var(--superficie);border:1px solid var(--linha);border-radius:10px}
-  #ifm-admin-panel .ifm-popup-anchor-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:250px}
+  #ifm-admin-panel .ifm-popup-anchor-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,42px);max-width:250px}
   #ifm-admin-panel .ifm-popup-anchor-grid button{min-height:42px}
+  #ifm-admin-panel .ifm-popup-anchor-grid button:nth-child(1){grid-column:1;grid-row:1}
+  #ifm-admin-panel .ifm-popup-anchor-grid button:nth-child(2){grid-column:3;grid-row:1}
+  #ifm-admin-panel .ifm-popup-anchor-grid button:nth-child(3){grid-column:2;grid-row:2}
+  #ifm-admin-panel .ifm-popup-anchor-grid button:nth-child(4){grid-column:1;grid-row:3}
+  #ifm-admin-panel .ifm-popup-anchor-grid button:nth-child(5){grid-column:3;grid-row:3}
   @media(max-width:520px){#ifm-auth-box .ifm-auth-card{padding:24px 20px;border-radius:18px}#ifm-auth-box h2{font-size:22px}#ifm-admin-panel .ifm-popup-dimensoes{grid-template-columns:1fr}#ifm-admin-panel .ifm-popup-create-previews{grid-template-columns:1fr}}
   #ifm-admin-panel .ifm-corpo{flex:1;min-height:0;overflow-y:auto;padding:18px;overscroll-behavior:contain}
   #ifm-admin-panel .ifm-oculto{display:none!important}
