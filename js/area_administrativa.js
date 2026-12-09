@@ -62,12 +62,13 @@
   #ifm-admin-panel .ifm-acesso-item .ifm-dica{align-self:center;display:flex;align-items:center;justify-content:center;text-align:center;min-width:78px;margin:0}
   /* Ajustes visuais do gerenciamento de e-mails */
   #ifm-admin-panel #ifm-user-add-form .ifm-grade.largo{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media(max-width:520px){#ifm-admin-panel #ifm-user-add-form .ifm-grade.largo{grid-template-columns:minmax(0,1fr)}}
   #ifm-admin-panel #ifm-user-email{min-height:42px;font-size:13.5px;padding:8px 10px}
   #ifm-admin-panel #ifm-user-email::placeholder{font-size:12.5px;opacity:.78}
   #ifm-admin-panel #ifm-user-role{min-height:42px;font-size:13.5px}
   #ifm-admin-panel #ifm-user-add-form button[type=submit]{padding:7px 13px;min-height:36px;font-size:13.5px;border-radius:9px}
   /* Restauração é uma ação crítica, mas o botão deve continuar discreto e legível. */
-  #ifm-admin-panel #ifm-factory-reset{border:1px solid #c65a54!important;border-left:4px solid #b3261e!important;background:#fff7f6!important;color:#8f1d17!important;box-shadow:none}
+  #ifm-admin-panel #ifm-factory-reset{border:1px solid #c65a54!important;border-left:1px solid #c65a54!important;background:#fff7f6!important;color:#8f1d17!important;box-shadow:none}
   #ifm-admin-panel #ifm-factory-reset b{color:#8f1d17!important}
   #ifm-admin-panel #ifm-factory-reset span{color:#6f3936!important}
   #ifm-admin-panel #ifm-factory-reset:hover{border-color:#b3261e!important;background:#fde9e7!important}
