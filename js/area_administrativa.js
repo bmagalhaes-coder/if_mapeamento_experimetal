@@ -59,14 +59,14 @@
   body.modo-escuro #ifm-auth-box .ifm-auth-secondary{background:#242c25;border-color:#526255;color:#e8eee8}
   #ifm-admin-panel .ifm-acesso-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--linha);border-radius:10px;background:var(--papel)}
   #ifm-admin-panel .ifm-acesso-email{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650;font-size:12.5px}
-  #ifm-admin-panel .ifm-acesso-item .ifm-dica{align-self:center;margin:0}
+  #ifm-admin-panel .ifm-acesso-item .ifm-dica{align-self:center;display:flex;align-items:center;justify-content:center;text-align:center;min-width:78px;margin:0}
   #ifm-admin-panel #ifm-user-email{min-height:48px;font-size:16px}
   #ifm-admin-panel #ifm-factory-reset{border-color:#b3261e;background:#b3261e;color:#fff}
   #ifm-admin-panel #ifm-factory-reset:hover{background:#8f1d17}
   #ifm-admin-panel .ifm-acesso-lista{display:grid;gap:8px;margin:0;padding:0;list-style:none}
   #ifm-admin-panel .ifm-tela-aviso{padding:12px 14px;border:1px solid var(--linha);border-radius:10px;background:var(--superficie);color:var(--texto);font-size:13px;line-height:1.5}
   #ifm-admin-panel .ifm-tela-aviso.atencao{border-color:#b68a35;background:var(--aviso);color:var(--aviso-texto)}
-  #ifm-admin-panel .ifm-tela-aviso.erro{border-color:var(--perigo);background:var(--perigo-claro);color:var(--texto)}
+  #ifm-admin-panel .ifm-tela-aviso.erro{border-color:var(--perigo);background:var(--perigo-claro);color:var(--perigo)}
   #ifm-admin-panel .ifm-popup-preview-mapa{width:190px;height:116px;border:2px solid var(--verde);border-radius:8px;background:linear-gradient(135deg,var(--verde-claro),var(--papel));display:flex;align-items:center;justify-content:center;color:var(--texto);font-size:12px;font-weight:700;transform-origin:center;transition:transform .12s}
   #ifm-admin-panel .ifm-popup-dimensoes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   #ifm-admin-panel .ifm-popup-dimensoes input{margin-top:8px}
@@ -1065,8 +1065,9 @@
   // Filtros da lista (guardados enquanto o editor está aberto, para não zerarem ao voltar do formulário).
   let elFiltro = { local: '', popup: '', q: '' };
   // Onde o elemento fica: térreo (mapa geral), 1º andar ou um recorte/pop-up do térreo.
-  const localDoElemento = it => it.popup ? { k: 'popup', rot: 'Pop-up · ' + popupRotulo(it.popup) }
-    : it.andar === 'primeiro' ? { k: 'primeiro', rot: '1º andar' } : { k: 'terreo', rot: 'Térreo' };
+  const andarDoPopup = id => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === id); return p ? p.andar : 'terreo'; };
+  const localDoElemento = it => it.popup ? { k: 'popup', rot: 'Pop-up · ' + popupRotulo(it.popup), andar: andarDoPopup(it.popup) }
+    : it.andar === 'primeiro' ? { k: 'primeiro', rot: '1º andar', andar: 'primeiro' } : { k: 'terreo', rot: 'Térreo', andar: 'terreo' };
 
   function elementoListar() {
     elementoEmForm = false;
@@ -1085,7 +1086,7 @@
     lb.append(sp, busca); linha.appendChild(lb);
 
     const filtros = document.createElement('div'); filtros.className = 'ifm-filtros'; filtros.setAttribute('role', 'group'); filtros.setAttribute('aria-label', 'Filtrar por local'); filtros.style.marginBottom = '12px';
-    const opcoes = [['', rotulo === 'parede' ? 'Todas' : 'Todos', elementoLista.length], ['terreo', 'Térreo', cont('terreo')], ['primeiro', '1º andar', cont('primeiro')]];
+    const opcoes = [['', rotulo === 'parede' ? 'Todas' : 'Todos', elementoLista.length], ['terreo', 'Térreo', cont('terreo')], ['primeiro', '1º andar', cont('primeiro')], ['popup', 'Pop-ups', cont('popup')]];
     opcoes.forEach(([k, rot, n]) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ifm-chip'; b.dataset.local = k; b.textContent = rot + ' (' + n + ')';
       filtros.appendChild(b);
@@ -1420,7 +1421,7 @@
   const MM_MAX_LARGURA = 280, MM_MAX_ALTURA = 330;
   const MM_NOME_ANDAR = { terreo: 'Mapa do térreo', primeiro: 'Mapa do 1º andar' };
 
-  const razaoMapa = (andar, popup) => popup ? razaoDe('popupSq', popup) : CATS[andar === 'primeiro' ? 'primSq' : 'terreoSq'].ratio;
+  const razaoMapa = (andar, popup) => { if (popup) { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === popup); if (p) return [Number(p.largura) || 320, Number(p.altura) || 320]; return razaoDe('popupSq', popup); } return CATS[andar === 'primeiro' ? 'primSq' : 'terreoSq'].ratio; };
   const numeroOuZero = v => (isFinite(parseFloat(v)) ? parseFloat(v) : 0);
   const nomeChaveSala = o => norm(o.pesquisa || o.nome);
 
@@ -1514,7 +1515,7 @@
   // elemento aberto (sai do fundo, porque é desenhado em verde).
   function miniaturaDoElemento(tipo, v, idAtual) {
     const popup = v.popup || '';
-    const andar = popup ? 'terreo' : v.andar;
+    const andar = popup ? andarDoPopup(popup) : v.andar;
     const medida = { x: v.x, y: v.y, comprimento: v.comprimento, espessura: v.espessura, direcao: v.direcao };
     const alvo = tipo === 'corredor' ? retanguloDoCorredor(medida) : linhaDaParede(medida);
     alvo.principal = true;
