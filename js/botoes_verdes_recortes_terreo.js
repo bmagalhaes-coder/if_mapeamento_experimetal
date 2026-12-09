@@ -481,6 +481,19 @@ function inicializarBotoesRecortesTerreo() {
 
     window.addEventListener('resize', window.__resizeListenerPopupTerreo);
 
+    window.addEventListener('ifm:popup-triggers-updated', () => {
+        let overrides = {};
+        try { overrides = JSON.parse(localStorage.getItem('ifm-admin-popup-triggers') || '{}') || {}; } catch (_) {}
+        document.querySelectorAll('.ponto-mapa-terreo[data-popup-image]').forEach(el => {
+            const cfg = overrides[el.dataset.popupImage];
+            if (!cfg) return;
+            el.style.left = Number(cfg.x) + '%';
+            el.style.top = Number(cfg.y) + '%';
+            el.style.width = Number(cfg.botaoLargura) + '%';
+            el.style.height = Number(cfg.botaoAltura) + '%';
+        });
+    });
+
     // Fecha o pop-up do recorte também pela tecla Esc. O listener anterior
     // é removido antes de registrar outro, evitando duplicação caso o
     // inicializador seja executado novamente por uma tentativa de retry.
@@ -543,6 +556,7 @@ function inicializarBotoesRecortesTerreo() {
             info,
             'ponto-mapa ponto-mapa-terreo'
         );
+        btn.dataset.popupImage = info.imagem;
 
         btn.addEventListener('click', () => {
 
