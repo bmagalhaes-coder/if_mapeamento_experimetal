@@ -227,9 +227,9 @@
           <button type="button" id="ifm-create-corridor" class="ifm-escolha"><b>Criar corredor</b><span>Adicione um corredor ao mapa.</span></button>
           <button type="button" id="ifm-edit-wall" class="ifm-escolha"><b>Editar paredes</b><span>Altere paredes já cadastradas no mapa.</span></button>
           <button type="button" id="ifm-create-wall" class="ifm-escolha"><b>Criar parede</b><span>Adicione uma parede ao mapa.</span></button>
-          <button type="button" id="ifm-manage-users" class="ifm-escolha"><b>Gerenciar e-mails autorizados</b><span>Disponível apenas para administradoras.</span></button>
-          <button type="button" id="ifm-factory-reset" class="ifm-escolha ifm-escolha-secundaria"><b>Restaurar configurações de fábrica — IFMA 2025</b><span>Descarta todas as alterações administrativas compartilhadas, inclusive redimensionamentos dos pop-ups, e restaura a configuração original dos arquivos do projeto.</span></button>
-          <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão administrativa neste dispositivo.</span></button>
+          <button type="button" id="ifm-manage-users" class="ifm-escolha"><b>Gerenciar e-mails autorizados</b><span></span></button>
+          <button type="button" id="ifm-factory-reset" class="ifm-escolha ifm-escolha-secundaria"><b>Restaurar configurações de fábrica</b><span>Descarta todas as alterações administrativas compartilhadas, inclusive redimensionamentos dos pop-ups, e restaura a configuração original dos arquivos do projeto.</span></button>
+          <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão neste dispositivo, para acessar novamente será necessário refazer o login</span></button>
         </div>
 
         <div id="ifm-popup-create-screen" class="ifm-oculto">
@@ -336,13 +336,13 @@
         </section>
 
         <section id="ifm-users-screen" class="ifm-oculto" aria-label="Gerenciar e-mails autorizados">
-          <p class="ifm-dica">Autorize pessoas a entrar na área administrativa usando exatamente o endereço da conta Google delas.</p>
+          <p class="ifm-dica">Autorize servidores a entrar na área administrativa usando seus respectivos e-mails acadêmicos</p>
           <fieldset class="ifm-bloco">
             <legend>Adicionar acesso</legend>
             <form id="ifm-user-add-form" novalidate>
               <div class="ifm-grade largo">
-                <label class="ifm-campo"><span>E-mail Google</span><input id="ifm-user-email" type="email" placeholder="nome@instituicao.edu.br" autocomplete="email" required></label>
-                <label class="ifm-campo"><span>Nível de acesso</span><select id="ifm-user-role"><option value="editor">Editor — editar o mapa</option><option value="admin">Administrador — gerenciar acessos e restaurar</option></select></label>
+                <label class="ifm-campo"><span>E-mail Google</span><input id="ifm-user-email" type="email" placeholder="ex: servidor@acad.ifma.edu.br" autocomplete="email" required></label>
+                <label class="ifm-campo"><span>Nível de acesso</span><select id="ifm-user-role"><option value="editor">Editor</option><option value="admin">Administrador</option></select></label>
               </div>
               <div class="ifm-popup-acoes"><button type="submit" class="ifm-btn ifm-verde">Autorizar e-mail</button></div>
             </form>
@@ -360,8 +360,8 @@
           <fieldset class="ifm-bloco" style="margin-top:16px">
             <legend>Confirmação</legend>
             <p class="ifm-dica">Só prossiga se a equipe realmente quiser descartar as alterações atuais.</p>
-            <label class="ifm-check"><input type="checkbox" id="ifm-factory-ack"> Li o aviso e quero restaurar os dados-base.</label>
-            <label class="ifm-campo" style="margin-top:12px"><span>Digite exatamente IFMA 2025 para confirmar</span><input id="ifm-factory-phrase" type="text" autocomplete="off" placeholder="IFMA 2025"></label>
+            
+            <label class="ifm-campo" style="margin-top:12px"><span>Digite exatamente a frase de confirmação abaixo</span><input id="ifm-factory-phrase" type="text" autocomplete="off" placeholder="eu estou ciente dos riscos..."></label>
             <div class="ifm-popup-acoes"><button type="button" id="ifm-factory-confirm" class="ifm-btn ifm-verde">Confirmar restauração</button></div>
           </fieldset>
         </section>
@@ -388,9 +388,9 @@
   authBox.innerHTML = `<section class="ifm-auth-card" role="dialog" aria-modal="true" aria-labelledby="ifm-auth-title">
     <div class="ifm-auth-mark"><img src="imagens/if.png" alt="IFMA"></div>
     <h2 id="ifm-auth-title">Acesso administrativo</h2>
-    <p id="ifm-auth-message" class="ifm-auth-description">Entre com uma conta Google autorizada para poder atualizar os dados do site.</p>
+    <p id="ifm-auth-message" class="ifm-auth-description">Faça login com uma conta autorizada para ter acesso aos mecanismos de edição.</p>
     <button id="ifm-google-login" class="ifm-auth-primary" type="button"><span aria-hidden="true">G</span> Entrar com Google</button>
-    <button id="ifm-auth-close" class="ifm-auth-secondary" type="button">Cancelar e voltar ao mapa</button>
+    <button id="ifm-auth-close" class="ifm-auth-secondary" type="button">Cancelar</button>
   </section>`;
   document.body.appendChild(authBox);
   const authMsg = authBox.querySelector('#ifm-auth-message');
@@ -690,6 +690,7 @@
   $('ifm-signout').addEventListener('click', async () => {
     if (!window.IFM_SUPABASE_CLIENT) return;
     const { error } = await window.IFM_SUPABASE_CLIENT.auth.signOut();
+    if (!window.confirm('Tem certeza de que deseja sair da conta? Para acessar novamente será necessário refazer o login.')) return;
     if (error) mensagem('Não foi possível encerrar a sessão: ' + error.message, 'erro');
     else { fechar(); mensagem('Sessão encerrada.', 'ok'); }
   });
@@ -794,7 +795,7 @@
   // Ajuste proporcional por pop-up: largura e altura ficam no estado
   // compartilhado do site e são aplicadas à janela inteira.
   const IFM_POPUP_SCALE_KEY = 'ifm-admin-popup-scales';
-  const limitarEscalaPopup = n => Math.min(1.4, Math.max(0.65, Number(n) || 1));
+  const limitarEscalaPopup = n => Math.min(3, Math.max(0.2, Number(n) || 1));
   function lerEscalasPopups() {
     try {
       const v = JSON.parse(localStorage.getItem(IFM_POPUP_SCALE_KEY) || '{}');
@@ -863,15 +864,14 @@
   }
   $('ifm-factory-reset').addEventListener('click', () => {
     if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradores podem restaurar as configurações de fábrica.', 'erro'); return; }
-    $('ifm-factory-ack').checked = false;
     $('ifm-factory-phrase').value = '';
     mensagemFabrica('');
     mostrar('ifm-factory-screen');
   });
   $('ifm-factory-confirm').addEventListener('click', async () => {
     if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradores podem restaurar as configurações de fábrica.', 'erro'); return; }
-    if (!$('ifm-factory-ack').checked || $('ifm-factory-phrase').value.trim() !== 'IFMA 2025') {
-      mensagemFabrica('Marque a confirmação e digite exatamente IFMA 2025.', true);
+    if ($('ifm-factory-phrase').value.trim() !== 'eu estou ciente dos riscos e falei com os outros administradores, por fim concordamos em restaurar o site às configurações de fábrica, o que significa fazer ele voltar a ser o que era em 2026') {
+      mensagemFabrica('Digite a frase completa, exatamente como foi solicitada, para confirmar.', true);
       return;
     }
     if (!window.confirm('Última confirmação: todas as alterações administrativas compartilhadas serão descartadas para todos os dispositivos. Deseja continuar?')) return;
@@ -881,7 +881,7 @@
       localStorage.removeItem('ifm-admin-room-overrides');
       localStorage.removeItem('ifm-admin-map-elements');
       localStorage.removeItem('ifm-admin-popup-scales');
-      window.alert('Configurações-base do IFMA 2025 restauradas. O site será recarregado.');
+      window.alert('Configurações-base do IFMA 2026 restauradas. O site será recarregado.');
       location.reload();
     } catch (e) {
       mensagemFabrica('Não foi possível restaurar: ' + e.message, true);
