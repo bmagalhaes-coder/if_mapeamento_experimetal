@@ -479,6 +479,8 @@ function inicializarBotoesRecortesTerreo() {
             popupAberto.escalaFinal,
             btnFechar
         );
+        popupConteudo.style.transform = `scale(${popupAberto.escalaFinal})`;
+        popupConteudo.style.transformOrigin = popupAberto.origemPopup || 'center center';
 
     };
 
@@ -534,7 +536,14 @@ function inicializarBotoesRecortesTerreo() {
             // da caixa, ver aplicarTamanhoPopup)
             const escalaDesktop = info.scale || 1;
             const escalaCelular = info.scalecelular || escalaDesktop;
-            const escalaFinal = window.innerWidth <= 700 ? escalaCelular : escalaDesktop;
+            const baseEscala = window.innerWidth <= 700 ? escalaCelular : escalaDesktop;
+            let configuracoesEscala = {};
+            try { configuracoesEscala = JSON.parse(localStorage.getItem('ifm-admin-popup-scales') || '{}') || {}; } catch (_) {}
+            const ajustePopup = configuracoesEscala[info.imagem] || {};
+            const multiplicador = Math.min(1.4, Math.max(0.65, Number(ajustePopup.scale) || 1));
+            const escalaFinal = baseEscala * multiplicador;
+            const origensValidas = ['center center','left top','center top','right top','right center','right bottom','center bottom','left bottom','left center'];
+            const origemPopup = origensValidas.includes(ajustePopup.anchor) ? ajustePopup.anchor : 'center center';
 
             // Tamanho (px) da caixa do popup — não depende de nenhuma
             // foto ter carregado.
@@ -542,10 +551,10 @@ function inicializarBotoesRecortesTerreo() {
 
             // Guarda o que está aberto agora, pra o listener de
             // resize (acima) saber o que recalcular.
-            popupAberto = { imagem: info.imagem, escalaFinal };
+            popupAberto = { imagem: info.imagem, escalaFinal, origemPopup };
 
             popupConteudo.style.transform = `scale(${escalaFinal})`;
-            popupConteudo.style.transformOrigin = 'center center';
+            popupConteudo.style.transformOrigin = origemPopup;
 
             popup.querySelectorAll('.botao-popup')
                 .forEach(btn => btn.remove());
