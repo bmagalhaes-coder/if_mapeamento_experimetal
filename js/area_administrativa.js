@@ -77,6 +77,11 @@
   body.modo-escuro #ifm-admin-panel #ifm-factory-reset span{color:#edc3bf!important}
   body.modo-escuro #ifm-admin-panel #ifm-factory-reset:hover{background:#492b28!important}
   #ifm-admin-panel .ifm-acesso-lista{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+  #ifm-admin-panel .ifm-historico-item{display:grid;gap:5px;padding:12px;border:1px solid var(--linha);border-radius:10px;background:var(--papel)}
+  #ifm-admin-panel .ifm-historico-topo{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+  #ifm-admin-panel .ifm-historico-data{font-size:12px;color:var(--suave)}
+  #ifm-admin-panel .ifm-historico-acao{font-size:14px;font-weight:700;color:var(--texto)}
+  #ifm-admin-panel .ifm-historico-email{font-size:12.5px;color:var(--suave);overflow-wrap:anywhere}
   #ifm-admin-panel .ifm-tela-aviso{padding:12px 14px;border:1px solid var(--linha);border-radius:10px;background:var(--superficie);color:var(--texto);font-size:13px;line-height:1.5}
   #ifm-admin-panel .ifm-tela-aviso.atencao{border-color:#b68a35;background:var(--aviso);color:var(--aviso-texto)}
   #ifm-admin-panel .ifm-tela-aviso.erro{border-color:var(--perigo);background:var(--perigo-claro);color:var(--perigo)}
@@ -244,6 +249,7 @@
           <button type="button" id="ifm-create-corridor" class="ifm-escolha"><b>Criar corredor</b><span>Adicione um corredor ao mapa.</span></button>
           <button type="button" id="ifm-edit-wall" class="ifm-escolha"><b>Editar paredes</b><span>Altere paredes já cadastradas no mapa.</span></button>
           <button type="button" id="ifm-create-wall" class="ifm-escolha"><b>Criar parede</b><span>Adicione uma parede ao mapa.</span></button>
+          <button type="button" id="ifm-history" class="ifm-escolha"><b>Histórico de atualizações</b><span>Consulte quando o mapa foi alterado e qual conta realizou cada atualização.</span></button>
           <button type="button" id="ifm-manage-users" class="ifm-escolha"><b>Gerenciar e-mails autorizados</b><span></span></button>
           <button type="button" id="ifm-factory-reset" class="ifm-escolha ifm-escolha-secundaria"><b>Restaurar configurações de fábrica</b><span>Descarta todas as alterações administrativas compartilhadas e restaura a configuração-base do IFMA 2026.</span></button>
           <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão neste dispositivo, para acessar novamente será necessário refazer o login.</span></button>
@@ -369,6 +375,13 @@
             <div id="ifm-users-message" class="ifm-tela-aviso ifm-oculto" role="status"></div>
             <ul id="ifm-users-list" class="ifm-acesso-lista"><li class="ifm-vazio">Carregando contas…</li></ul>
           </fieldset>
+        </section>
+
+        <section id="ifm-history-screen" class="ifm-oculto" aria-label="Histórico de atualizações">
+          <p class="ifm-dica">As atualizações são registradas automaticamente pelo banco de dados. O histórico começa a contar a partir da instalação deste recurso; alterações anteriores não podem ser recuperadas.</p>
+          <div id="ifm-history-message" class="ifm-tela-aviso ifm-oculto" role="status"></div>
+          <ul id="ifm-history-list" class="ifm-acesso-lista"><li class="ifm-vazio">Carregando histórico…</li></ul>
+          <div class="ifm-popup-acoes"><button type="button" id="ifm-history-refresh" class="ifm-btn ifm-neutro">Atualizar histórico</button></div>
         </section>
 
         <section id="ifm-factory-screen" class="ifm-oculto" aria-label="Restaurar configurações de fábrica">
@@ -652,7 +665,7 @@
   let ultimoFoco = null, overflowAnterior = '', telaAtual = 'ifm-admin-menu';
   function mostrar(tela) {
     const ee = $('ifm-element-editor'); if (ee) ee.classList.add('ifm-oculto');
-    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form', 'ifm-popup-resize', 'ifm-popup-create-screen', 'ifm-users-screen', 'ifm-factory-screen'].forEach(id => $(id).classList.add('ifm-oculto'));
+    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form', 'ifm-popup-resize', 'ifm-popup-create-screen', 'ifm-users-screen', 'ifm-history-screen', 'ifm-factory-screen'].forEach(id => $(id).classList.add('ifm-oculto'));
     $(tela).classList.remove('ifm-oculto');
     $('ifm-admin-rodape').classList.toggle('ifm-oculto', tela !== 'ifm-admin-form');
     mensagem('');
@@ -662,6 +675,7 @@
     else if (tela === 'ifm-popup-resize') { t.textContent = 'Ajustar pop-ups'; sub.textContent = ''; }
     else if (tela === 'ifm-popup-create-screen') { t.textContent = 'Criar pop-up'; sub.textContent = 'Configure uma janela independente de imagens.'; }
     else if (tela === 'ifm-users-screen') { t.textContent = 'Gerenciar e-mails'; sub.textContent = ''; }
+    else if (tela === 'ifm-history-screen') { t.textContent = 'Histórico de atualizações'; sub.textContent = 'Últimas 100 atualizações registradas.'; }
     else if (tela === 'ifm-factory-screen') { t.textContent = 'Restaurar configurações de fábrica'; sub.textContent = ''; }
     else { t.textContent = modo === 'edit' ? 'Editar sala: ' + (sala ? sala.nome : '') : 'Criar uma nova sala'; sub.textContent = modo === 'edit' ? 'As alterações só valem depois de salvar.' : 'Preencha os dados da nova sala.'; }
     $('ifm-delete').classList.toggle('ifm-oculto', modo !== 'edit');
@@ -754,6 +768,49 @@
       mensagemUsuarios('Erro ao consultar os e-mails: ' + e.message, true);
     }
   }
+  function mensagemHistorico(texto, erro) {
+    const el = $('ifm-history-message');
+    el.textContent = texto || '';
+    el.classList.toggle('ifm-oculto', !texto);
+    el.classList.toggle('erro', !!erro);
+    el.setAttribute('role', erro ? 'alert' : 'status');
+  }
+  async function carregarHistorico() {
+    const ul = $('ifm-history-list');
+    ul.innerHTML = '<li class="ifm-vazio">Carregando histórico…</li>';
+    mensagemHistorico('');
+    try {
+      if (!['admin', 'editor'].includes(window.IFM_AUTH_ROLE)) throw new Error('Entre com uma conta autorizada para consultar o histórico.');
+      const lista = await window.IFM_listSiteHistory(100);
+      ul.innerHTML = '';
+      if (!lista.length) {
+        ul.innerHTML = '<li class="ifm-vazio">Nenhuma atualização registrada ainda. As próximas alterações sincronizadas aparecerão aqui.</li>';
+        return;
+      }
+      lista.forEach(item => {
+        const li = document.createElement('li'); li.className = 'ifm-historico-item';
+        const topo = document.createElement('div'); topo.className = 'ifm-historico-topo';
+        const acao = document.createElement('span'); acao.className = 'ifm-historico-acao'; acao.textContent = item.description || (item.changed_sections || []).join(', ') || 'Dados do mapa atualizados';
+        const data = document.createElement('time'); data.className = 'ifm-historico-data';
+        const instante = new Date(item.changed_at);
+        data.dateTime = item.changed_at;
+        data.textContent = Number.isNaN(instante.getTime()) ? item.changed_at : instante.toLocaleString('pt-BR');
+        const email = document.createElement('span'); email.className = 'ifm-historico-email';
+        email.textContent = item.changed_by_email || 'Conta não identificada';
+        topo.append(acao, data); li.append(topo, email); ul.appendChild(li);
+      });
+    } catch (e) {
+      ul.innerHTML = '<li class="ifm-vazio">Não foi possível carregar o histórico.</li>';
+      mensagemHistorico('Erro ao consultar as atualizações: ' + e.message, true);
+    }
+  }
+  $('ifm-history').addEventListener('click', async () => {
+    mensagemHistorico('');
+    mostrar('ifm-history-screen');
+    await carregarHistorico();
+  });
+  $('ifm-history-refresh').addEventListener('click', carregarHistorico);
+
   $('ifm-manage-users').addEventListener('click', async () => {
     if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradores podem gerenciar e-mails.', 'erro'); return; }
     mensagemUsuarios('');
