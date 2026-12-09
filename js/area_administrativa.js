@@ -948,7 +948,7 @@
     atualizarPreviaNovoPopup(); mostrar('ifm-popup-create-screen');
   });
   $('ifm-new-popup-cancel').addEventListener('click', () => mostrar('ifm-admin-menu'));
-  $('ifm-popup-create-form').addEventListener('submit', e => {
+  $('ifm-popup-create-form').addEventListener('submit', async e => {
     e.preventDefault();
     if (!['admin','editor'].includes(window.IFM_AUTH_ROLE)) { $('ifm-new-popup-message').textContent = 'Sua conta não tem permissão para criar pop-ups.'; $('ifm-new-popup-message').classList.remove('ifm-oculto'); return; }
     const nome = $('ifm-new-popup-name').value.trim();
@@ -970,8 +970,15 @@
     all.popup.push({ id, nome, andar: $('ifm-new-popup-floor').value, formato: popupShape.value, largura:w, altura:h, x, y });
     localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(all));
     window.dispatchEvent(new CustomEvent('ifm:dynamic-popups-updated'));
-    $('ifm-new-popup-message').textContent = 'Pop-up criado. O botão já aparece no mapa deste andar e os dados serão sincronizados com os demais dispositivos.';
+    $('ifm-new-popup-message').textContent = 'Pop-up criado neste dispositivo. Sincronizando…';
     $('ifm-new-popup-message').classList.remove('ifm-oculto');
+    try {
+      if (typeof window.IFM_syncNow !== 'function') throw new Error('A sincronização não está disponível nesta página.');
+      await window.IFM_syncNow();
+      $('ifm-new-popup-message').textContent = 'Pop-up criado e sincronizado com os demais dispositivos.';
+    } catch (erro) {
+      $('ifm-new-popup-message').textContent = 'Pop-up criado apenas neste dispositivo. Não foi possível sincronizar: ' + erro.message;
+    }
   });
 
   // Ajuste proporcional por pop-up: largura e altura ficam no estado
@@ -1074,7 +1081,7 @@
     selecionarAncoraPopup(botao.dataset.anchor);
     atualizarPreviewPopup();
   });
-  $('ifm-popup-scale-save').addEventListener('click', () => {
+  $('ifm-popup-scale-save').addEventListener('click', async () => {
     const all = lerEscalasPopups();
     all[$('ifm-popup-scale-target').value] = {
       scaleX: limitarEscalaPopup($('ifm-popup-width-range').value),
@@ -1082,7 +1089,14 @@
       anchor: ancoraPopupSelecionada()
     };
     localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(all));
-    mensagemPopup('Tamanho e ponto de ancoragem salvos. A alteração será compartilhada com os demais dispositivos.');
+    try {
+      if (typeof window.IFM_syncNow !== 'function') throw new Error('A sincronização não está disponível nesta página.');
+      await window.IFM_syncNow();
+      mensagemPopup('Tamanho e ponto de ancoragem salvos e sincronizados com os demais dispositivos.');
+    } catch (erro) {
+      mensagemPopup('Tamanho salvo apenas neste dispositivo. Não foi possível sincronizar: ' + erro.message);
+      $('ifm-popup-message').classList.add('erro');
+    }
   });
   $('ifm-popup-scale-reset').addEventListener('click', () => {
     const all = lerEscalasPopups();
