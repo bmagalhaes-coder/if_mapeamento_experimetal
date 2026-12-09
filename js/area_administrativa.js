@@ -58,11 +58,15 @@
   body.modo-escuro #ifm-auth-box .ifm-auth-description,body.modo-escuro #ifm-auth-box .ifm-auth-foot{color:#b5c0b7}
   body.modo-escuro #ifm-auth-box .ifm-auth-secondary{background:#242c25;border-color:#526255;color:#e8eee8}
   #ifm-admin-panel .ifm-acesso-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--linha);border-radius:10px;background:var(--papel)}
-  #ifm-admin-panel .ifm-acesso-email{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650}
+  #ifm-admin-panel .ifm-acesso-email{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650;font-size:12.5px}
+  #ifm-admin-panel .ifm-acesso-item .ifm-dica{align-self:center;display:flex;align-items:center;justify-content:center;text-align:center;min-width:78px;margin:0}
+  #ifm-admin-panel #ifm-user-email{min-height:48px;font-size:16px}
+  #ifm-admin-panel #ifm-factory-reset{border-color:#b3261e;background:#b3261e;color:#fff}
+  #ifm-admin-panel #ifm-factory-reset:hover{background:#8f1d17}
   #ifm-admin-panel .ifm-acesso-lista{display:grid;gap:8px;margin:0;padding:0;list-style:none}
   #ifm-admin-panel .ifm-tela-aviso{padding:12px 14px;border:1px solid var(--linha);border-radius:10px;background:var(--superficie);color:var(--texto);font-size:13px;line-height:1.5}
   #ifm-admin-panel .ifm-tela-aviso.atencao{border-color:#b68a35;background:var(--aviso);color:var(--aviso-texto)}
-  #ifm-admin-panel .ifm-tela-aviso.erro{border-color:var(--perigo);background:var(--perigo-claro);color:var(--texto)}
+  #ifm-admin-panel .ifm-tela-aviso.erro{border-color:var(--perigo);background:var(--perigo-claro);color:var(--perigo)}
   #ifm-admin-panel .ifm-popup-preview-mapa{width:190px;height:116px;border:2px solid var(--verde);border-radius:8px;background:linear-gradient(135deg,var(--verde-claro),var(--papel));display:flex;align-items:center;justify-content:center;color:var(--texto);font-size:12px;font-weight:700;transform-origin:center;transition:transform .12s}
   #ifm-admin-panel .ifm-popup-dimensoes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   #ifm-admin-panel .ifm-popup-dimensoes input{margin-top:8px}
@@ -221,16 +225,39 @@
         <div id="ifm-admin-menu" class="ifm-escolhas">
           <button type="button" id="ifm-edit-existing" class="ifm-escolha"><b>Editar sala existente</b><span>Altere textos, horários e a posição de uma sala já cadastrada.</span></button>
           <button type="button" id="ifm-create-new" class="ifm-escolha"><b>Criar uma nova sala</b><span>Cadastre uma sala que ainda não existe no mapa.</span></button>
+          <button type="button" id="ifm-create-popup" class="ifm-escolha"><b>Criar pop-up</b><span>Crie uma janela independente de imagens no térreo ou no 1º andar.</span></button>
           <button type="button" id="ifm-resize-popups" class="ifm-escolha"><b>Redimensionar pop-ups</b><span>Ajuste a largura e a altura de cada janela.</span></button>
           <button type="button" id="ifm-edit-corridor" class="ifm-escolha"><b>Editar corredores</b><span>Altere corredores já cadastrados no mapa.</span></button>
           <button type="button" id="ifm-create-corridor" class="ifm-escolha"><b>Criar corredor</b><span>Adicione um corredor ao mapa.</span></button>
           <button type="button" id="ifm-edit-wall" class="ifm-escolha"><b>Editar paredes</b><span>Altere paredes já cadastradas no mapa.</span></button>
           <button type="button" id="ifm-create-wall" class="ifm-escolha"><b>Criar parede</b><span>Adicione uma parede ao mapa.</span></button>
-          <button type="button" id="ifm-manage-users" class="ifm-escolha"><b>Gerenciar e-mails autorizados</b><span>Disponível apenas para administradoras.</span></button>
-          <button type="button" id="ifm-factory-reset" class="ifm-escolha ifm-escolha-secundaria"><b>Restaurar configurações de fábrica — IFMA 2025</b><span>Descarta todas as alterações administrativas compartilhadas, inclusive redimensionamentos dos pop-ups, e restaura a configuração original dos arquivos do projeto.</span></button>
-          <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão administrativa neste dispositivo.</span></button>
+          <button type="button" id="ifm-manage-users" class="ifm-escolha"><b>Gerenciar e-mails autorizados</b><span></span></button>
+          <button type="button" id="ifm-factory-reset" class="ifm-escolha ifm-escolha-secundaria"><b>Restaurar configurações de fábrica</b><span>Descarta todas as alterações administrativas compartilhadas e restaura a configuração-base do IFMA 2026.</span></button>
+          <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão neste dispositivo, para acessar novamente será necessário refazer o login</span></button>
         </div>
 
+        <div id="ifm-popup-create-screen" class="ifm-oculto">
+          <p class="ifm-dica">O pop-up será desenhado diretamente no mapa, sem depender de imagens. A posição define onde ficará o botão que abre a janela.</p>
+          <form id="ifm-popup-create-form">
+            <label class="ifm-campo"><span>Nome do pop-up</span><input id="ifm-new-popup-name" type="text" maxlength="70" required placeholder="Ex.: Laboratório novo"></label>
+            <div class="ifm-grade" style="margin-top:12px">
+              <label class="ifm-campo"><span>Andar</span><select id="ifm-new-popup-floor"><option value="terreo">Térreo</option><option value="primeiro">1º andar</option></select></label>
+              <label class="ifm-campo"><span>Formato</span><select id="ifm-new-popup-shape"><option value="quadrado">Quadrado</option><option value="horizontal">Retângulo horizontal</option><option value="vertical">Retângulo vertical</option><option value="personalizado">Dimensões personalizadas</option></select></label>
+            </div>
+            <div class="ifm-grade" style="margin-top:12px">
+              <label class="ifm-campo"><span>Largura (px)</span><input id="ifm-new-popup-width" type="number" min="160" max="900" value="320" required></label>
+              <label class="ifm-campo"><span>Altura (px)</span><input id="ifm-new-popup-height" type="number" min="140" max="900" value="320" required></label>
+            </div>
+            <p class="ifm-dica">Posição do botão de abertura no mapa (em porcentagem).</p>
+            <div class="ifm-grade">
+              <label class="ifm-campo"><span>Posição horizontal (%)</span><input id="ifm-new-popup-x" type="number" min="0" max="100" value="50" required></label>
+              <label class="ifm-campo"><span>Posição vertical (%)</span><input id="ifm-new-popup-y" type="number" min="0" max="100" value="50" required></label>
+            </div>
+            <div class="ifm-preview-ancora"><div id="ifm-new-popup-preview" class="ifm-popup-preview-mapa">Prévia do pop-up</div></div>
+            <div id="ifm-new-popup-message" class="ifm-oculto" role="status"></div>
+            <div class="ifm-popup-acoes"><button type="submit" class="ifm-btn ifm-verde">Criar pop-up</button><button type="button" id="ifm-new-popup-cancel" class="ifm-btn ifm-neutro">Cancelar</button></div>
+          </form>
+        </div>
         <div id="ifm-admin-search" class="ifm-oculto">
           <div class="ifm-busca-linha">
             <label class="ifm-campo" style="flex:1 1 220px"><span>Nome da sala</span><input id="ifm-room-search" type="search" placeholder="Digite o nome ou o bloco…" autocomplete="off"></label>
@@ -299,8 +326,8 @@
           <fieldset class="ifm-bloco">
             <legend>Formato da janela</legend>
             <div class="ifm-popup-dimensoes">
-              <label class="ifm-campo"><span>Largura: <strong id="ifm-popup-width-value">100%</strong></span><input id="ifm-popup-width-range" type="range" min="0.65" max="1.4" step="0.05" value="1"></label>
-              <label class="ifm-campo"><span>Altura: <strong id="ifm-popup-height-value">100%</strong></span><input id="ifm-popup-height-range" type="range" min="0.65" max="1.4" step="0.05" value="1"></label>
+              <label class="ifm-campo"><span>Largura: <strong id="ifm-popup-width-value">100%</strong></span><input id="ifm-popup-width-range" type="range" min="0.2" max="3" step="0.05" value="1"></label>
+              <label class="ifm-campo"><span>Altura: <strong id="ifm-popup-height-value">100%</strong></span><input id="ifm-popup-height-range" type="range" min="0.2" max="3" step="0.05" value="1"></label>
             </div>
             <div class="ifm-preview-ancora" aria-label="Prévia do formato escolhido"><div id="ifm-popup-preview-map" class="ifm-popup-preview-mapa">Prévia do pop-up</div></div>
             <p class="ifm-dica">100% mantém a proporção atual. Aumente só a largura ou só a altura para deixar o pop-up mais retangular.</p>
@@ -313,15 +340,15 @@
         </section>
 
         <section id="ifm-users-screen" class="ifm-oculto" aria-label="Gerenciar e-mails autorizados">
-          <p class="ifm-dica">Autorize pessoas a entrar na área administrativa usando exatamente o endereço da conta Google delas.</p>
+          <p class="ifm-dica">Autorize servidores a entrar na área administrativa usando seus respectivos e-mails acadêmicos.</p><p class="ifm-dica">Adicionar servidor como editor: ele pode editar, adicionar e apagar elementos e dados das salas.<br>Adicionar servidor como administrador: ele pode fazer o mesmo que o editor, mas também pode voltar o site às configurações de fábrica e editar os e-mails autorizados.</p>
           <fieldset class="ifm-bloco">
             <legend>Adicionar acesso</legend>
             <form id="ifm-user-add-form" novalidate>
               <div class="ifm-grade largo">
-                <label class="ifm-campo"><span>E-mail Google</span><input id="ifm-user-email" type="email" placeholder="nome@instituicao.edu.br" autocomplete="email" required></label>
-                <label class="ifm-campo"><span>Nível de acesso</span><select id="ifm-user-role"><option value="editor">Editor — editar o mapa</option><option value="admin">Administrador — gerenciar acessos e restaurar</option></select></label>
+                <label class="ifm-campo"><span>E-mail Google</span><input id="ifm-user-email" type="email" placeholder="ex: servidor@acad.ifma.edu.br" autocomplete="email" required></label>
+                <label class="ifm-campo"><span>Nível de acesso</span><select id="ifm-user-role"><option value="editor">Editor</option><option value="admin">Administrador</option></select></label>
               </div>
-              <div class="ifm-popup-acoes"><button type="submit" class="ifm-btn ifm-verde">Autorizar e-mail</button></div>
+              <div class="ifm-popup-acoes" style="justify-content:center"><button type="submit" class="ifm-btn ifm-verde">Autorizar e-mail</button></div>
             </form>
           </fieldset>
           <fieldset class="ifm-bloco">
@@ -332,13 +359,13 @@
         </section>
 
         <section id="ifm-factory-screen" class="ifm-oculto" aria-label="Restaurar configurações de fábrica">
-          <div class="ifm-tela-aviso atencao"><strong>Atenção: esta ação não pode ser desfeita pelo painel.</strong><br>Ela remove as alterações administrativas compartilhadas — salas, posições, corredores, paredes e tamanhos personalizados dos pop-ups — e retorna à configuração-base do IFMA 2025. Não apaga os arquivos originais do repositório nem altera as contas autorizadas.</div>
+          <div class="ifm-tela-aviso erro"><strong>Atenção: esta ação não pode ser desfeita, fale com os outros administradores para ver se esse recurso é realmente necessário.</strong><br>Ela remove TODAS as alterações administrativas — salas, posições, corredores, paredes e tamanhos personalizados dos pop-ups — e retorna à configuração-base do IFMA 2026. Não apaga os arquivos originais do repositório nem altera as contas autorizadas.</div>
           <div id="ifm-factory-message" class="ifm-tela-aviso ifm-oculto" role="status" style="margin-top:14px"></div>
           <fieldset class="ifm-bloco" style="margin-top:16px">
             <legend>Confirmação</legend>
             <p class="ifm-dica">Só prossiga se a equipe realmente quiser descartar as alterações atuais.</p>
-            <label class="ifm-check"><input type="checkbox" id="ifm-factory-ack"> Li o aviso e quero restaurar os dados-base.</label>
-            <label class="ifm-campo" style="margin-top:12px"><span>Digite exatamente IFMA 2025 para confirmar</span><input id="ifm-factory-phrase" type="text" autocomplete="off" placeholder="IFMA 2025"></label>
+            
+            <label class="ifm-campo" style="margin-top:12px"><span>Digite exatamente: "eu estou ciente dos riscos e falei com os outros administradores, por fim concordamos em restaurar o site às configurações de fábrica, o que significa fazer ele voltar a ser o que era em 2026"</span><input id="ifm-factory-phrase" type="text" autocomplete="off"></label>
             <div class="ifm-popup-acoes"><button type="button" id="ifm-factory-confirm" class="ifm-btn ifm-verde">Confirmar restauração</button></div>
           </fieldset>
         </section>
@@ -365,9 +392,9 @@
   authBox.innerHTML = `<section class="ifm-auth-card" role="dialog" aria-modal="true" aria-labelledby="ifm-auth-title">
     <div class="ifm-auth-mark"><img src="imagens/if.png" alt="IFMA"></div>
     <h2 id="ifm-auth-title">Acesso administrativo</h2>
-    <p id="ifm-auth-message" class="ifm-auth-description">Entre com uma conta Google autorizada para poder atualizar os dados do site.</p>
+    <p id="ifm-auth-message" class="ifm-auth-description">Faça login com uma conta autorizada para ter acesso aos mecanismos de edição.</p>
     <button id="ifm-google-login" class="ifm-auth-primary" type="button"><span aria-hidden="true">G</span> Entrar com Google</button>
-    <button id="ifm-auth-close" class="ifm-auth-secondary" type="button">Cancelar e voltar ao mapa</button>
+    <button id="ifm-auth-close" class="ifm-auth-secondary" type="button">Cancelar</button>
   </section>`;
   document.body.appendChild(authBox);
   const authMsg = authBox.querySelector('#ifm-auth-message');
@@ -505,13 +532,15 @@
     terreoSq: { aba: 'terreo', titulo: 'Quadradinho no mapa geral do térreo', popup: false, botao: false, ratio: [2047, 2400] },
     popupSq: { aba: 'terreo', titulo: 'Quadradinho dentro do pop-up', popup: true, botao: false },
     popupBtn: { aba: 'terreo', titulo: 'Botão verde dentro do pop-up', popup: true, botao: true },
+    popupPrimeiroSq: { aba: 'primeiro', titulo: 'Quadradinho dentro do pop-up do 1º andar', popup: true, botao: false },
+    popupPrimeiroBtn: { aba: 'primeiro', titulo: 'Botão verde dentro do pop-up do 1º andar', popup: true, botao: true },
     primSq: { aba: 'primeiro', titulo: 'Quadradinho no mapa do 1º andar', popup: false, botao: false, ratio: [3375, 6000] },
     primBtn: { aba: 'primeiro', titulo: 'Botão verde no mapa do 1º andar', popup: false, botao: true, ratio: [3375, 6000] }
   };
-  const ORDEM_CATS = ['terreoSq', 'popupSq', 'popupBtn', 'primSq', 'primBtn'];
+  const ORDEM_CATS = ['terreoSq', 'popupSq', 'popupBtn', 'primSq', 'primBtn', 'popupPrimeiroSq', 'popupPrimeiroBtn'];
   const POPUP_NOMES = { cineteatro: 'Cine Teatro', biblioteca: 'Biblioteca', blocoAeB: 'Bloco A e B', blocoCeD: 'Bloco C e D', refeitorio: 'Refeitório', quadra: 'Quadra e piscina', hall: 'Hall', cantina: 'Cantina' };
   const popupId = k => String(k).replace(/^.*\//, '').replace(/\.png$/i, '');
-  const popupRotulo = k => POPUP_NOMES[popupId(k)] || popupId(k);
+  const popupRotulo = k => { const id = popupId(k); if (POPUP_NOMES[id]) return POPUP_NOMES[id]; try { const p = JSON.parse(localStorage.getItem('ifm-admin-map-elements') || '{}').popup || []; const found = p.find(x => x && x.id === k); if (found) return found.nome; } catch (_) {} return id; };
 
   let D = {};          // dados lidos do site
   let indicePronto = false;   // true depois que montarIndice() rodou ao menos uma vez
@@ -524,7 +553,7 @@
       const k = norm(nome);
       if (!k) return null;
       let r = mapa.get(k);
-      if (!r) { r = { chave: k, nome: limpa(nome), dados: null, geo: { terreoSq: [], popupSq: [], popupBtn: [], primSq: [], primBtn: [] } }; mapa.set(k, r); }
+      if (!r) { r = { chave: k, nome: limpa(nome), dados: null, geo: { terreoSq: [], popupSq: [], popupBtn: [], primSq: [], primBtn: [], popupPrimeiroSq: [], popupPrimeiroBtn: [] } }; mapa.set(k, r); }
       return r;
     };
     Object.keys(D.dadosSalas || {}).forEach(n => { const r = obter(n); r.nome = n; r.dados = D.dadosSalas[n]; });
@@ -567,6 +596,7 @@
 
   const popupsDisponiveis = () => {
     const ks = new Set([...Object.keys(D.quadradinhosDosPopups || {}), ...Object.keys(D.botoesDosPopups || {}), ...Object.keys(D.proporcaoRecortes || {})]);
+    try { (JSON.parse(localStorage.getItem('ifm-admin-map-elements') || '{}').popup || []).forEach(p => { if (p && p.id && !p._deleted) ks.add(p.id); }); } catch (_) {}
     return [...ks];
   };
   function razaoDe(cat, popup) {
@@ -600,7 +630,8 @@
   const padraoGeo = cat => {
     const c = CATS[cat];
     const o = c.botao ? { x: 50, y: 50, w: 10, h: 4, fs: 2 } : { x: 0, y: 0, w: 10, h: 10 };
-    o.popup = c.popup ? (popupsDisponiveis()[0] || '') : '';
+    const andarPopup = (cat === 'popupPrimeiroSq' || cat === 'popupPrimeiroBtn') ? 'primeiro' : 'terreo';
+    o.popup = c.popup ? (popupsDisponiveis().find(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); return p ? p.andar === andarPopup : andarPopup === 'terreo'; }) || '') : '';
     return o;
   };
 
@@ -608,7 +639,7 @@
   let ultimoFoco = null, overflowAnterior = '', telaAtual = 'ifm-admin-menu';
   function mostrar(tela) {
     const ee = $('ifm-element-editor'); if (ee) ee.classList.add('ifm-oculto');
-    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form', 'ifm-popup-resize', 'ifm-users-screen', 'ifm-factory-screen'].forEach(id => $(id).classList.add('ifm-oculto'));
+    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form', 'ifm-popup-resize', 'ifm-popup-create-screen', 'ifm-users-screen', 'ifm-factory-screen'].forEach(id => $(id).classList.add('ifm-oculto'));
     $(tela).classList.remove('ifm-oculto');
     $('ifm-admin-rodape').classList.toggle('ifm-oculto', tela !== 'ifm-admin-form');
     mensagem('');
@@ -616,8 +647,9 @@
     if (tela === 'ifm-admin-menu') { t.textContent = 'Área administrativa'; sub.textContent = 'O que você quer fazer?'; }
     else if (tela === 'ifm-admin-search') { t.textContent = 'Editar sala existente'; sub.textContent = 'Escolha a sala que será editada.'; }
     else if (tela === 'ifm-popup-resize') { t.textContent = 'Ajustar pop-ups'; sub.textContent = 'Defina a largura e a altura de cada janela.'; }
-    else if (tela === 'ifm-users-screen') { t.textContent = 'Gerenciar e-mails'; sub.textContent = 'Controle quem pode acessar a área administrativa.'; }
-    else if (tela === 'ifm-factory-screen') { t.textContent = 'Restaurar configurações de fábrica'; sub.textContent = 'Revise os efeitos e confirme o retorno à base IFMA 2025.'; }
+    else if (tela === 'ifm-popup-create-screen') { t.textContent = 'Criar pop-up'; sub.textContent = 'Configure uma janela independente de imagens.'; }
+    else if (tela === 'ifm-users-screen') { t.textContent = 'Gerenciar e-mails'; sub.textContent = ''; }
+    else if (tela === 'ifm-factory-screen') { t.textContent = 'Restaurar configurações de fábrica'; sub.textContent = ''; }
     else { t.textContent = modo === 'edit' ? 'Editar sala: ' + (sala ? sala.nome : '') : 'Criar uma nova sala'; sub.textContent = modo === 'edit' ? 'As alterações só valem depois de salvar.' : 'Preencha os dados da nova sala.'; }
     $('ifm-delete').classList.toggle('ifm-oculto', modo !== 'edit');
     telaAtual = tela;
@@ -661,14 +693,15 @@
   }
 
   editBtn.addEventListener('click', abrir);
-
-  // Administradoras podem autorizar e revogar outros endereços Google.
   $('ifm-signout').addEventListener('click', async () => {
     if (!window.IFM_SUPABASE_CLIENT) return;
+    if (!window.confirm('Tem certeza de que deseja sair da conta? Para acessar novamente será necessário refazer o login.')) return;
     const { error } = await window.IFM_SUPABASE_CLIENT.auth.signOut();
     if (error) mensagem('Não foi possível encerrar a sessão: ' + error.message, 'erro');
-    else { fechar(); mensagem('Sessão encerrada.', 'ok'); }
+    else { fechar(); }
   });
+
+
   function mensagemUsuarios(texto, erro) {
     const el = $('ifm-users-message');
     el.textContent = texto || '';
@@ -691,7 +724,7 @@
         li.append(email, role);
         const propria = String(window.IFM_AUTH_USER && window.IFM_AUTH_USER.email || '').toLowerCase() === String(item.email).toLowerCase();
         if (propria) {
-          const atual = document.createElement('span'); atual.className = 'ifm-dica'; atual.textContent = 'Sua conta'; li.appendChild(atual);
+          const atual = document.createElement('span'); atual.className = 'ifm-dica'; atual.textContent = 'Sua conta'; atual.style.alignSelf = 'center'; li.appendChild(atual);
         } else {
           const remover = document.createElement('button'); remover.type = 'button'; remover.className = 'ifm-btn ifm-neutro ifm-mini'; remover.textContent = 'Revogar';
           remover.addEventListener('click', async () => {
@@ -728,10 +761,51 @@
     } catch (err) { mensagemUsuarios('Não foi possível autorizar: ' + err.message, true); }
   });
 
+  // Criação de pop-ups nativos: os dados ficam na mesma chave compartilhada do mapa.
+  const popupShape = $('ifm-new-popup-shape');
+  function atualizarPreviaNovoPopup() {
+    const w = Math.max(160, Math.min(900, Number($('ifm-new-popup-width').value) || 320));
+    const h = Math.max(140, Math.min(900, Number($('ifm-new-popup-height').value) || 320));
+    const p = $('ifm-new-popup-preview');
+    p.style.width = Math.min(220, w) + 'px'; p.style.height = Math.min(140, h) + 'px';
+  }
+  popupShape.addEventListener('change', () => {
+    const presets = { quadrado:[320,320], horizontal:[440,250], vertical:[250,420] };
+    if (presets[popupShape.value]) { $('ifm-new-popup-width').value = presets[popupShape.value][0]; $('ifm-new-popup-height').value = presets[popupShape.value][1]; }
+    $('ifm-new-popup-width').disabled = $('ifm-new-popup-height').disabled = popupShape.value !== 'personalizado';
+    atualizarPreviaNovoPopup();
+  });
+  ['ifm-new-popup-width','ifm-new-popup-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaNovoPopup));
+  $('ifm-create-popup').addEventListener('click', () => {
+    $('ifm-popup-create-form').reset(); $('ifm-new-popup-width').value = 320; $('ifm-new-popup-height').value = 320;
+    popupShape.value = 'quadrado'; $('ifm-new-popup-width').disabled = true; $('ifm-new-popup-height').disabled = true;
+    $('ifm-new-popup-floor').value = location.pathname.includes('primeiro_andar') ? 'primeiro' : 'terreo';
+    $('ifm-new-popup-message').textContent = ''; $('ifm-new-popup-message').classList.add('ifm-oculto');
+    atualizarPreviaNovoPopup(); mostrar('ifm-popup-create-screen');
+  });
+  $('ifm-new-popup-cancel').addEventListener('click', () => mostrar('ifm-admin-menu'));
+  $('ifm-popup-create-form').addEventListener('submit', e => {
+    e.preventDefault();
+    if (!['admin','editor'].includes(window.IFM_AUTH_ROLE)) { $('ifm-new-popup-message').textContent = 'Sua conta não tem permissão para criar pop-ups.'; $('ifm-new-popup-message').classList.remove('ifm-oculto'); return; }
+    const nome = $('ifm-new-popup-name').value.trim();
+    const w = Number($('ifm-new-popup-width').value), h = Number($('ifm-new-popup-height').value);
+    const x = Number($('ifm-new-popup-x').value), y = Number($('ifm-new-popup-y').value);
+    if (!nome || !Number.isFinite(w) || !Number.isFinite(h) || w < 160 || w > 900 || h < 140 || h > 900 || x < 0 || x > 100 || y < 0 || y > 100) {
+      $('ifm-new-popup-message').textContent = 'Confira o nome, as dimensões e as posições informadas.'; $('ifm-new-popup-message').classList.remove('ifm-oculto'); return;
+    }
+    const all = lerElementosSalvos();
+    const id = 'ifm-popup-' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
+    all.popup.push({ id, nome, andar: $('ifm-new-popup-floor').value, formato: popupShape.value, largura:w, altura:h, x, y });
+    localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(all));
+    window.dispatchEvent(new CustomEvent('ifm:dynamic-popups-updated'));
+    $('ifm-new-popup-message').textContent = 'Pop-up criado. Ele já aparece no mapa e será sincronizado com os demais dispositivos.';
+    $('ifm-new-popup-message').classList.remove('ifm-oculto');
+  });
+
   // Ajuste proporcional por pop-up: largura e altura ficam no estado
   // compartilhado do site e são aplicadas à janela inteira.
   const IFM_POPUP_SCALE_KEY = 'ifm-admin-popup-scales';
-  const limitarEscalaPopup = n => Math.min(1.4, Math.max(0.65, Number(n) || 1));
+  const limitarEscalaPopup = n => Math.min(3, Math.max(0.2, Number(n) || 1));
   function lerEscalasPopups() {
     try {
       const v = JSON.parse(localStorage.getItem(IFM_POPUP_SCALE_KEY) || '{}');
@@ -753,12 +827,44 @@
       scaleY: limitarEscalaPopup(c.scaleY === undefined ? legado : c.scaleY)
     };
   }
+  function desenharMiniMapaPopup() {
+    const p = $('ifm-popup-preview-map'), alvo = $('ifm-popup-scale-target').value;
+    p.innerHTML = ''; p.style.position = 'relative'; p.style.overflow = 'hidden';
+    const adicionar = (o, classe) => {
+      if (!o || ![o.x,o.y,o.w,o.h].every(v => Number.isFinite(Number(v)))) return;
+      const d = document.createElement('i'); d.style.cssText = 'position:absolute;display:block;box-sizing:border-box;left:'+o.x+'%;top:'+o.y+'%;width:'+o.w+'%;height:'+o.h+'%;';
+      d.style.background = classe === 'botao' ? '#cdeccd' : '#faf8c0'; d.style.border = '1px solid ' + (classe === 'botao' ? '#5aa874' : '#333'); p.appendChild(d);
+    };
+    if (alvo.startsWith('imagens/')) {
+      ((D.quadradinhosDosPopups || {})[alvo] || []).forEach(o => { if (o.cor !== 'escura') adicionar(o,'sala'); });
+      ((D.botoesDosPopups || {})[alvo] || []).forEach(o => adicionar(o,'botao'));
+    } else {
+      let rooms = {}; try { rooms = JSON.parse(localStorage.getItem('ifm-admin-room-overrides') || '{}'); } catch (_) {}
+      Object.values(rooms).forEach(room => {
+        const pos = room && room.posicoes || {};
+        ['popupSq','popupPrimeiroSq'].forEach(k => (pos[k] || []).filter(g => g.popup === alvo).forEach(g => adicionar(g,'sala')));
+        ['popupBtn','popupPrimeiroBtn'].forEach(k => (pos[k] || []).filter(g => g.popup === alvo).forEach(g => adicionar(g,'botao')));
+      });
+      const el = lerElementosSalvos();
+      (el.corredor || []).filter(o => o.popup === alvo && !o._deleted).forEach(o => adicionar({x:o.x,y:o.y,w:o.direcao==='h'?o.comprimento:o.espessura,h:o.direcao==='h'?o.espessura:o.comprimento},'corredor'));
+      (el.parede || []).filter(o => o.popup === alvo && !o._deleted).forEach(o => adicionar({x:o.x,y:o.y,w:o.direcao==='h'?o.comprimento:0.5,h:o.direcao==='h'?0.5:o.comprimento},'parede'));
+    }
+  }
   function atualizarPreviewPopup() {
     const x = limitarEscalaPopup($('ifm-popup-width-range').value);
     const y = limitarEscalaPopup($('ifm-popup-height-range').value);
     $('ifm-popup-width-value').textContent = Math.round(x * 100) + '%';
     $('ifm-popup-height-value').textContent = Math.round(y * 100) + '%';
     $('ifm-popup-preview-map').style.transform = 'scale(' + x + ',' + y + ')';
+    desenharMiniMapaPopup();
+  }
+  function atualizarOpcoesPopups() {
+    const sel = $('ifm-popup-scale-target');
+    [...sel.querySelectorAll('option[data-dynamic="1"]')].forEach(o => o.remove());
+    const popups = lerElementosSalvos().popup || [];
+    popups.filter(p => p && p.id && !p._deleted).forEach(p => {
+      const op = document.createElement('option'); op.value = p.id; op.textContent = p.nome + ' (' + (p.andar === 'primeiro' ? '1º andar' : 'Térreo') + ')'; op.dataset.dynamic = '1'; sel.appendChild(op);
+    });
   }
   function carregarControlesPopup() {
     const c = configPopupAtual();
@@ -767,7 +873,7 @@
     atualizarPreviewPopup();
   }
   $('ifm-resize-popups').addEventListener('click', () => {
-    carregarControlesPopup();
+    atualizarOpcoesPopups(); carregarControlesPopup();
     mensagemPopup('');
     mostrar('ifm-popup-resize');
   });
@@ -800,15 +906,14 @@
   }
   $('ifm-factory-reset').addEventListener('click', () => {
     if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradores podem restaurar as configurações de fábrica.', 'erro'); return; }
-    $('ifm-factory-ack').checked = false;
     $('ifm-factory-phrase').value = '';
     mensagemFabrica('');
     mostrar('ifm-factory-screen');
   });
   $('ifm-factory-confirm').addEventListener('click', async () => {
     if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradores podem restaurar as configurações de fábrica.', 'erro'); return; }
-    if (!$('ifm-factory-ack').checked || $('ifm-factory-phrase').value.trim() !== 'IFMA 2025') {
-      mensagemFabrica('Marque a confirmação e digite exatamente IFMA 2025.', true);
+    if ($('ifm-factory-phrase').value.trim() !== 'eu estou ciente dos riscos e falei com os outros administradores, por fim concordamos em restaurar o site às configurações de fábrica, o que significa fazer ele voltar a ser o que era em 2026') {
+      mensagemFabrica('Digite a frase completa, exatamente como foi solicitada, para confirmar.', true);
       return;
     }
     if (!window.confirm('Última confirmação: todas as alterações administrativas compartilhadas serão descartadas para todos os dispositivos. Deseja continuar?')) return;
@@ -818,7 +923,7 @@
       localStorage.removeItem('ifm-admin-room-overrides');
       localStorage.removeItem('ifm-admin-map-elements');
       localStorage.removeItem('ifm-admin-popup-scales');
-      window.alert('Configurações-base do IFMA 2025 restauradas. O site será recarregado.');
+      window.alert('Configurações-base do IFMA 2026 restauradas. O site será recarregado.');
       location.reload();
     } catch (e) {
       mensagemFabrica('Não foi possível restaurar: ' + e.message, true);
@@ -867,10 +972,10 @@
   function lerElementosSalvos() {
     try {
       const p = JSON.parse(localStorage.getItem(ELEMENTOS_CHAVE) || '{}') || {};
-      return { corredor: Array.isArray(p.corredor) ? p.corredor : [], parede: Array.isArray(p.parede) ? p.parede : [] };
-    } catch (_) { return { corredor: [], parede: [] }; }   // armazenamento corrompido: não impede abrir o editor
+      return { corredor: Array.isArray(p.corredor) ? p.corredor : [], parede: Array.isArray(p.parede) ? p.parede : [], popup: Array.isArray(p.popup) ? p.popup : [] };
+    } catch (_) { return { corredor: [], parede: [], popup: [] }; }   // armazenamento corrompido: não impede abrir o editor
   }
-  function gravarElementosSalvos(todos) { localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(todos)); }
+  function gravarElementosSalvos(todos) { const atual = lerElementosSalvos(); localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify({ ...todos, popup: Array.isArray(todos.popup) ? todos.popup : atual.popup })); }
   const novoIdElemento = tipo => 'ifm-' + tipo + '-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8);
 
   // Elementos dos arquivos-fonte + alterações locais.
@@ -969,8 +1074,9 @@
   // Filtros da lista (guardados enquanto o editor está aberto, para não zerarem ao voltar do formulário).
   let elFiltro = { local: '', popup: '', q: '' };
   // Onde o elemento fica: térreo (mapa geral), 1º andar ou um recorte/pop-up do térreo.
-  const localDoElemento = it => it.popup ? { k: 'popup', rot: 'Pop-up · ' + popupRotulo(it.popup) }
-    : it.andar === 'primeiro' ? { k: 'primeiro', rot: '1º andar' } : { k: 'terreo', rot: 'Térreo' };
+  const andarDoPopup = id => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === id); return p ? p.andar : 'terreo'; };
+  const localDoElemento = it => it.popup ? { k: 'popup', rot: 'Pop-up · ' + popupRotulo(it.popup), andar: andarDoPopup(it.popup) }
+    : it.andar === 'primeiro' ? { k: 'primeiro', rot: '1º andar', andar: 'primeiro' } : { k: 'terreo', rot: 'Térreo', andar: 'terreo' };
 
   function elementoListar() {
     elementoEmForm = false;
@@ -989,7 +1095,7 @@
     lb.append(sp, busca); linha.appendChild(lb);
 
     const filtros = document.createElement('div'); filtros.className = 'ifm-filtros'; filtros.setAttribute('role', 'group'); filtros.setAttribute('aria-label', 'Filtrar por local'); filtros.style.marginBottom = '12px';
-    const opcoes = [['', rotulo === 'parede' ? 'Todas' : 'Todos', elementoLista.length], ['terreo', 'Térreo', cont('terreo')], ['primeiro', '1º andar', cont('primeiro')]];
+    const opcoes = [['', rotulo === 'parede' ? 'Todas' : 'Todos', elementoLista.length], ['terreo', 'Térreo', cont('terreo')], ['primeiro', '1º andar', cont('primeiro')], ['popup', 'Pop-ups', cont('popup')]];
     opcoes.forEach(([k, rot, n]) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ifm-chip'; b.dataset.local = k; b.textContent = rot + ' (' + n + ')';
       filtros.appendChild(b);
@@ -1003,6 +1109,7 @@
       selRecorte = document.createElement('select');
       const op0 = document.createElement('option'); op0.value = ''; op0.textContent = 'Todos os pop-ups'; selRecorte.appendChild(op0);
       const vistos = new Map();
+      popupsDisponiveis().forEach(k => vistos.set(popupId(k), { chave: k, n: 0 }));
       elementoLista.forEach(it => { if (it.popup) { const id = popupId(it.popup); if (!vistos.has(id)) vistos.set(id, { chave: it.popup, n: 0 }); vistos.get(id).n++; } });
       [...vistos.values()].sort((a, b) => popupRotulo(a.chave).localeCompare(popupRotulo(b.chave), 'pt-BR')).forEach(v => {
         const op = document.createElement('option'); op.value = v.chave; op.textContent = popupRotulo(v.chave) + ' (' + v.n + ')'; selRecorte.appendChild(op);
@@ -1066,7 +1173,7 @@
     $('ifm-admin-corpo').scrollTop = 0;   // senão o formulário abria rolado, herdando a posição da lista
     const dica = document.createElement('p'); dica.className = 'ifm-dica';
     dica.textContent = 'Os dados são guardados localmente. X e Y (canto superior esquerdo), comprimento' + (ehCorredor ? ' e espessura' : '') + ' são porcentagens do mapa.';
-    const opcoesPopup = Object.keys(POPUP_NOMES).map(k => '<option value="imagens/' + k + '.png">' + esc(POPUP_NOMES[k]) + '</option>').join('');
+    const opcoesPopup = popupsDisponiveis().map(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); const andarPopup = p ? p.andar : 'terreo'; return '<option value="' + esc(k) + '" data-andar="' + andarPopup + '">' + esc(popupRotulo(k)) + '</option>'; }).join('');
     const form = document.createElement('form'); form.noValidate = true;
     form.innerHTML =
       '<div class="ifm-geo-corpo"><div class="ifm-prev-caixa" id="ifm-element-prev"></div><div class="ifm-geo-campos">' +
@@ -1078,7 +1185,7 @@
         '<label class="ifm-campo"><span>Comprimento (%)</span><input name="comprimento" type="number" min="0.1" step="any" required></label>' +
         (ehCorredor ? '<label class="ifm-campo"><span>Espessura (%)</span><input name="espessura" type="number" min="0.1" step="any" required></label>' : '') +
         '<label class="ifm-campo"><span>Direção do comprimento</span><select name="direcao"><option value="h">Horizontal</option><option value="v">Vertical</option></select></label>' +
-        '<label class="ifm-campo" id="ifm-popup-location-field" style="grid-column:1/-1"><span>Pop-up do térreo (opcional)</span><select name="popup"><option value="">Mapa geral / andar</option>' + opcoesPopup + '</select></label>' +
+        '<label class="ifm-campo" id="ifm-popup-location-field" style="grid-column:1/-1"><span>Pop-up (opcional)</span><select name="popup"><option value="">Mapa geral / andar</option>' + opcoesPopup + '</select></label>' +
       '</div></fieldset></div></div>' +
       '<div class="ifm-rodape-botoes" style="margin-top:14px"><button class="ifm-btn ifm-verde" type="submit">Salvar</button>' +
         '<button class="ifm-btn ifm-neutro" type="button" data-acao="cancelar">Cancelar</button>' +
@@ -1088,9 +1195,11 @@
     Object.keys(it).forEach(k => { const c = campo(k); if (c) c.value = it[k]; });
     const campoPopup = campo('popup'), campoAndar = campo('andar'), campoPopupWrap = $('ifm-popup-location-field');
     const atualizarCampoPopup = () => {
-      const primeiroAndar = campoAndar.value === 'primeiro';
-      campoPopupWrap.hidden = primeiroAndar;
-      if (primeiroAndar) campoPopup.value = '';
+      const andarAtual = campoAndar.value;
+      [...campoPopup.options].forEach(op => { if (!op.value) return; op.hidden = op.dataset.andar !== andarAtual; });
+      const selecionada = campoPopup.selectedOptions[0];
+      if (selecionada && selecionada.value && selecionada.dataset.andar !== andarAtual) campoPopup.value = '';
+      campoPopupWrap.hidden = false;
     };
     atualizarCampoPopup();
     campoAndar.addEventListener('change', () => { atualizarCampoPopup(); atualizarPrev(); });
@@ -1321,7 +1430,7 @@
   const MM_MAX_LARGURA = 280, MM_MAX_ALTURA = 330;
   const MM_NOME_ANDAR = { terreo: 'Mapa do térreo', primeiro: 'Mapa do 1º andar' };
 
-  const razaoMapa = (andar, popup) => popup ? razaoDe('popupSq', popup) : CATS[andar === 'primeiro' ? 'primSq' : 'terreoSq'].ratio;
+  const razaoMapa = (andar, popup) => { if (popup) { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === popup); if (p) return [Number(p.largura) || 320, Number(p.altura) || 320]; return razaoDe('popupSq', popup); } return CATS[andar === 'primeiro' ? 'primSq' : 'terreoSq'].ratio; };
   const numeroOuZero = v => (isFinite(parseFloat(v)) ? parseFloat(v) : 0);
   const nomeChaveSala = o => norm(o.pesquisa || o.nome);
 
@@ -1339,6 +1448,20 @@
         if (o && o.cor !== 'escura' && !fora(o, cfg.excluirSalas)) ctx.salas.push(o);
       });
       ctx.botoes = ((D.botoesDosPopups || {})[cfg.popup] || []).filter(o => o && !fora(o, cfg.excluirBotoes));
+      // Também inclui elementos adicionados pelo painel (inclusive em pop-ups
+      // recém-criados), para a miniatura refletir o conteúdo real da janela.
+      const categoriasPopup = ['popupSq','popupBtn','popupPrimeiroSq','popupPrimeiroBtn'];
+      let overrides = {};
+      try { overrides = JSON.parse(localStorage.getItem('ifm-admin-room-overrides') || '{}') || {}; } catch (_) {}
+      Object.values(overrides).forEach(room => {
+        const pos = room && room.posicoes || {};
+        categoriasPopup.forEach(cat => (pos[cat] || []).forEach(g => {
+          if (!g || g.popup !== cfg.popup) return;
+          const obj = {x:g.x,y:g.y,w:g.w,h:g.h,nome:room.nomeBotao || room.nome || '',cor:'clara'};
+          if (cat.toLowerCase().includes('btn')) ctx.botoes.push(obj);
+          else if (!fora(obj, cfg.excluirSalas)) ctx.salas.push(obj);
+        }));
+      });
     } else {
       ((cfg.andar === 'primeiro' ? D.salasPrimeiroAndar : D.salasTerreo) || []).forEach(o => {
         if (o && o.cor !== 'escura' && !fora(o, cfg.excluirSalas)) ctx.salas.push(o);
@@ -1415,7 +1538,7 @@
   // elemento aberto (sai do fundo, porque é desenhado em verde).
   function miniaturaDoElemento(tipo, v, idAtual) {
     const popup = v.popup || '';
-    const andar = popup ? 'terreo' : v.andar;
+    const andar = popup ? andarDoPopup(popup) : v.andar;
     const medida = { x: v.x, y: v.y, comprimento: v.comprimento, espessura: v.espessura, direcao: v.direcao };
     const alvo = tipo === 'corredor' ? retanguloDoCorredor(medida) : linhaDaParede(medida);
     alvo.principal = true;
@@ -1466,7 +1589,8 @@
       const l = document.createElement('label'); l.className = 'ifm-campo'; l.style.gridColumn = '1/-1';
       const s = document.createElement('span'); s.textContent = 'Pop-up';
       const sel = document.createElement('select');
-      const ks = popupsDisponiveis(); if (it.popup && !ks.includes(it.popup)) ks.push(it.popup);
+      const andarPopup = (cat === 'popupPrimeiroSq' || cat === 'popupPrimeiroBtn') ? 'primeiro' : 'terreo';
+      const ks = popupsDisponiveis().filter(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); return p ? p.andar === andarPopup : andarPopup === 'terreo'; }); if (it.popup && !ks.includes(it.popup)) ks.push(it.popup);
       ks.forEach(k => { const op = document.createElement('option'); op.value = k; op.textContent = popupRotulo(k); sel.appendChild(op); });
       sel.value = it.popup;
       sel.addEventListener('change', () => { it.popup = sel.value; redesenhar(); });

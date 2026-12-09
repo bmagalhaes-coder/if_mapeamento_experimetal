@@ -528,9 +528,9 @@ function inicializarBotoesRecortesTerreo() {
             let configuracoesEscala = {};
             try { configuracoesEscala = JSON.parse(localStorage.getItem('ifm-admin-popup-scales') || '{}') || {}; } catch (_) {}
             const ajustePopup = configuracoesEscala[info.imagem] || {};
-            const legado = Math.min(1.4, Math.max(0.65, Number(ajustePopup.scale) || 1));
-            const multiplicadorX = Math.min(1.4, Math.max(0.65, Number(ajustePopup.scaleX === undefined ? legado : ajustePopup.scaleX) || 1));
-            const multiplicadorY = Math.min(1.4, Math.max(0.65, Number(ajustePopup.scaleY === undefined ? legado : ajustePopup.scaleY) || 1));
+            const legado = Math.min(3, Math.max(0.2, Number(ajustePopup.scale) || 1));
+            const multiplicadorX = Math.min(3, Math.max(0.2, Number(ajustePopup.scaleX === undefined ? legado : ajustePopup.scaleX) || 1));
+            const multiplicadorY = Math.min(3, Math.max(0.2, Number(ajustePopup.scaleY === undefined ? legado : ajustePopup.scaleY) || 1));
             const escalaFinalX = baseEscala * multiplicadorX;
             const escalaFinalY = baseEscala * multiplicadorY;
             const origensValidas = ['center center','left top','center top','right top','right center','right bottom','center bottom','left bottom','left center'];
