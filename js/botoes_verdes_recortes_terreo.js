@@ -474,6 +474,20 @@ function inicializarBotoesRecortesTerreo() {
 
     window.addEventListener('resize', window.__resizeListenerPopupTerreo);
 
+    // Fecha o pop-up do recorte também pela tecla Esc. O listener anterior
+    // é removido antes de registrar outro, evitando duplicação caso o
+    // inicializador seja executado novamente por uma tentativa de retry.
+    if (window.__escapeListenerPopupTerreo) {
+        document.removeEventListener('keydown', window.__escapeListenerPopupTerreo);
+    }
+    window.__escapeListenerPopupTerreo = (e) => {
+        if (e.key !== 'Escape' || !popup.classList.contains('ativo')) return;
+        e.preventDefault();
+        popup.classList.remove('ativo');
+        popupAberto = null;
+    };
+    document.addEventListener('keydown', window.__escapeListenerPopupTerreo);
+
     // fechar popup ao clicar fora
     popup.addEventListener('click', e => {
 
