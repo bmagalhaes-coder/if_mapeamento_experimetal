@@ -60,9 +60,21 @@
   #ifm-admin-panel .ifm-acesso-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--linha);border-radius:10px;background:var(--papel)}
   #ifm-admin-panel .ifm-acesso-email{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650;font-size:12.5px}
   #ifm-admin-panel .ifm-acesso-item .ifm-dica{align-self:center;display:flex;align-items:center;justify-content:center;text-align:center;min-width:78px;margin:0}
-  #ifm-admin-panel #ifm-user-email{min-height:48px;font-size:16px}
-  #ifm-admin-panel #ifm-factory-reset{border-color:#b3261e;background:#b3261e;color:#fff}
-  #ifm-admin-panel #ifm-factory-reset:hover{background:#8f1d17}
+  /* Ajustes visuais do gerenciamento de e-mails */
+  #ifm-admin-panel #ifm-user-add-form .ifm-grade.largo{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  #ifm-admin-panel #ifm-user-email{min-height:42px;font-size:13.5px;padding:8px 10px}
+  #ifm-admin-panel #ifm-user-email::placeholder{font-size:12.5px;opacity:.78}
+  #ifm-admin-panel #ifm-user-role{min-height:42px;font-size:13.5px}
+  #ifm-admin-panel #ifm-user-add-form button[type=submit]{padding:7px 13px;min-height:36px;font-size:13.5px;border-radius:9px}
+  /* Restauração é uma ação crítica, mas o botão deve continuar discreto e legível. */
+  #ifm-admin-panel #ifm-factory-reset{border:1px solid #c65a54!important;border-left:4px solid #b3261e!important;background:#fff7f6!important;color:#8f1d17!important;box-shadow:none}
+  #ifm-admin-panel #ifm-factory-reset b{color:#8f1d17!important}
+  #ifm-admin-panel #ifm-factory-reset span{color:#6f3936!important}
+  #ifm-admin-panel #ifm-factory-reset:hover{border-color:#b3261e!important;background:#fde9e7!important}
+  body.modo-escuro #ifm-admin-panel #ifm-factory-reset{background:#342321!important;border-color:#a94d47!important;color:#ffd9d5!important}
+  body.modo-escuro #ifm-admin-panel #ifm-factory-reset b{color:#ffd9d5!important}
+  body.modo-escuro #ifm-admin-panel #ifm-factory-reset span{color:#edc3bf!important}
+  body.modo-escuro #ifm-admin-panel #ifm-factory-reset:hover{background:#492b28!important}
   #ifm-admin-panel .ifm-acesso-lista{display:grid;gap:8px;margin:0;padding:0;list-style:none}
   #ifm-admin-panel .ifm-tela-aviso{padding:12px 14px;border:1px solid var(--linha);border-radius:10px;background:var(--superficie);color:var(--texto);font-size:13px;line-height:1.5}
   #ifm-admin-panel .ifm-tela-aviso.atencao{border-color:#b68a35;background:var(--aviso);color:var(--aviso-texto)}
