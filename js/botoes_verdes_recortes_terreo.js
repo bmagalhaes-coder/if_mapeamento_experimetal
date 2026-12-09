@@ -341,25 +341,22 @@ const TAMANHO_FECHAR_MINIMO_PX = 23;
 // (em telas giradas/baixas a caixa do popup encolhe bem mais que nas
 // verticais, e sem isso o X ficava com o tamanho fixo de sempre — enorme
 // perto de um popup pequeno).
-function aplicarTamanhoPopup(elemento, wrapperElemento, proporcao, escala, btnFechar) {
+function aplicarTamanhoPopup(elemento, wrapperElemento, proporcao, escalaX, escalaY, btnFechar) {
 
     const [razaoLargura, razaoAltura] = proporcao
         .split('/')
         .map(parte => parseFloat(parte.trim()));
 
-    // Espaço livre na tela: desconta o padding do fundo escuro
-    // (.popup-mapa, 20px) e do cartão (.popup-conteudo, 14px) dos 2 lados.
+    // A largura e a altura são calculadas separadamente para permitir
+    // formatos mais largos ou mais altos sem ultrapassar a tela.
     const folga = 2 * (20 + 14);
-
-    const larguraDisponivel = (window.innerWidth - folga) / escala;
-    const alturaDisponivel = (window.innerHeight - folga) / escala;
-
+    const larguraDisponivel = (window.innerWidth - folga) / escalaX;
+    const alturaDisponivel = (window.innerHeight - folga) / escalaY;
     const larguraMaxima = Math.min(420, larguraDisponivel);
-    const alturaMaxima = Math.min((window.innerHeight * 0.85) / escala, alturaDisponivel);
+    const alturaMaxima = Math.min((window.innerHeight * 0.85) / escalaY, alturaDisponivel);
 
     let largura = larguraMaxima;
     let altura = largura * (razaoAltura / razaoLargura);
-
     if (altura > alturaMaxima) {
         altura = alturaMaxima;
         largura = altura * (razaoLargura / razaoAltura);
@@ -367,29 +364,19 @@ function aplicarTamanhoPopup(elemento, wrapperElemento, proporcao, escala, btnFe
 
     elemento.style.width = `${largura}px`;
     elemento.style.height = `${altura}px`;
-
-    // O wrapper (pai da foto) também precisa do tamanho explícito: ele é
-    // um container de cqw (ver botoes_verdes_recortes_terreo.css) e container
-    // sem largura/altura explícita vira zero, "amassando" o pop-up.
     if (wrapperElemento) {
         wrapperElemento.style.width = `${largura}px`;
         wrapperElemento.style.height = `${altura}px`;
     }
-
     if (btnFechar) {
-        const tamanhoFechar = Math.max(
-            TAMANHO_FECHAR_MINIMO_PX,
-            Math.min(
-                TAMANHO_FECHAR_REFERENCIA_PX,
-                largura * (TAMANHO_FECHAR_REFERENCIA_PX / REFERENCIA_LARGURA_POPUP_PX)
-            )
-        );
-
+        const tamanhoFechar = Math.max(TAMANHO_FECHAR_MINIMO_PX, Math.min(
+            TAMANHO_FECHAR_REFERENCIA_PX,
+            largura * (TAMANHO_FECHAR_REFERENCIA_PX / REFERENCIA_LARGURA_POPUP_PX)
+        ));
         btnFechar.style.width = `${tamanhoFechar}px`;
         btnFechar.style.height = `${tamanhoFechar}px`;
         btnFechar.style.fontSize = `${tamanhoFechar * (18 / TAMANHO_FECHAR_REFERENCIA_PX)}px`;
     }
-
 }
 
 // Cria os botões invisíveis + a infraestrutura do pop-up (foto ampliada
@@ -476,10 +463,11 @@ function inicializarBotoesRecortesTerreo() {
             imagemPopup,
             popupImagemWrapper,
             proporcaoRecortes[popupAberto.imagem] || "1 / 1",
-            popupAberto.escalaFinal,
+            popupAberto.escalaFinalX,
+            popupAberto.escalaFinalY,
             btnFechar
         );
-        popupConteudo.style.transform = `scale(${popupAberto.escalaFinal})`;
+        popupConteudo.style.transform = `scale(${popupAberto.escalaFinalX}, ${popupAberto.escalaFinalY})`;
         popupConteudo.style.transformOrigin = popupAberto.origemPopup || 'center center';
 
     };
@@ -540,20 +528,18 @@ function inicializarBotoesRecortesTerreo() {
             let configuracoesEscala = {};
             try { configuracoesEscala = JSON.parse(localStorage.getItem('ifm-admin-popup-scales') || '{}') || {}; } catch (_) {}
             const ajustePopup = configuracoesEscala[info.imagem] || {};
-            const multiplicador = Math.min(1.4, Math.max(0.65, Number(ajustePopup.scale) || 1));
-            const escalaFinal = baseEscala * multiplicador;
+            const legado = Math.min(1.4, Math.max(0.65, Number(ajustePopup.scale) || 1));
+            const multiplicadorX = Math.min(1.4, Math.max(0.65, Number(ajustePopup.scaleX === undefined ? legado : ajustePopup.scaleX) || 1));
+            const multiplicadorY = Math.min(1.4, Math.max(0.65, Number(ajustePopup.scaleY === undefined ? legado : ajustePopup.scaleY) || 1));
+            const escalaFinalX = baseEscala * multiplicadorX;
+            const escalaFinalY = baseEscala * multiplicadorY;
             const origensValidas = ['center center','left top','center top','right top','right center','right bottom','center bottom','left bottom','left center'];
             const origemPopup = origensValidas.includes(ajustePopup.anchor) ? ajustePopup.anchor : 'center center';
 
-            // Tamanho (px) da caixa do popup — não depende de nenhuma
-            // foto ter carregado.
-            aplicarTamanhoPopup(imagemPopup, popupImagemWrapper, proporcaoRecortes[info.imagem] || "1 / 1", escalaFinal, btnFechar);
-
-            // Guarda o que está aberto agora, pra o listener de
-            // resize (acima) saber o que recalcular.
-            popupAberto = { imagem: info.imagem, escalaFinal, origemPopup };
-
-            popupConteudo.style.transform = `scale(${escalaFinal})`;
+            // Tamanho (px) da caixa do pop-up, respeitando largura e altura.
+            aplicarTamanhoPopup(imagemPopup, popupImagemWrapper, proporcaoRecortes[info.imagem] || "1 / 1", escalaFinalX, escalaFinalY, btnFechar);
+            popupAberto = { imagem: info.imagem, escalaFinalX, escalaFinalY, origemPopup };
+            popupConteudo.style.transform = `scale(${escalaFinalX}, ${escalaFinalY})`;
             popupConteudo.style.transformOrigin = origemPopup;
 
             popup.querySelectorAll('.botao-popup')

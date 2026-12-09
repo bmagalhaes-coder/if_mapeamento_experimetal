@@ -1,7 +1,4 @@
-/* Protótipo da área administrativa do IF Mapeamento.
-   A autenticação real e o salvamento compartilhado serão integrados depois.
-   Este protótipo não deve ser publicado como protegido: ainda não exige login.
-
+/* Área administrativa do IF Mapeamento.
    Este arquivo é autossuficiente: injeta o próprio CSS e o próprio HTML,
    igual ao acessibilidade_sr_only.js. Basta incluir o <script> na página.
 
@@ -46,6 +43,37 @@
   #ifm-admin-panel .ifm-x{flex:none;width:38px;height:38px;border:0;border-radius:10px;background:var(--superficie);color:var(--texto);font-size:20px;line-height:1;cursor:pointer}
   #ifm-admin-panel .ifm-x:hover{background:var(--linha)}
   #ifm-admin-panel .ifm-aviso{margin:0 0 14px;padding:9px 12px;border-radius:10px;background:var(--aviso);color:var(--aviso-texto);font-size:12.5px;line-height:1.4}
+  #ifm-auth-box{color:#18221b}
+  #ifm-auth-box .ifm-auth-card{width:100%;max-width:460px;padding:30px;border:1px solid #dce7dc;border-radius:22px;background:linear-gradient(145deg,#fff 0%,#f3f8f2 100%);box-shadow:0 24px 70px #0005}
+  #ifm-auth-box .ifm-auth-mark{display:flex;align-items:center;justify-content:center;width:52px;height:52px;margin-bottom:20px;border-radius:16px;background:#e4f3e7;color:#17602d;font-size:25px;font-weight:800}
+  #ifm-auth-box .ifm-auth-kicker{margin:0 0 7px;color:#26713b;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+  #ifm-auth-box h2{margin:0 0 9px;font-size:25px;line-height:1.2;color:#18221b}
+  #ifm-auth-box .ifm-auth-description{margin:0 0 22px;color:#58675c;font-size:14px;line-height:1.55}
+  #ifm-auth-box .ifm-auth-primary{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;padding:12px 16px;border:0;border-radius:12px;background:#1f7a3a;color:#fff;font-weight:750;font-size:15px;cursor:pointer}
+  #ifm-auth-box .ifm-auth-primary:hover{background:#17602d}
+  #ifm-auth-box .ifm-auth-secondary{width:100%;margin-top:10px;min-height:42px;border:1px solid #d4ded5;border-radius:12px;background:#fff;color:#425147;font-weight:650;cursor:pointer}
+  #ifm-auth-box .ifm-auth-foot{margin:18px 0 0;color:#6c786e;font-size:11.5px;line-height:1.45;text-align:center}
+  body.modo-escuro #ifm-auth-box .ifm-auth-card{background:linear-gradient(145deg,#202820 0%,#18221b 100%);border-color:#405044;color:#f0f4f0}
+  body.modo-escuro #ifm-auth-box h2{color:#f0f4f0}
+  body.modo-escuro #ifm-auth-box .ifm-auth-description,body.modo-escuro #ifm-auth-box .ifm-auth-foot{color:#b5c0b7}
+  body.modo-escuro #ifm-auth-box .ifm-auth-secondary{background:#242c25;border-color:#526255;color:#e8eee8}
+  #ifm-admin-panel .ifm-acesso-item{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--linha);border-radius:10px;background:var(--papel)}
+  #ifm-admin-panel .ifm-acesso-email{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:650}
+  #ifm-admin-panel .ifm-acesso-lista{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+  #ifm-admin-panel .ifm-tela-aviso{padding:12px 14px;border:1px solid var(--linha);border-radius:10px;background:var(--superficie);color:var(--texto);font-size:13px;line-height:1.5}
+  #ifm-admin-panel .ifm-tela-aviso.atencao{border-color:#b68a35;background:var(--aviso);color:var(--aviso-texto)}
+  #ifm-admin-panel .ifm-tela-aviso.erro{border-color:var(--perigo);background:var(--perigo-claro);color:var(--texto)}
+  #ifm-admin-panel .ifm-popup-preview-mapa{width:190px;height:116px;border:2px solid var(--verde);border-radius:8px;background:linear-gradient(135deg,var(--verde-claro),var(--papel));display:flex;align-items:center;justify-content:center;color:var(--texto);font-size:12px;font-weight:700;transform-origin:center;transition:transform .12s}
+  #ifm-admin-panel .ifm-popup-dimensoes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  #ifm-admin-panel .ifm-popup-dimensoes input{margin-top:8px}
+  #ifm-admin-panel .ifm-escolha-secundaria{border-color:var(--linha)!important;background:var(--superficie)}
+  #ifm-admin-panel .ifm-escolha-secundaria:hover{border-color:var(--verde)!important;background:var(--verde-claro)}
+  #ifm-admin-panel .ifm-escolha-secundaria b{color:var(--texto)}
+  #ifm-admin-panel .ifm-chip-terreo{border-color:rgba(31,122,58,.45);color:var(--verde-escuro)}
+  #ifm-admin-panel .ifm-chip-primeiro{border-color:rgba(11,107,203,.45);color:var(--foco)}
+  #ifm-admin-panel .ifm-chip-terreo[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}
+  #ifm-admin-panel .ifm-chip-primeiro[aria-pressed=true]{background:#0b6bcb;border-color:#0b6bcb;color:#fff}
+  @media(max-width:520px){#ifm-auth-box .ifm-auth-card{padding:24px 20px;border-radius:18px}#ifm-auth-box h2{font-size:22px}#ifm-admin-panel .ifm-popup-dimensoes{grid-template-columns:1fr}}
   #ifm-admin-panel .ifm-corpo{flex:1;min-height:0;overflow-y:auto;padding:18px;overscroll-behavior:contain}
   #ifm-admin-panel .ifm-oculto{display:none!important}
 
@@ -69,7 +97,7 @@
   #ifm-admin-panel .ifm-tag{flex:none;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--superficie);color:var(--suave);border:1px solid var(--linha)}
   #ifm-admin-panel .ifm-tag-terreo{background:rgba(31,122,58,.14);color:var(--verde-escuro);border-color:rgba(31,122,58,.35)}
   #ifm-admin-panel .ifm-tag-primeiro{background:rgba(11,107,203,.13);color:var(--foco);border-color:rgba(11,107,203,.35)}
-  #ifm-admin-panel .ifm-tag-recorte{background:var(--aviso);color:var(--aviso-texto);border-color:rgba(160,120,0,.4)}
+  #ifm-admin-panel .ifm-tag-popup{background:var(--superficie);color:var(--suave);border-color:var(--linha)}
   #ifm-admin-panel .ifm-vazio{padding:22px 10px;text-align:center;color:var(--suave);font-size:14px}
   #ifm-admin-panel input[type=range]{width:100%;accent-color:var(--verde)}
   #ifm-admin-panel .ifm-preview-ancora{height:190px;border:1px dashed var(--linha);border-radius:12px;background:var(--superficie);display:flex;align-items:center;justify-content:center;overflow:hidden;margin:12px 0}
@@ -190,17 +218,16 @@
         <button type="button" id="ifm-admin-close" class="ifm-x" aria-label="Fechar">✕</button>
       </header>
       <div class="ifm-corpo" id="ifm-admin-corpo">
-        <p class="ifm-aviso">Acesso restrito a e-mails autorizados. As alterações são compartilhadas pelo Supabase quando a integração estiver configurada.</p>
         <div id="ifm-admin-menu" class="ifm-escolhas">
           <button type="button" id="ifm-edit-existing" class="ifm-escolha"><b>Editar sala existente</b><span>Altere textos, horários e a posição de uma sala já cadastrada.</span></button>
           <button type="button" id="ifm-create-new" class="ifm-escolha"><b>Criar uma nova sala</b><span>Cadastre uma sala que ainda não existe no mapa.</span></button>
-          <button type="button" id="ifm-resize-popups" class="ifm-escolha"><b>Redimensionar pop-ups</b><span>Ajuste o tamanho dos recortes e escolha o ponto que deve permanecer fixo.</span></button>
+          <button type="button" id="ifm-resize-popups" class="ifm-escolha"><b>Redimensionar pop-ups</b><span>Ajuste a largura e a altura de cada janela.</span></button>
           <button type="button" id="ifm-edit-corridor" class="ifm-escolha"><b>Editar corredores</b><span>Altere corredores já cadastrados no mapa.</span></button>
           <button type="button" id="ifm-create-corridor" class="ifm-escolha"><b>Criar corredor</b><span>Adicione um corredor ao mapa.</span></button>
           <button type="button" id="ifm-edit-wall" class="ifm-escolha"><b>Editar paredes</b><span>Altere paredes já cadastradas no mapa.</span></button>
           <button type="button" id="ifm-create-wall" class="ifm-escolha"><b>Criar parede</b><span>Adicione uma parede ao mapa.</span></button>
           <button type="button" id="ifm-manage-users" class="ifm-escolha"><b>Gerenciar e-mails autorizados</b><span>Disponível apenas para administradoras.</span></button>
-          <button type="button" id="ifm-factory-reset" class="ifm-escolha" style="border-color:#b3261e"><b>Voltar às configurações de fábrica — IFMA 2025</b><span>Descarta todas as alterações administrativas compartilhadas, inclusive redimensionamentos dos pop-ups, e restaura a configuração original dos arquivos do projeto.</span></button>
+          <button type="button" id="ifm-factory-reset" class="ifm-escolha ifm-escolha-secundaria"><b>Restaurar configurações de fábrica — IFMA 2025</b><span>Descarta todas as alterações administrativas compartilhadas, inclusive redimensionamentos dos pop-ups, e restaura a configuração original dos arquivos do projeto.</span></button>
           <button type="button" id="ifm-signout" class="ifm-escolha"><b>Sair da conta Google</b><span>Encerra a sessão administrativa neste dispositivo.</span></button>
         </div>
 
@@ -252,11 +279,11 @@
           </fieldset>
         </form>
 
-        <section id="ifm-popup-resize" class="ifm-oculto" aria-label="Redimensionar pop-ups">
-          <p class="ifm-dica">O ajuste é aplicado ao recorte inteiro: imagem, botões e elementos internos mantêm suas posições relativas.</p>
+        <section id="ifm-popup-resize" class="ifm-oculto" aria-label="Ajustar tamanho dos pop-ups">
+          <p class="ifm-dica">Escolha uma janela e ajuste sua largura e altura separadamente. Assim você pode deixá-la mais retangular, sem deformar os demais pop-ups.</p>
           <fieldset class="ifm-bloco">
-            <legend>Pop-up</legend>
-            <label class="ifm-campo"><span>Escolha o recorte</span>
+            <legend>Qual pop-up deseja ajustar?</legend>
+            <label class="ifm-campo"><span>Local</span>
               <select id="ifm-popup-scale-target">
                 <option value="imagens/biblioteca.png">Biblioteca</option>
                 <option value="imagens/cantina.png">Cantina</option>
@@ -270,39 +297,50 @@
             </label>
           </fieldset>
           <fieldset class="ifm-bloco">
-            <legend>Tamanho proporcional</legend>
-            <label class="ifm-campo"><span>Escala: <strong id="ifm-popup-scale-value">100%</strong></span>
-              <input id="ifm-popup-scale-range" type="range" min="0.65" max="1.4" step="0.05" value="1">
-            </label>
-            <p class="ifm-dica">100% mantém o tamanho atual. Valores menores reduzem o recorte; valores maiores ampliam.</p>
+            <legend>Formato da janela</legend>
+            <div class="ifm-popup-dimensoes">
+              <label class="ifm-campo"><span>Largura: <strong id="ifm-popup-width-value">100%</strong></span><input id="ifm-popup-width-range" type="range" min="0.65" max="1.4" step="0.05" value="1"></label>
+              <label class="ifm-campo"><span>Altura: <strong id="ifm-popup-height-value">100%</strong></span><input id="ifm-popup-height-range" type="range" min="0.65" max="1.4" step="0.05" value="1"></label>
+            </div>
+            <div class="ifm-preview-ancora" aria-label="Prévia do formato escolhido"><div id="ifm-popup-preview-map" class="ifm-popup-preview-mapa">Prévia do pop-up</div></div>
+            <p class="ifm-dica">100% mantém a proporção atual. Aumente só a largura ou só a altura para deixar o pop-up mais retangular.</p>
+          </fieldset>
+          <div id="ifm-popup-message" class="ifm-tela-aviso ifm-oculto" role="status" style="margin-top:12px"></div>
+          <div class="ifm-popup-acoes">
+            <button type="button" id="ifm-popup-scale-save" class="ifm-btn ifm-verde">Salvar tamanho</button>
+            <button type="button" id="ifm-popup-scale-reset" class="ifm-btn ifm-neutro">Voltar ao tamanho padrão</button>
+          </div>
+        </section>
+
+        <section id="ifm-users-screen" class="ifm-oculto" aria-label="Gerenciar e-mails autorizados">
+          <p class="ifm-dica">Autorize pessoas a entrar na área administrativa usando exatamente o endereço da conta Google delas.</p>
+          <fieldset class="ifm-bloco">
+            <legend>Adicionar acesso</legend>
+            <form id="ifm-user-add-form" novalidate>
+              <div class="ifm-grade largo">
+                <label class="ifm-campo"><span>E-mail Google</span><input id="ifm-user-email" type="email" placeholder="nome@instituicao.edu.br" autocomplete="email" required></label>
+                <label class="ifm-campo"><span>Nível de acesso</span><select id="ifm-user-role"><option value="editor">Editor — editar o mapa</option><option value="admin">Administrador — gerenciar acessos e restaurar</option></select></label>
+              </div>
+              <div class="ifm-popup-acoes"><button type="submit" class="ifm-btn ifm-verde">Autorizar e-mail</button></div>
+            </form>
           </fieldset>
           <fieldset class="ifm-bloco">
-            <legend>Ponto que permanece fixo</legend>
-            <label class="ifm-campo"><span>Alinhamento durante a redução/ampliação</span>
-              <select id="ifm-popup-scale-anchor">
-                <option value="center center">Centro</option>
-                <option value="left top">Canto superior esquerdo</option>
-                <option value="center top">Lado superior</option>
-                <option value="right top">Canto superior direito</option>
-                <option value="right center">Lado direito</option>
-                <option value="right bottom">Canto inferior direito</option>
-                <option value="center bottom">Lado inferior</option>
-                <option value="left bottom">Canto inferior esquerdo</option>
-                <option value="left center">Lado esquerdo</option>
-              </select>
-            </label>
-            <div class="ifm-preview-ancora" aria-label="Prévia ilustrativa do ponto de ancoragem">
-              <div class="ifm-preview-area">
-                <span id="ifm-popup-preview-point" class="ifm-preview-ponto"></span>
-                <div id="ifm-popup-preview-map" class="ifm-preview-mapa">Prévia do mapa</div>
-              </div>
-            </div>
-            <p class="ifm-dica">O ponto vermelho representa a referência fixa. A prévia é ilustrativa; a alteração real será aplicada ao pop-up escolhido.</p>
+            <legend>Contas autorizadas</legend>
+            <div id="ifm-users-message" class="ifm-tela-aviso ifm-oculto" role="status"></div>
+            <ul id="ifm-users-list" class="ifm-acesso-lista"><li class="ifm-vazio">Carregando contas…</li></ul>
           </fieldset>
-          <div class="ifm-popup-acoes">
-            <button type="button" id="ifm-popup-scale-save" class="ifm-btn ifm-verde">Salvar configuração</button>
-            <button type="button" id="ifm-popup-scale-reset" class="ifm-btn ifm-neutro">Restaurar padrão deste pop-up</button>
-          </div>
+        </section>
+
+        <section id="ifm-factory-screen" class="ifm-oculto" aria-label="Restaurar configurações de fábrica">
+          <div class="ifm-tela-aviso atencao"><strong>Atenção: esta ação não pode ser desfeita pelo painel.</strong><br>Ela remove as alterações administrativas compartilhadas — salas, posições, corredores, paredes e tamanhos personalizados dos pop-ups — e retorna à configuração-base do IFMA 2025. Não apaga os arquivos originais do repositório nem altera as contas autorizadas.</div>
+          <div id="ifm-factory-message" class="ifm-tela-aviso ifm-oculto" role="status" style="margin-top:14px"></div>
+          <fieldset class="ifm-bloco" style="margin-top:16px">
+            <legend>Confirmação</legend>
+            <p class="ifm-dica">Só prossiga se a equipe realmente quiser descartar as alterações atuais.</p>
+            <label class="ifm-check"><input type="checkbox" id="ifm-factory-ack"> Li o aviso e quero restaurar os dados-base.</label>
+            <label class="ifm-campo" style="margin-top:12px"><span>Digite exatamente IFMA 2025 para confirmar</span><input id="ifm-factory-phrase" type="text" autocomplete="off" placeholder="IFMA 2025"></label>
+            <div class="ifm-popup-acoes"><button type="button" id="ifm-factory-confirm" class="ifm-btn ifm-verde">Confirmar restauração</button></div>
+          </fieldset>
         </section>
       </div>
 
@@ -324,7 +362,15 @@
   const authBox = document.createElement('div');
   authBox.id = 'ifm-auth-box';
   authBox.style.cssText = 'position:fixed;inset:0;z-index:3000;background:#000a;display:none;align-items:center;justify-content:center;padding:18px;font-family:Segoe UI,Arial,sans-serif';
-  authBox.innerHTML = `<section style="background:#fff;color:#18221b;border-radius:16px;padding:24px;max-width:430px;width:100%;box-shadow:0 18px 50px #0006"><h2 style="margin:0 0 8px">Acesso administrativo</h2><p id="ifm-auth-message">Entre com sua conta Google autorizada do IFMA.</p><button id="ifm-google-login" type="button" style="width:100%;padding:12px;border:0;border-radius:9px;background:#1f7a3a;color:white;font-weight:700">Entrar com Google</button><button id="ifm-auth-close" type="button" style="margin-top:10px;width:100%;padding:10px;border:1px solid #aaa;border-radius:9px;background:white">Cancelar</button></section>`;
+  authBox.innerHTML = `<section class="ifm-auth-card" role="dialog" aria-modal="true" aria-labelledby="ifm-auth-title">
+    <div class="ifm-auth-mark" aria-hidden="true">IF</div>
+    <p class="ifm-auth-kicker">IF Mapeamento · IFMA Timon</p>
+    <h2 id="ifm-auth-title">Acesso administrativo</h2>
+    <p id="ifm-auth-message" class="ifm-auth-description">Entre com sua conta Google autorizada para editar as informações do mapa.</p>
+    <button id="ifm-google-login" class="ifm-auth-primary" type="button"><span aria-hidden="true">G</span> Entrar com Google</button>
+    <button id="ifm-auth-close" class="ifm-auth-secondary" type="button">Cancelar e voltar ao mapa</button>
+    <p class="ifm-auth-foot">O mapa público continua disponível sem login. Apenas as ferramentas administrativas exigem autorização.</p>
+  </section>`;
   document.body.appendChild(authBox);
   const authMsg = authBox.querySelector('#ifm-auth-message');
   function mostrarLogin(msg) { authMsg.textContent = msg || 'Entre com sua conta Google autorizada do IFMA.'; authBox.style.display = 'flex'; }
@@ -459,7 +505,7 @@
 
   const CATS = {
     terreoSq: { aba: 'terreo', titulo: 'Quadradinho no mapa geral do térreo', popup: false, botao: false, ratio: [2047, 2400] },
-    popupSq: { aba: 'terreo', titulo: 'Quadradinho dentro do pop-up (recorte do térreo)', popup: true, botao: false },
+    popupSq: { aba: 'terreo', titulo: 'Quadradinho dentro do pop-up', popup: true, botao: false },
     popupBtn: { aba: 'terreo', titulo: 'Botão verde dentro do pop-up', popup: true, botao: true },
     primSq: { aba: 'primeiro', titulo: 'Quadradinho no mapa do 1º andar', popup: false, botao: false, ratio: [3375, 6000] },
     primBtn: { aba: 'primeiro', titulo: 'Botão verde no mapa do 1º andar', popup: false, botao: true, ratio: [3375, 6000] }
@@ -564,14 +610,16 @@
   let ultimoFoco = null, overflowAnterior = '', telaAtual = 'ifm-admin-menu';
   function mostrar(tela) {
     const ee = $('ifm-element-editor'); if (ee) ee.classList.add('ifm-oculto');
-    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form', 'ifm-popup-resize'].forEach(id => $(id).classList.add('ifm-oculto'));
+    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form', 'ifm-popup-resize', 'ifm-users-screen', 'ifm-factory-screen'].forEach(id => $(id).classList.add('ifm-oculto'));
     $(tela).classList.remove('ifm-oculto');
     $('ifm-admin-rodape').classList.toggle('ifm-oculto', tela !== 'ifm-admin-form');
     mensagem('');
     const t = $('ifm-admin-title'), sub = $('ifm-admin-sub');
     if (tela === 'ifm-admin-menu') { t.textContent = 'Área administrativa'; sub.textContent = 'O que você quer fazer?'; }
     else if (tela === 'ifm-admin-search') { t.textContent = 'Editar sala existente'; sub.textContent = 'Escolha a sala que será editada.'; }
-    else if (tela === 'ifm-popup-resize') { t.textContent = 'Redimensionar pop-ups'; sub.textContent = 'Ajuste o tamanho e o ponto de referência de cada recorte.'; }
+    else if (tela === 'ifm-popup-resize') { t.textContent = 'Ajustar pop-ups'; sub.textContent = 'Defina a largura e a altura de cada janela.'; }
+    else if (tela === 'ifm-users-screen') { t.textContent = 'Gerenciar e-mails'; sub.textContent = 'Controle quem pode acessar a área administrativa.'; }
+    else if (tela === 'ifm-factory-screen') { t.textContent = 'Restaurar configurações de fábrica'; sub.textContent = 'Revise os efeitos e confirme o retorno à base IFMA 2025.'; }
     else { t.textContent = modo === 'edit' ? 'Editar sala: ' + (sala ? sala.nome : '') : 'Criar uma nova sala'; sub.textContent = modo === 'edit' ? 'As alterações só valem depois de salvar.' : 'Preencha os dados da nova sala.'; }
     $('ifm-delete').classList.toggle('ifm-oculto', modo !== 'edit');
     telaAtual = tela;
@@ -623,104 +671,161 @@
     if (error) mensagem('Não foi possível encerrar a sessão: ' + error.message, 'erro');
     else { fechar(); mensagem('Sessão encerrada.', 'ok'); }
   });
-  $('ifm-manage-users').addEventListener('click', async () => {
-    if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradoras podem gerenciar e-mails.', 'erro'); return; }
+  function mensagemUsuarios(texto, erro) {
+    const el = $('ifm-users-message');
+    el.textContent = texto || '';
+    el.classList.toggle('ifm-oculto', !texto);
+    el.classList.toggle('erro', !!erro);
+    el.setAttribute('role', erro ? 'alert' : 'status');
+  }
+  async function carregarUsuariosTela() {
+    const ul = $('ifm-users-list');
+    ul.innerHTML = '<li class="ifm-vazio">Carregando contas autorizadas…</li>';
     try {
       const lista = await window.IFM_listAuthorizedEmails();
-      const resumo = lista.map(x => x.email + ' (' + x.role + ')').join('\n') || 'Nenhum e-mail cadastrado.';
-      const acao = window.prompt('E-MAILS AUTORIZADOS\n' + resumo + '\n\nDigite ADICIONAR para autorizar um endereço ou REMOVER para revogar um acesso. Cancele para voltar.');
-      if (acao && acao.trim().toLowerCase() === 'adicionar') {
-        const email = window.prompt('Digite o e-mail Google exato que deseja autorizar:');
-        if (!email) return;
-        const nivel = window.confirm('OK = servidor (editor). Cancelar = administradora (também poderá gerenciar e-mails).') ? 'editor' : 'admin';
-        await window.IFM_addAuthorizedEmail(email, nivel);
-        mensagem('E-mail autorizado. A pessoa deverá entrar com exatamente essa conta Google.', 'ok');
-      } else if (acao && acao.trim().toLowerCase() === 'remover') {
-        const email = window.prompt('Digite o e-mail exato que deseja remover:');
-        if (!email) return;
-        if (!window.confirm('Revogar o acesso de ' + email + '?')) return;
-        await window.IFM_removeAuthorizedEmail(email);
-        mensagem('Acesso revogado para ' + email + '.', 'ok');
-      }
-    } catch (e) { mensagem('Não foi possível gerenciar os e-mails: ' + e.message, 'erro'); }
+      ul.innerHTML = '';
+      if (!lista.length) { ul.innerHTML = '<li class="ifm-vazio">Nenhum e-mail autorizado cadastrado.</li>'; return; }
+      lista.forEach(item => {
+        const li = document.createElement('li'); li.className = 'ifm-acesso-item';
+        const email = document.createElement('span'); email.className = 'ifm-acesso-email'; email.textContent = item.email;
+        const role = document.createElement('span'); role.className = 'ifm-tag ' + (item.role === 'admin' ? 'ifm-tag-terreo' : 'ifm-tag-primeiro');
+        role.textContent = item.role === 'admin' ? 'Administrador' : 'Editor';
+        li.append(email, role);
+        const propria = String(window.IFM_AUTH_USER && window.IFM_AUTH_USER.email || '').toLowerCase() === String(item.email).toLowerCase();
+        if (propria) {
+          const atual = document.createElement('span'); atual.className = 'ifm-dica'; atual.textContent = 'Sua conta'; li.appendChild(atual);
+        } else {
+          const remover = document.createElement('button'); remover.type = 'button'; remover.className = 'ifm-btn ifm-neutro ifm-mini'; remover.textContent = 'Revogar';
+          remover.addEventListener('click', async () => {
+            if (!window.confirm('Revogar o acesso de ' + item.email + '? A pessoa deixará de editar o mapa.')) return;
+            try { await window.IFM_removeAuthorizedEmail(item.email); mensagemUsuarios('Acesso revogado para ' + item.email + '.'); await carregarUsuariosTela(); }
+            catch (e) { mensagemUsuarios('Não foi possível revogar o acesso: ' + e.message, true); }
+          });
+          li.appendChild(remover);
+        }
+        ul.appendChild(li);
+      });
+    } catch (e) {
+      ul.innerHTML = '<li class="ifm-vazio">Não foi possível carregar a lista.</li>';
+      mensagemUsuarios('Erro ao consultar os e-mails: ' + e.message, true);
+    }
+  }
+  $('ifm-manage-users').addEventListener('click', async () => {
+    if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradores podem gerenciar e-mails.', 'erro'); return; }
+    mensagemUsuarios('');
+    $('ifm-user-add-form').reset();
+    mostrar('ifm-users-screen');
+    await carregarUsuariosTela();
+  });
+  $('ifm-user-add-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (window.IFM_AUTH_ROLE !== 'admin') { mensagemUsuarios('Apenas administradores podem autorizar e-mails.', true); return; }
+    const email = $('ifm-user-email').value.trim();
+    const role = $('ifm-user-role').value;
+    try {
+      await window.IFM_addAuthorizedEmail(email, role);
+      $('ifm-user-add-form').reset();
+      mensagemUsuarios('E-mail autorizado. A pessoa deve entrar usando exatamente essa conta Google.');
+      await carregarUsuariosTela();
+    } catch (err) { mensagemUsuarios('Não foi possível autorizar: ' + err.message, true); }
   });
 
-  // Ajuste proporcional por pop-up: a escala e o ponto de origem ficam
-  // no estado compartilhado do site e são aplicados ao recorte inteiro.
+  // Ajuste proporcional por pop-up: largura e altura ficam no estado
+  // compartilhado do site e são aplicadas à janela inteira.
   const IFM_POPUP_SCALE_KEY = 'ifm-admin-popup-scales';
-  const IFM_POPUP_ANCHORS = {
-    'center center': [50, 50], 'left top': [0, 0], 'center top': [50, 0],
-    'right top': [100, 0], 'right center': [100, 50], 'right bottom': [100, 100],
-    'center bottom': [50, 100], 'left bottom': [0, 100], 'left center': [0, 50]
-  };
+  const limitarEscalaPopup = n => Math.min(1.4, Math.max(0.65, Number(n) || 1));
   function lerEscalasPopups() {
     try {
       const v = JSON.parse(localStorage.getItem(IFM_POPUP_SCALE_KEY) || '{}');
       return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
     } catch (_) { return {}; }
   }
+  function mensagemPopup(texto) {
+    const el = $('ifm-popup-message');
+    el.textContent = texto || '';
+    el.classList.toggle('ifm-oculto', !texto);
+    el.classList.remove('erro');
+    el.setAttribute('role', 'status');
+  }
   function configPopupAtual() {
-    const key = $('ifm-popup-scale-target').value;
-    const c = lerEscalasPopups()[key] || {};
+    const c = lerEscalasPopups()[$('ifm-popup-scale-target').value] || {};
+    const legado = limitarEscalaPopup(c.scale);
     return {
-      scale: Math.min(1.4, Math.max(0.65, Number(c.scale) || 1)),
-      anchor: IFM_POPUP_ANCHORS[c.anchor] ? c.anchor : 'center center'
+      scaleX: limitarEscalaPopup(c.scaleX === undefined ? legado : c.scaleX),
+      scaleY: limitarEscalaPopup(c.scaleY === undefined ? legado : c.scaleY)
     };
   }
   function atualizarPreviewPopup() {
-    const scale = Number($('ifm-popup-scale-range').value);
-    const anchor = $('ifm-popup-scale-anchor').value;
-    const point = IFM_POPUP_ANCHORS[anchor] || [50, 50];
-    $('ifm-popup-scale-value').textContent = Math.round(scale * 100) + '%';
-    $('ifm-popup-preview-map').style.transform = 'scale(' + scale + ')';
-    $('ifm-popup-preview-map').style.transformOrigin = anchor;
-    $('ifm-popup-preview-point').style.left = (20 + point[0] * 1.8) + 'px';
-    $('ifm-popup-preview-point').style.top = (14 + point[1] * 1.12) + 'px';
+    const x = limitarEscalaPopup($('ifm-popup-width-range').value);
+    const y = limitarEscalaPopup($('ifm-popup-height-range').value);
+    $('ifm-popup-width-value').textContent = Math.round(x * 100) + '%';
+    $('ifm-popup-height-value').textContent = Math.round(y * 100) + '%';
+    $('ifm-popup-preview-map').style.transform = 'scale(' + x + ',' + y + ')';
   }
   function carregarControlesPopup() {
     const c = configPopupAtual();
-    $('ifm-popup-scale-range').value = String(c.scale);
-    $('ifm-popup-scale-anchor').value = c.anchor;
+    $('ifm-popup-width-range').value = String(c.scaleX);
+    $('ifm-popup-height-range').value = String(c.scaleY);
     atualizarPreviewPopup();
   }
   $('ifm-resize-popups').addEventListener('click', () => {
     carregarControlesPopup();
+    mensagemPopup('');
     mostrar('ifm-popup-resize');
   });
   $('ifm-popup-scale-target').addEventListener('change', carregarControlesPopup);
-  $('ifm-popup-scale-range').addEventListener('input', atualizarPreviewPopup);
-  $('ifm-popup-scale-anchor').addEventListener('change', atualizarPreviewPopup);
+  $('ifm-popup-width-range').addEventListener('input', atualizarPreviewPopup);
+  $('ifm-popup-height-range').addEventListener('input', atualizarPreviewPopup);
   $('ifm-popup-scale-save').addEventListener('click', () => {
     const all = lerEscalasPopups();
     all[$('ifm-popup-scale-target').value] = {
-      scale: Math.min(1.4, Math.max(0.65, Number($('ifm-popup-scale-range').value))),
-      anchor: $('ifm-popup-scale-anchor').value
+      scaleX: limitarEscalaPopup($('ifm-popup-width-range').value),
+      scaleY: limitarEscalaPopup($('ifm-popup-height-range').value)
     };
     localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(all));
-    mensagem('Configuração salva. A alteração será compartilhada com os demais dispositivos.', 'ok');
+    mensagemPopup('Tamanho salvo. A alteração será compartilhada com os demais dispositivos.');
   });
   $('ifm-popup-scale-reset').addEventListener('click', () => {
     const all = lerEscalasPopups();
     delete all[$('ifm-popup-scale-target').value];
     localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(all));
     carregarControlesPopup();
-    mensagem('Padrão restaurado para este pop-up. A alteração será sincronizada.', 'ok');
+    mensagemPopup('Tamanho padrão restaurado para este pop-up.');
   });
 
-  $('ifm-factory-reset').addEventListener('click', async () => {
-    if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradoras podem restaurar as configurações de fábrica.', 'erro'); return; }
-    const texto = 'RETROCESSO PARA AS CONFIGURAÇÕES DE FÁBRICA — IFMA 2025\n\nEsta ação remove TODAS as alterações administrativas compartilhadas: renomeações, salas adicionadas/editadas, posições, corredores, paredes e ajustes de tamanho/alinhamento dos pop-ups. O site voltará aos dados originais que acompanham esta versão do IF Mapeamento, referentes ao mapeamento do IFMA em 2025.\n\nRISCOS: alterações legítimas feitas depois de 2025 serão perdidas para todos os usuários; a restauração pode desfazer correções importantes e não deve ser usada como simples teste.\n\nUse somente se os dados tiverem sido corrompidos, houver alterações muito erradas ou inconsistentes, ou se a equipe decidir formalmente recomeçar a partir da versão-base de 2025. Se possível, registre antes as mudanças que precisam ser refeitas.\n\nDeseja continuar?';
-    if (!window.confirm(texto)) return;
-    const confirmacao = window.prompt('Para confirmar o retrocesso, digite exatamente: IFMA 2025');
-    if (confirmacao !== 'IFMA 2025') { mensagem('Restauração cancelada. A confirmação não correspondeu.', ''); return; }
+  function mensagemFabrica(texto, erro) {
+    const el = $('ifm-factory-message');
+    el.textContent = texto || '';
+    el.classList.toggle('ifm-oculto', !texto);
+    el.classList.toggle('erro', !!erro);
+    el.setAttribute('role', erro ? 'alert' : 'status');
+  }
+  $('ifm-factory-reset').addEventListener('click', () => {
+    if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradores podem restaurar as configurações de fábrica.', 'erro'); return; }
+    $('ifm-factory-ack').checked = false;
+    $('ifm-factory-phrase').value = '';
+    mensagemFabrica('');
+    mostrar('ifm-factory-screen');
+  });
+  $('ifm-factory-confirm').addEventListener('click', async () => {
+    if (window.IFM_AUTH_ROLE !== 'admin') { mensagem('Somente administradores podem restaurar as configurações de fábrica.', 'erro'); return; }
+    if (!$('ifm-factory-ack').checked || $('ifm-factory-phrase').value.trim() !== 'IFMA 2025') {
+      mensagemFabrica('Marque a confirmação e digite exatamente IFMA 2025.', true);
+      return;
+    }
+    if (!window.confirm('Última confirmação: todas as alterações administrativas compartilhadas serão descartadas para todos os dispositivos. Deseja continuar?')) return;
+    const b = $('ifm-factory-confirm'); b.disabled = true; b.textContent = 'Restaurando…';
     try {
       await window.IFM_restoreFactoryState();
       localStorage.removeItem('ifm-admin-room-overrides');
       localStorage.removeItem('ifm-admin-map-elements');
       localStorage.removeItem('ifm-admin-popup-scales');
-      window.alert('Configurações de fábrica do IFMA 2025 restauradas. O site será recarregado.');
+      window.alert('Configurações-base do IFMA 2025 restauradas. O site será recarregado.');
       location.reload();
-    } catch (e) { mensagem('Não foi possível restaurar: ' + e.message, 'erro'); }
+    } catch (e) {
+      mensagemFabrica('Não foi possível restaurar: ' + e.message, true);
+      b.disabled = false; b.textContent = 'Confirmar restauração';
+    }
   });
   $('ifm-admin-close').addEventListener('click', tentarFechar);
   $('ifm-admin-back').addEventListener('click', voltar);
@@ -858,7 +963,7 @@
     telaAtual = 'ifm-element-editor';
     elementoAviso('');
     if (modoEl === 'edit') elementoListar();
-    else elementoFormulario({ nome: '', andar: 'terreo', x: 10, y: 10, comprimento: 5, espessura: ESPESSURA_PADRAO, direcao: 'h' }, -1);
+    else elementoFormulario({ nome: '', andar: location.pathname.indexOf('primeiro_andar') >= 0 ? 'primeiro' : 'terreo', x: 10, y: 10, comprimento: 5, espessura: ESPESSURA_PADRAO, direcao: 'h' }, -1);
     $('ifm-admin-corpo').scrollTop = 0;
     $('ifm-admin-title').focus();
   }
@@ -866,7 +971,7 @@
   // Filtros da lista (guardados enquanto o editor está aberto, para não zerarem ao voltar do formulário).
   let elFiltro = { local: '', popup: '', q: '' };
   // Onde o elemento fica: térreo (mapa geral), 1º andar ou um recorte/pop-up do térreo.
-  const localDoElemento = it => it.popup ? { k: 'recorte', rot: 'Recorte · ' + popupRotulo(it.popup) }
+  const localDoElemento = it => it.popup ? { k: 'popup', rot: 'Pop-up · ' + popupRotulo(it.popup) }
     : it.andar === 'primeiro' ? { k: 'primeiro', rot: '1º andar' } : { k: 'terreo', rot: 'Térreo' };
 
   function elementoListar() {
@@ -882,12 +987,11 @@
     const lb = document.createElement('label'); lb.className = 'ifm-campo'; lb.style.flex = '1 1 220px';
     const sp = document.createElement('span'); sp.textContent = ehParede ? 'Nome da parede' : 'Nome do corredor';
     const busca = document.createElement('input'); busca.type = 'search'; busca.autocomplete = 'off'; busca.value = elFiltro.q;
-    busca.placeholder = 'Digite o nome ou o recorte…';
+    busca.placeholder = 'Digite o nome ou o local…';
     lb.append(sp, busca); linha.appendChild(lb);
 
     const filtros = document.createElement('div'); filtros.className = 'ifm-filtros'; filtros.setAttribute('role', 'group'); filtros.setAttribute('aria-label', 'Filtrar por local'); filtros.style.marginBottom = '12px';
     const opcoes = [['', rotulo === 'parede' ? 'Todas' : 'Todos', elementoLista.length], ['terreo', 'Térreo', cont('terreo')], ['primeiro', '1º andar', cont('primeiro')]];
-    opcoes.push(['recorte', 'Recortes', cont('recorte')]);
     opcoes.forEach(([k, rot, n]) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'ifm-chip'; b.dataset.local = k; b.textContent = rot + ' (' + n + ')';
       filtros.appendChild(b);
@@ -897,9 +1001,9 @@
     let selRecorte = null, boxRecorte = null;
     {
       boxRecorte = document.createElement('label'); boxRecorte.className = 'ifm-campo'; boxRecorte.style.marginBottom = '12px';
-      const sr = document.createElement('span'); sr.textContent = 'Recorte/pop-up específico';
+      const sr = document.createElement('span'); sr.textContent = 'Pop-up específico';
       selRecorte = document.createElement('select');
-      const op0 = document.createElement('option'); op0.value = ''; op0.textContent = 'Todos os recortes'; selRecorte.appendChild(op0);
+      const op0 = document.createElement('option'); op0.value = ''; op0.textContent = 'Todos os pop-ups'; selRecorte.appendChild(op0);
       const vistos = new Map();
       elementoLista.forEach(it => { if (it.popup) { const id = popupId(it.popup); if (!vistos.has(id)) vistos.set(id, { chave: it.popup, n: 0 }); vistos.get(id).n++; } });
       [...vistos.values()].sort((a, b) => popupRotulo(a.chave).localeCompare(popupRotulo(b.chave), 'pt-BR')).forEach(v => {
@@ -943,12 +1047,12 @@
     filtros.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
       elFiltro.local = b.dataset.local;
-      if (elFiltro.local !== 'recorte') elFiltro.popup = '';
+      if (elFiltro.local !== 'popup') elFiltro.popup = '';
       desenharLista();
     });
     if (selRecorte) selRecorte.addEventListener('change', () => {
       elFiltro.popup = selRecorte.value;
-      elFiltro.local = selRecorte.value ? 'recorte' : (elFiltro.local === 'recorte' ? 'recorte' : elFiltro.local);
+      elFiltro.local = selRecorte.value ? 'popup' : (elFiltro.local === 'popup' ? '' : elFiltro.local);
       desenharLista();
     });
     desenharLista();
@@ -976,7 +1080,7 @@
         '<label class="ifm-campo"><span>Comprimento (%)</span><input name="comprimento" type="number" min="0.1" step="any" required></label>' +
         (ehCorredor ? '<label class="ifm-campo"><span>Espessura (%)</span><input name="espessura" type="number" min="0.1" step="any" required></label>' : '') +
         '<label class="ifm-campo"><span>Direção do comprimento</span><select name="direcao"><option value="h">Horizontal</option><option value="v">Vertical</option></select></label>' +
-        '<label class="ifm-campo" style="grid-column:1/-1"><span>Recorte do térreo (se aplicável)</span><select name="popup"><option value="">Mapa geral / andar</option>' + opcoesPopup + '</select></label>' +
+        '<label class="ifm-campo" id="ifm-popup-location-field" style="grid-column:1/-1"><span>Pop-up do térreo (opcional)</span><select name="popup"><option value="">Mapa geral / andar</option>' + opcoesPopup + '</select></label>' +
       '</div></fieldset></div></div>' +
       '<div class="ifm-rodape-botoes" style="margin-top:14px"><button class="ifm-btn ifm-verde" type="submit">Salvar</button>' +
         '<button class="ifm-btn ifm-neutro" type="button" data-acao="cancelar">Cancelar</button>' +
@@ -984,10 +1088,18 @@
     corpo.append(dica, form);
     const campo = nome => form.querySelector('[name="' + nome + '"]');
     Object.keys(it).forEach(k => { const c = campo(k); if (c) c.value = it[k]; });
+    const campoPopup = campo('popup'), campoAndar = campo('andar'), campoPopupWrap = $('ifm-popup-location-field');
+    const atualizarCampoPopup = () => {
+      const primeiroAndar = campoAndar.value === 'primeiro';
+      campoPopupWrap.hidden = primeiroAndar;
+      if (primeiroAndar) campoPopup.value = '';
+    };
+    atualizarCampoPopup();
+    campoAndar.addEventListener('change', () => { atualizarCampoPopup(); atualizarPrev(); });
     // Elemento que vem do arquivo-fonte só é desenhado no lugar de origem: trocar de recorte não o moveria.
     if (ehEdicao && it.origem === 'original' && campo('popup')) {
       campo('popup').disabled = true;
-      campo('popup').title = 'O recorte de um elemento original não pode ser trocado. Crie um novo no outro recorte.';
+      campo('popup').title = 'O pop-up de um elemento original não pode ser trocado. Crie um novo no outro pop-up.';
     }
 
     // Miniatura do mapa com o elemento em verde; acompanha o que é digitado.
@@ -1015,7 +1127,8 @@
         const ruim = form.querySelector('[aria-invalid=true]'); if (ruim) ruim.focus();
         return;
       }
-      if (v.popup) v.andar = 'terreo';   // os recortes (pop-ups) só existem no térreo
+      if (v.popup) v.andar = 'terreo';   // pop-ups só existem no térreo
+      if (v.andar === 'primeiro') v.popup = '';
       const todos = lerElementosSalvos();
       if (ehEdicao) {
         const atual = elementoLista[indice];
@@ -1078,14 +1191,25 @@
     modo = 'create'; sala = null;
     abrirFormulario(null);
   });
-  function atualizarFiltros() { $('ifm-filtros').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.andar === filtroAndar))); }
+  function atualizarFiltros() {
+    const totalTerreo = salas.filter(r => r.andares.includes('terreo')).length;
+    const totalPrimeiro = salas.filter(r => r.andares.includes('primeiro')).length;
+    $('ifm-filtros').querySelectorAll('button').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.andar === filtroAndar));
+      const n = b.dataset.andar === 'terreo' ? totalTerreo : b.dataset.andar === 'primeiro' ? totalPrimeiro : salas.length;
+      const rot = b.dataset.andar === 'terreo' ? 'Térreo' : b.dataset.andar === 'primeiro' ? '1º andar' : 'Todas';
+      b.textContent = rot + ' (' + n + ')';
+      b.classList.toggle('ifm-chip-terreo', b.dataset.andar === 'terreo');
+      b.classList.toggle('ifm-chip-primeiro', b.dataset.andar === 'primeiro');
+    });
+  }
   $('ifm-filtros').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; filtroAndar = b.dataset.andar; atualizarFiltros(); renderResultados(); });
   $('ifm-room-search').addEventListener('input', renderResultados);
 
   function renderResultados() {
     const ul = $('ifm-room-results'), cont = $('ifm-room-count');
     ul.innerHTML = '';
-    if (!indicePronto) { cont.textContent = ''; ul.innerHTML = '<li class="ifm-vazio">Carregando salas…</li>'; carregarFontes().then(() => { if (indicePronto) renderResultados(); }); return; }
+    if (!indicePronto) { cont.textContent = ''; ul.innerHTML = '<li class="ifm-vazio">Carregando salas…</li>'; carregarFontes().then(() => { if (indicePronto) { atualizarFiltros(); renderResultados(); } }); return; }
     const q = norm($('ifm-room-search').value);
     const lista = salas.filter(r => (!filtroAndar || r.andares.includes(filtroAndar)) && (!q || (r.chave + ' ' + norm(r.dados && r.dados.local)).includes(q)));
     if (q) lista.sort((a, b) => (b.chave.includes(q) - a.chave.includes(q)) || (b.chave.startsWith(q) - a.chave.startsWith(q)));
@@ -1095,7 +1219,7 @@
       const li = document.createElement('li'), b = document.createElement('button');
       b.type = 'button'; b.className = 'ifm-sala';
       const n = document.createElement('span'); n.className = 'ifm-sala-nome'; n.textContent = r.nome; b.appendChild(n);
-      r.andares.forEach(a => { const t = document.createElement('span'); t.className = 'ifm-tag'; t.textContent = a === 'terreo' ? 'Térreo' : '1º andar'; b.appendChild(t); });
+      r.andares.forEach(a => { const t = document.createElement('span'); t.className = 'ifm-tag ifm-tag-' + a; t.textContent = a === 'terreo' ? 'Térreo' : '1º andar'; b.appendChild(t); });
       b.addEventListener('click', () => { modo = 'edit'; sala = r; abrirFormulario(r); });
       li.appendChild(b); ul.appendChild(li);
     });
@@ -1242,7 +1366,7 @@
     const [rw, rh] = razaoMapa(cfg.andar, cfg.popup);
     // Em telas estreitas a miniatura encolhe para caber ao lado/acima dos campos.
     const fator = Math.min(Math.min(MM_MAX_LARGURA, Math.max(160, window.innerWidth - 80)) / rw, MM_MAX_ALTURA / rh);
-    const titulo = cfg.popup ? 'Recorte: ' + popupRotulo(cfg.popup) : MM_NOME_ANDAR[cfg.andar === 'primeiro' ? 'primeiro' : 'terreo'];
+    const titulo = cfg.popup ? 'Pop-up: ' + popupRotulo(cfg.popup) : MM_NOME_ANDAR[cfg.andar === 'primeiro' ? 'primeiro' : 'terreo'];
 
     const mm = document.createElement('div');
     mm.className = 'ifm-mm';
@@ -1342,7 +1466,7 @@
     const redesenhar = () => montarMiniatura(caixa, miniaturaDaSala(cat, it, lista));
     if (c.popup) {
       const l = document.createElement('label'); l.className = 'ifm-campo'; l.style.gridColumn = '1/-1';
-      const s = document.createElement('span'); s.textContent = 'Recorte/pop-up';
+      const s = document.createElement('span'); s.textContent = 'Pop-up';
       const sel = document.createElement('select');
       const ks = popupsDisponiveis(); if (it.popup && !ks.includes(it.popup)) ks.push(it.popup);
       ks.forEach(k => { const op = document.createElement('option'); op.value = k; op.textContent = popupRotulo(k); sel.appendChild(op); });
