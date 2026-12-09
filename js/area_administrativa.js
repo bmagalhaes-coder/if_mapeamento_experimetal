@@ -107,6 +107,12 @@
   #ifm-admin-panel .ifm-chip-primeiro{border-color:rgba(11,107,203,.45);color:var(--foco)}
   #ifm-admin-panel .ifm-chip-terreo[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}
   #ifm-admin-panel .ifm-chip-primeiro[aria-pressed=true]{background:#0b6bcb;border-color:#0b6bcb;color:#fff}
+  #ifm-admin-panel .ifm-popup-content-preview{width:100%;min-height:180px;max-height:330px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px dashed var(--linha);border-radius:10px;background:var(--superficie);padding:10px}
+  #ifm-admin-panel #ifm-popup-content-map-preview{display:flex;align-items:center;justify-content:center;max-width:100%;max-height:300px;overflow:visible}
+  #ifm-admin-panel #ifm-popup-content-map-preview .ifm-mm{flex:none}
+  #ifm-admin-panel #ifm-new-popup-map-preview,#ifm-admin-panel #ifm-edit-popup-map-preview{width:100%;max-height:420px;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:10px;background:var(--superficie);border:1px solid var(--linha);border-radius:10px}
+  #ifm-admin-panel .ifm-popup-anchor-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:250px}
+  #ifm-admin-panel .ifm-popup-anchor-grid button{min-height:42px}
   @media(max-width:520px){#ifm-auth-box .ifm-auth-card{padding:24px 20px;border-radius:18px}#ifm-auth-box h2{font-size:22px}#ifm-admin-panel .ifm-popup-dimensoes{grid-template-columns:1fr}#ifm-admin-panel .ifm-popup-create-previews{grid-template-columns:1fr}}
   #ifm-admin-panel .ifm-corpo{flex:1;min-height:0;overflow-y:auto;padding:18px;overscroll-behavior:contain}
   #ifm-admin-panel .ifm-oculto{display:none!important}
@@ -256,7 +262,7 @@
           <button type="button" id="ifm-edit-existing" class="ifm-escolha"><b>Editar sala existente</b><span>Altere textos, horários e a posição de uma sala já cadastrada.</span></button>
           <button type="button" id="ifm-create-new" class="ifm-escolha"><b>Criar uma nova sala</b><span>Cadastre uma sala que ainda não existe no mapa.</span></button>
           <button type="button" id="ifm-create-popup" class="ifm-escolha"><b>Criar pop-up</b><span>Crie uma janela independente de imagens no térreo ou no 1º andar.</span></button>
-          <button type="button" id="ifm-resize-popups" class="ifm-escolha"><b>Redimensionar pop-ups</b><span>Ajuste a largura e a altura de cada janela.</span></button>
+          <button type="button" id="ifm-edit-popups" class="ifm-escolha"><b>Editar pop-up</b><span>Escolha um pop-up para alterar o botão, a janela e a escala dos elementos internos.</span></button>
           <button type="button" id="ifm-edit-corridor" class="ifm-escolha"><b>Editar corredores</b><span>Altere corredores já cadastrados no mapa.</span></button>
           <button type="button" id="ifm-create-corridor" class="ifm-escolha"><b>Criar corredor</b><span>Adicione um corredor ao mapa.</span></button>
           <button type="button" id="ifm-edit-wall" class="ifm-escolha"><b>Editar paredes</b><span>Altere paredes já cadastradas no mapa.</span></button>
@@ -268,7 +274,7 @@
         </div>
 
         <div id="ifm-popup-create-screen" class="ifm-oculto">
-          <p class="ifm-dica">Crie uma janela independente de imagens. Depois de salvar, um botão com o nome escolhido aparecerá no andar e na posição indicados.</p>
+          <p class="ifm-dica">Escolha o andar e posicione no mapa a área clicável invisível. O destaque verde translúcido mostra exatamente onde ficará o botão que abre a janela.</p>
           <form id="ifm-popup-create-form">
             <fieldset class="ifm-bloco">
               <legend>Identificação</legend>
@@ -279,31 +285,79 @@
               </div>
             </fieldset>
             <fieldset class="ifm-bloco">
-              <legend>Tamanho e posição</legend>
+              <legend>Posição e tamanho do botão invisível no mapa</legend>
+              <div id="ifm-new-popup-map-preview" class="ifm-prev-caixa"></div>
+              <p class="ifm-dica">X e Y indicam o centro da área clicável. A área verde é invisível para quem visita o mapa; ela serve apenas como botão de abertura.</p>
+              <div class="ifm-grade largo">
+                <label class="ifm-campo"><span>X — posição horizontal (%)</span><input id="ifm-new-popup-x" type="number" min="0" max="100" step="any" value="50" required></label>
+                <label class="ifm-campo"><span>Y — posição vertical (%)</span><input id="ifm-new-popup-y" type="number" min="0" max="100" step="any" value="50" required></label>
+                <label class="ifm-campo"><span>Largura do botão (%)</span><input id="ifm-new-popup-trigger-width" type="number" min="0.1" max="100" step="any" value="8" required></label>
+                <label class="ifm-campo"><span>Altura do botão (%)</span><input id="ifm-new-popup-trigger-height" type="number" min="0.1" max="100" step="any" value="6" required></label>
+              </div>
+            </fieldset>
+            <fieldset class="ifm-bloco">
+              <legend>Dimensões da janela do pop-up</legend>
+              <p class="ifm-dica">Estas medidas definem a janela que será aberta depois do clique, não a área clicável no mapa.</p>
               <div class="ifm-popup-dimensoes">
                 <label class="ifm-campo"><span>Largura (px)</span><input id="ifm-new-popup-width" type="number" min="160" max="900" value="320" required></label>
                 <label class="ifm-campo"><span>Altura (px)</span><input id="ifm-new-popup-height" type="number" min="140" max="900" value="320" required></label>
-              </div>
-              <p class="ifm-dica" style="margin-top:12px">A posição abaixo determina onde ficará o botão que abre a janela, não a posição da janela na tela.</p>
-              <div class="ifm-grade">
-                <label class="ifm-campo"><span>Horizontal no mapa (%)</span><input id="ifm-new-popup-x" type="number" min="0" max="100" value="50" required></label>
-                <label class="ifm-campo"><span>Vertical no mapa (%)</span><input id="ifm-new-popup-y" type="number" min="0" max="100" value="50" required></label>
-              </div>
-              <div class="ifm-popup-create-previews">
-                <div>
-                  <p class="ifm-dica">Prévia da janela que será aberta</p>
-                  <div class="ifm-preview-ancora"><div id="ifm-new-popup-preview" class="ifm-popup-preview-mapa">Prévia do pop-up</div></div>
-                </div>
-                <div>
-                  <p class="ifm-dica">Prévia do botão no mapa</p>
-                  <div class="ifm-preview-ancora"><div id="ifm-new-popup-map-preview" class="ifm-popup-create-map">Mapa do andar<i id="ifm-new-popup-marker" aria-hidden="true"></i></div></div>
-                </div>
               </div>
             </fieldset>
             <div id="ifm-new-popup-message" class="ifm-tela-aviso ifm-oculto" role="status"></div>
             <div class="ifm-popup-acoes"><button type="submit" class="ifm-btn ifm-verde">Criar pop-up</button><button type="button" id="ifm-new-popup-cancel" class="ifm-btn ifm-neutro">Cancelar</button></div>
           </form>
         </div>
+
+        <section id="ifm-popup-list-screen" class="ifm-oculto" aria-label="Lista de pop-ups">
+          <p class="ifm-dica">Escolha um pop-up para editar a área clicável, as dimensões da janela e o tamanho dos elementos que ficam dentro dela.</p>
+          <ul id="ifm-popup-list" class="ifm-lista"></ul>
+        </section>
+
+        <section id="ifm-popup-edit-screen" class="ifm-oculto" aria-label="Editar pop-up">
+          <form id="ifm-popup-edit-form">
+            <fieldset class="ifm-bloco">
+              <legend>Identificação</legend>
+              <label class="ifm-campo"><span>Nome do pop-up</span><input id="ifm-edit-popup-name" type="text" maxlength="70" required></label>
+              <label class="ifm-campo" style="margin-top:10px"><span>Andar</span><select id="ifm-edit-popup-floor"><option value="terreo">Térreo</option><option value="primeiro">1º andar</option></select></label>
+            </fieldset>
+            <fieldset class="ifm-bloco">
+              <legend>Posição e tamanho do botão invisível</legend>
+              <div id="ifm-edit-popup-map-preview" class="ifm-prev-caixa"></div>
+              <div class="ifm-grade largo">
+                <label class="ifm-campo"><span>X — posição horizontal (%)</span><input id="ifm-edit-popup-x" type="number" min="0" max="100" step="any" required></label>
+                <label class="ifm-campo"><span>Y — posição vertical (%)</span><input id="ifm-edit-popup-y" type="number" min="0" max="100" step="any" required></label>
+                <label class="ifm-campo"><span>Largura do botão (%)</span><input id="ifm-edit-popup-trigger-width" type="number" min="0.1" max="100" step="any" required></label>
+                <label class="ifm-campo"><span>Altura do botão (%)</span><input id="ifm-edit-popup-trigger-height" type="number" min="0.1" max="100" step="any" required></label>
+              </div>
+            </fieldset>
+            <fieldset class="ifm-bloco">
+              <legend>Dimensões da janela</legend>
+              <div class="ifm-popup-dimensoes">
+                <label class="ifm-campo"><span>Largura (px)</span><input id="ifm-edit-popup-width" type="number" min="160" max="900" required></label>
+                <label class="ifm-campo"><span>Altura (px)</span><input id="ifm-edit-popup-height" type="number" min="140" max="900" required></label>
+              </div>
+            </fieldset>
+            <fieldset class="ifm-bloco">
+              <legend>Elementos que estão dentro do pop-up</legend>
+              <p class="ifm-dica">Ajuste a escala para reduzir ou ampliar conjuntamente salas, botões, corredores e paredes. A prévia mostra o mapa interno real. A ancoragem define o ponto que permanece fixo durante a transformação.</p>
+              <div id="ifm-popup-content-preview" class="ifm-popup-content-preview"><div id="ifm-popup-content-map-preview"></div></div>
+              <div class="ifm-popup-dimensoes" style="margin-top:14px">
+                <label class="ifm-campo"><span>Largura dos elementos: <strong id="ifm-edit-popup-scale-x-value">100%</strong></span><input id="ifm-edit-popup-scale-x" type="range" min="0.2" max="3" step="0.05" value="1"></label>
+                <label class="ifm-campo"><span>Altura dos elementos: <strong id="ifm-edit-popup-scale-y-value">100%</strong></span><input id="ifm-edit-popup-scale-y" type="range" min="0.2" max="3" step="0.05" value="1"></label>
+              </div>
+              <p class="ifm-dica">100% mantém as dimensões atuais. Valores menores liberam espaço para acrescentar novas salas.</p>
+              <div class="ifm-popup-anchor-grid" id="ifm-edit-popup-anchor-grid" role="group" aria-label="Ancoragem da escala">
+                <button type="button" data-anchor="left top" aria-pressed="false" aria-label="Superior esquerdo" title="Superior esquerdo">↖</button>
+                <button type="button" data-anchor="right top" aria-pressed="false" aria-label="Superior direito" title="Superior direito">↗</button>
+                <button type="button" data-anchor="center center" aria-pressed="true" aria-label="Centralizado" title="Centralizado">●</button>
+                <button type="button" data-anchor="left bottom" aria-pressed="false" aria-label="Inferior esquerdo" title="Inferior esquerdo">↙</button>
+                <button type="button" data-anchor="right bottom" aria-pressed="false" aria-label="Inferior direito" title="Inferior direito">↘</button>
+              </div>
+            </fieldset>
+            <div id="ifm-edit-popup-message" class="ifm-tela-aviso ifm-oculto" role="status"></div>
+            <div class="ifm-popup-acoes"><button type="submit" class="ifm-btn ifm-verde">Salvar alterações</button><button type="button" id="ifm-edit-popup-cancel" class="ifm-btn ifm-neutro">Voltar à lista</button></div>
+          </form>
+        </section>
         <div id="ifm-admin-search" class="ifm-oculto">
           <div class="ifm-busca-linha">
             <label class="ifm-campo" style="flex:1 1 220px"><span>Nome da sala</span><input id="ifm-room-search" type="search" placeholder="Digite o nome ou o bloco…" autocomplete="off"></label>
@@ -515,6 +569,7 @@
     { chave: 'salasTerreo', arq: 'js/quadradinhos_terreo.js', nome: 'salasTerreo' },
     { chave: 'quadradinhosDosPopups', arq: 'js/quadradinhos_recortes_terreo.js', nome: 'quadradinhosDosPopups' },
     { chave: 'botoesDosPopups', arq: 'js/botoes_verdes_recortes_terreo.js', nome: 'botoesDosPopups' },
+    { chave: 'botoesPopup', arq: 'js/botoes_verdes_recortes_terreo.js', nome: 'botoesparaverpopup' },
     { chave: 'proporcaoRecortes', arq: 'js/botoes_verdes_recortes_terreo.js', nome: 'proporcaoRecortes' },
     { chave: 'salasPrimeiroAndar', arq: 'js/quadradinhos_primeiro_andar.js', nome: 'salasPrimeiroAndar' },
     { chave: 'botoesPrimeiroAndar', arq: 'js/botoes_verdes_primeiro_andar.js', nome: 'botoes1andar' },
@@ -922,188 +977,220 @@
     } catch (err) { mensagemUsuarios('Não foi possível autorizar: ' + err.message, true); }
   });
 
-  // Criação de pop-ups nativos: os dados ficam na mesma chave compartilhada do mapa.
+  // Ferramentas de criação e edição de pop-ups usando a mesma miniatura real
+  // dos editores de salas, corredores e paredes.
   const popupShape = $('ifm-new-popup-shape');
+  const IFM_POPUP_SCALE_KEY = 'ifm-admin-popup-scales';
+  const IFM_POPUP_TRIGGER_KEY = 'ifm-admin-popup-triggers';
+  const limitarEscalaPopup = n => Math.min(3, Math.max(0.2, Number(n) || 1));
+  const ANCORA_POPUP_VALIDAS = ['center center','left top','right top','left bottom','right bottom'];
+  let popupEmEdicao = null;
+
+  function lerEscalasPopups() {
+    try { const v = JSON.parse(localStorage.getItem(IFM_POPUP_SCALE_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+    catch (_) { return {}; }
+  }
+  function lerGatilhosPopups() {
+    try { const v = JSON.parse(localStorage.getItem(IFM_POPUP_TRIGGER_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }
+    catch (_) { return {}; }
+  }
+  function mensagemPopupNova(texto, erro) {
+    const el = $('ifm-new-popup-message');
+    el.textContent = texto || ''; el.classList.toggle('ifm-oculto', !texto);
+    el.classList.toggle('erro', !!erro); el.setAttribute('role', erro ? 'alert' : 'status');
+  }
+  function mensagemPopupEdicao(texto, erro) {
+    const el = $('ifm-edit-popup-message');
+    el.textContent = texto || ''; el.classList.toggle('ifm-oculto', !texto);
+    el.classList.toggle('erro', !!erro); el.setAttribute('role', erro ? 'alert' : 'status');
+  }
+  async function prepararDadosMiniMapa() {
+    const r = await carregarFontes(); D = r.dados; avisoParcial = r.parcial;
+    return r;
+  }
+  function desenharAreaBotaoPopup(caixa, andar, x, y, w, h) {
+    montarMiniatura(caixa, {
+      andar, popup: '',
+      alvos: [{ x, y, w, h, centro: true, principal: true }],
+      descricao: 'área clicável invisível — centro X ' + x + '%, Y ' + y + '%; largura ' + w + '%, altura ' + h + '%'
+    });
+  }
   function atualizarPreviaNovoPopup() {
-    const w = Math.max(160, Math.min(900, Number($('ifm-new-popup-width').value) || 320));
-    const h = Math.max(140, Math.min(900, Number($('ifm-new-popup-height').value) || 320));
-    const p = $('ifm-new-popup-preview');
-    p.style.width = Math.min(220, w) + 'px'; p.style.height = Math.min(140, h) + 'px';
-    const marcador = $('ifm-new-popup-marker');
-    marcador.style.left = Math.max(0, Math.min(100, Number($('ifm-new-popup-x').value) || 0)) + '%';
-    marcador.style.top = Math.max(0, Math.min(100, Number($('ifm-new-popup-y').value) || 0)) + '%';
+    const andar = $('ifm-new-popup-floor').value;
+    const x = Number($('ifm-new-popup-x').value) || 0;
+    const y = Number($('ifm-new-popup-y').value) || 0;
+    const w = Number($('ifm-new-popup-trigger-width').value) || 0;
+    const h = Number($('ifm-new-popup-trigger-height').value) || 0;
+    desenharAreaBotaoPopup($('ifm-new-popup-map-preview'), andar, x, y, w, h);
+  }
+  function atualizarPreviaEdicaoPopup() {
+    if (!popupEmEdicao) return;
+    const andar = popupEmEdicao.andar;
+    const x = Number($('ifm-edit-popup-x').value) || 0;
+    const y = Number($('ifm-edit-popup-y').value) || 0;
+    const w = Number($('ifm-edit-popup-trigger-width').value) || 0;
+    const h = Number($('ifm-edit-popup-trigger-height').value) || 0;
+    desenharAreaBotaoPopup($('ifm-edit-popup-map-preview'), andar, x, y, w, h);
+  }
+  function atualizarPreviaConteudoPopup() {
+    if (!popupEmEdicao) return;
+    const alvo = popupEmEdicao.id;
+    const caixa = $('ifm-popup-content-map-preview');
+    montarMiniatura(caixa, { andar: popupEmEdicao.andar, popup: alvo, alvos: [], descricao: 'elementos internos do pop-up' });
+    const mm = caixa.querySelector('.ifm-mm');
+    if (mm) {
+      mm.style.transform = 'scale(' + limitarEscalaPopup($('ifm-edit-popup-scale-x').value) + ',' + limitarEscalaPopup($('ifm-edit-popup-scale-y').value) + ')';
+      mm.style.transformOrigin = ancoraPopupEdicao();
+    }
+    $('ifm-edit-popup-scale-x-value').textContent = Math.round(limitarEscalaPopup($('ifm-edit-popup-scale-x').value) * 100) + '%';
+    $('ifm-edit-popup-scale-y-value').textContent = Math.round(limitarEscalaPopup($('ifm-edit-popup-scale-y').value) * 100) + '%';
+  }
+  function ancoraPopupEdicao() {
+    const b = $('ifm-edit-popup-anchor-grid').querySelector('button[aria-pressed="true"]');
+    return b && ANCORA_POPUP_VALIDAS.includes(b.dataset.anchor) ? b.dataset.anchor : 'center center';
+  }
+  function selecionarAncoraPopupEdicao(anchor) {
+    const value = ANCORA_POPUP_VALIDAS.includes(anchor) ? anchor : 'center center';
+    $('ifm-edit-popup-anchor-grid').querySelectorAll('button[data-anchor]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.anchor === value)));
+  }
+  function popupOriginals() {
+    const keys = Object.keys(D.quadradinhosDosPopups || {});
+    const triggers = Array.isArray(D.botoesPopup) ? D.botoesPopup : [];
+    return keys.map(id => {
+      const base = triggers.find(p => p && p.imagem === id) || {};
+      const override = lerGatilhosPopups()[id] || {};
+      const scale = lerEscalasPopups()[id] || {};
+      return { id, original: true, nome: override.nome || popupRotulo(id), andar: 'terreo',
+        x: Number(override.x === undefined ? base.x : override.x) || 0,
+        y: Number(override.y === undefined ? base.y : override.y) || 0,
+        botaoLargura: Number(override.botaoLargura === undefined ? base.w : override.botaoLargura) || 8,
+        botaoAltura: Number(override.botaoAltura === undefined ? base.h : override.botaoAltura) || 6,
+        largura: Number(scale.widthPx) || 320, altura: Number(scale.heightPx) || 320 };
+    });
+  }
+  function todosPopupsEditaveis() {
+    const custom = (lerElementosSalvos().popup || []).filter(p => p && p.id && !p._deleted).map(p => ({
+      ...p, original: false, botaoLargura: Number(p.botaoLargura) || 8, botaoAltura: Number(p.botaoAltura) || 6
+    }));
+    return popupOriginals().concat(custom);
+  }
+  function listarPopupsEditaveis() {
+    const ul = $('ifm-popup-list'); ul.innerHTML = '';
+    const lista = todosPopupsEditaveis();
+    if (!lista.length) { const li = document.createElement('li'); li.className = 'ifm-vazio'; li.textContent = 'Nenhum pop-up encontrado.'; ul.appendChild(li); return; }
+    lista.forEach(p => {
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.className = 'ifm-sala';
+      const n = document.createElement('span'); n.className = 'ifm-sala-nome'; n.textContent = p.nome;
+      const tag = document.createElement('span'); tag.className = 'ifm-tag ' + (p.andar === 'primeiro' ? 'ifm-tag-primeiro' : 'ifm-tag-terreo'); tag.textContent = p.andar === 'primeiro' ? '1º andar' : 'Térreo';
+      b.append(n,tag); b.addEventListener('click', () => abrirEdicaoPopup(p.id)); li.appendChild(b); ul.appendChild(li);
+    });
+  }
+  function mostrarTelaPopupLista() {
+    listarPopupsEditaveis(); mostrar('ifm-popup-list-screen');
+  }
+  async function abrirEdicaoPopup(id) {
+    const p = todosPopupsEditaveis().find(x => x.id === id);
+    if (!p) { mensagemPopupEdicao('Este pop-up não foi encontrado. Atualize a lista e tente novamente.', true); return; }
+    popupEmEdicao = p;
+    $('ifm-edit-popup-name').value = p.nome || '';
+    $('ifm-edit-popup-name').disabled = !!p.original;
+    $('ifm-edit-popup-floor').value = p.andar || 'terreo';
+    $('ifm-edit-popup-floor').disabled = !!p.original;
+    $('ifm-edit-popup-x').value = p.x;
+    $('ifm-edit-popup-y').value = p.y;
+    $('ifm-edit-popup-trigger-width').value = p.botaoLargura;
+    $('ifm-edit-popup-trigger-height').value = p.botaoAltura;
+    $('ifm-edit-popup-width').value = p.largura || 320;
+    $('ifm-edit-popup-height').value = p.altura || 320;
+    const scale = lerEscalasPopups()[id] || {};
+    $('ifm-edit-popup-scale-x').value = String(limitarEscalaPopup(scale.scaleX));
+    $('ifm-edit-popup-scale-y').value = String(limitarEscalaPopup(scale.scaleY));
+    selecionarAncoraPopupEdicao(scale.anchor);
+    atualizarPreviaEdicaoPopup(); atualizarPreviaConteudoPopup();
+    mensagemPopupEdicao('');
+    mostrar('ifm-popup-edit-screen');
+    $('ifm-admin-corpo').scrollTop = 0;
   }
   popupShape.addEventListener('change', () => {
     const presets = { quadrado:[320,320], horizontal:[440,250], vertical:[250,420] };
     if (presets[popupShape.value]) { $('ifm-new-popup-width').value = presets[popupShape.value][0]; $('ifm-new-popup-height').value = presets[popupShape.value][1]; }
-    $('ifm-new-popup-width').disabled = $('ifm-new-popup-height').disabled = popupShape.value !== 'personalizado';
-    atualizarPreviaNovoPopup();
+    $('ifm-new-popup-width').disabled = popupShape.value !== 'personalizado';
+    $('ifm-new-popup-height').disabled = popupShape.value !== 'personalizado';
   });
-  ['ifm-new-popup-width','ifm-new-popup-height','ifm-new-popup-x','ifm-new-popup-y'].forEach(id => $(id).addEventListener('input', atualizarPreviaNovoPopup));
-  $('ifm-create-popup').addEventListener('click', () => {
-    $('ifm-popup-create-form').reset(); $('ifm-new-popup-width').value = 320; $('ifm-new-popup-height').value = 320;
+  $('ifm-create-popup').addEventListener('click', async () => {
+    $('ifm-popup-create-form').reset();
+    $('ifm-new-popup-width').value = 320; $('ifm-new-popup-height').value = 320;
+    $('ifm-new-popup-trigger-width').value = 8; $('ifm-new-popup-trigger-height').value = 6;
     popupShape.value = 'quadrado'; $('ifm-new-popup-width').disabled = true; $('ifm-new-popup-height').disabled = true;
     $('ifm-new-popup-floor').value = location.pathname.includes('primeiro_andar') ? 'primeiro' : 'terreo';
-    $('ifm-new-popup-message').textContent = ''; $('ifm-new-popup-message').classList.add('ifm-oculto');
-    atualizarPreviaNovoPopup(); mostrar('ifm-popup-create-screen');
+    mensagemPopupNova('');
+    try { await prepararDadosMiniMapa(); atualizarPreviaNovoPopup(); }
+    catch (e) { mensagemPopupNova('Não foi possível carregar os dados do mapa para a prévia: ' + e.message, true); }
+    mostrar('ifm-popup-create-screen');
   });
+  ['ifm-new-popup-floor','ifm-new-popup-x','ifm-new-popup-y','ifm-new-popup-trigger-width','ifm-new-popup-trigger-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaNovoPopup));
   $('ifm-new-popup-cancel').addEventListener('click', () => mostrar('ifm-admin-menu'));
   $('ifm-popup-create-form').addEventListener('submit', async e => {
     e.preventDefault();
-    if (!['admin','editor'].includes(window.IFM_AUTH_ROLE)) { $('ifm-new-popup-message').textContent = 'Sua conta não tem permissão para criar pop-ups.'; $('ifm-new-popup-message').classList.remove('ifm-oculto'); return; }
-    const nome = $('ifm-new-popup-name').value.trim();
-    const w = Number($('ifm-new-popup-width').value), h = Number($('ifm-new-popup-height').value);
+    if (!['admin','editor'].includes(window.IFM_AUTH_ROLE)) { mensagemPopupNova('Sua conta não tem permissão para criar pop-ups.', true); return; }
+    const nome = $('ifm-new-popup-name').value.trim(), w = Number($('ifm-new-popup-width').value), h = Number($('ifm-new-popup-height').value);
     const x = Number($('ifm-new-popup-x').value), y = Number($('ifm-new-popup-y').value);
-    if (!nome || !Number.isFinite(w) || !Number.isFinite(h) || w < 160 || w > 900 || h < 140 || h > 900 || x < 0 || x > 100 || y < 0 || y > 100) {
-      $('ifm-new-popup-message').textContent = 'Confira o nome, as dimensões e as posições informadas.'; $('ifm-new-popup-message').classList.remove('ifm-oculto'); return;
+    const botaoLargura = Number($('ifm-new-popup-trigger-width').value), botaoAltura = Number($('ifm-new-popup-trigger-height').value);
+    if (!nome || ![w,h,x,y,botaoLargura,botaoAltura].every(Number.isFinite) || w < 160 || w > 900 || h < 140 || h > 900 || x < 0 || x > 100 || y < 0 || y > 100 || botaoLargura <= 0 || botaoLargura > 100 || botaoAltura <= 0 || botaoAltura > 100) {
+      mensagemPopupNova('Confira o nome, as dimensões e as posições informadas.', true); return;
     }
     const all = lerElementosSalvos();
-    const nomeNormalizado = nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase();
-    const duplicado = (all.popup || []).some(p => p && !p._deleted && String(p.nome || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLocaleLowerCase() === nomeNormalizado);
-    if (duplicado) {
-      $('ifm-new-popup-message').textContent = 'Já existe um pop-up ativo com esse nome. Escolha outro nome para evitar confusão no mapa.';
-      $('ifm-new-popup-message').classList.remove('ifm-oculto');
-      $('ifm-new-popup-name').focus();
-      return;
-    }
+    const normNome = norm(nome);
+    if ((all.popup || []).some(p => p && !p._deleted && norm(p.nome) === normNome)) { mensagemPopupNova('Já existe um pop-up ativo com esse nome.', true); return; }
     const id = 'ifm-popup-' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
-    all.popup.push({ id, nome, andar: $('ifm-new-popup-floor').value, formato: popupShape.value, largura:w, altura:h, x, y });
+    all.popup.push({ id, nome, andar:$('ifm-new-popup-floor').value, formato:popupShape.value, largura:w, altura:h, x, y, botaoLargura, botaoAltura });
     localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(all));
     window.dispatchEvent(new CustomEvent('ifm:dynamic-popups-updated'));
-    $('ifm-new-popup-message').textContent = 'Pop-up criado neste dispositivo. Sincronizando…';
-    $('ifm-new-popup-message').classList.remove('ifm-oculto');
+    mensagemPopupNova('Pop-up criado neste dispositivo. Sincronizando…');
     try {
-      if (typeof window.IFM_syncNow !== 'function') throw new Error('A sincronização não está disponível nesta página.');
       await window.IFM_syncNow();
-      $('ifm-new-popup-message').textContent = 'Pop-up criado e sincronizado com os demais dispositivos.';
-    } catch (erro) {
-      $('ifm-new-popup-message').textContent = 'Pop-up criado apenas neste dispositivo. Não foi possível sincronizar: ' + erro.message;
-    }
+      mensagemPopupNova('Pop-up criado e sincronizado com os demais dispositivos.');
+    } catch (erro) { mensagemPopupNova('Pop-up criado apenas neste dispositivo. Não foi possível sincronizar: ' + erro.message, true); }
   });
-
-  // Ajuste proporcional por pop-up: largura e altura ficam no estado
-  // compartilhado do site e são aplicadas à janela inteira.
-  const IFM_POPUP_SCALE_KEY = 'ifm-admin-popup-scales';
-  const limitarEscalaPopup = n => Math.min(3, Math.max(0.2, Number(n) || 1));
-  function lerEscalasPopups() {
-    try {
-      const v = JSON.parse(localStorage.getItem(IFM_POPUP_SCALE_KEY) || '{}');
-      return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
-    } catch (_) { return {}; }
-  }
-  function mensagemPopup(texto) {
-    const el = $('ifm-popup-message');
-    el.textContent = texto || '';
-    el.classList.toggle('ifm-oculto', !texto);
-    el.classList.remove('erro');
-    el.setAttribute('role', 'status');
-  }
-  const ANCORA_POPUP_PADRAO = 'center center';
-  const ANCORA_POPUP_VALIDAS = ['left top','center top','right top','left center','center center','right center','left bottom','center bottom','right bottom'];
-  function configPopupAtual() {
-    const c = lerEscalasPopups()[$('ifm-popup-scale-target').value] || {};
-    const legado = limitarEscalaPopup(c.scale);
-    return {
-      scaleX: limitarEscalaPopup(c.scaleX === undefined ? legado : c.scaleX),
-      scaleY: limitarEscalaPopup(c.scaleY === undefined ? legado : c.scaleY),
-      anchor: ANCORA_POPUP_VALIDAS.includes(c.anchor) ? c.anchor : ANCORA_POPUP_PADRAO
-    };
-  }
-  function selecionarAncoraPopup(anchor) {
-    const escolhida = ANCORA_POPUP_VALIDAS.includes(anchor) ? anchor : ANCORA_POPUP_PADRAO;
-    $('ifm-popup-anchor-grid').querySelectorAll('button[data-anchor]').forEach(botao => {
-      botao.setAttribute('aria-pressed', String(botao.dataset.anchor === escolhida));
-    });
-    return escolhida;
-  }
-  function ancoraPopupSelecionada() {
-    const botao = $('ifm-popup-anchor-grid').querySelector('button[aria-pressed="true"]');
-    return botao && ANCORA_POPUP_VALIDAS.includes(botao.dataset.anchor) ? botao.dataset.anchor : ANCORA_POPUP_PADRAO;
-  }
-  function desenharMiniMapaPopup() {
-    const p = $('ifm-popup-preview-map'), alvo = $('ifm-popup-scale-target').value;
-    p.innerHTML = ''; p.style.position = 'relative'; p.style.overflow = 'hidden';
-    const adicionar = (o, classe) => {
-      if (!o || ![o.x,o.y,o.w,o.h].every(v => Number.isFinite(Number(v)))) return;
-      const d = document.createElement('i'); d.style.cssText = 'position:absolute;display:block;box-sizing:border-box;left:'+o.x+'%;top:'+o.y+'%;width:'+o.w+'%;height:'+o.h+'%;';
-      d.style.background = classe === 'botao' ? '#cdeccd' : '#faf8c0'; d.style.border = '1px solid ' + (classe === 'botao' ? '#5aa874' : '#333'); p.appendChild(d);
-    };
-    if (alvo.startsWith('imagens/')) {
-      ((D.quadradinhosDosPopups || {})[alvo] || []).forEach(o => { if (o.cor !== 'escura') adicionar(o,'sala'); });
-      ((D.botoesDosPopups || {})[alvo] || []).forEach(o => adicionar(o,'botao'));
+  $('ifm-edit-popups').addEventListener('click', async () => {
+    try { await prepararDadosMiniMapa(); mostrarTelaPopupLista(); }
+    catch (e) { mostrarTelaPopupLista(); mensagemPopupEdicao('Alguns dados do mapa não puderam ser carregados: ' + e.message, true); }
+  });
+  $('ifm-edit-popup-cancel').addEventListener('click', mostrarTelaPopupLista);
+  ['ifm-edit-popup-x','ifm-edit-popup-y','ifm-edit-popup-trigger-width','ifm-edit-popup-trigger-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaEdicaoPopup));
+  ['ifm-edit-popup-scale-x','ifm-edit-popup-scale-y'].forEach(id => $(id).addEventListener('input', atualizarPreviaConteudoPopup));
+  $('ifm-edit-popup-anchor-grid').addEventListener('click', e => {
+    const b = e.target.closest('button[data-anchor]'); if (!b) return;
+    selecionarAncoraPopupEdicao(b.dataset.anchor); atualizarPreviaConteudoPopup();
+  });
+  $('ifm-popup-edit-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!popupEmEdicao || !['admin','editor'].includes(window.IFM_AUTH_ROLE)) { mensagemPopupEdicao('Sua conta não tem permissão para editar este pop-up.', true); return; }
+    const x = Number($('ifm-edit-popup-x').value), y = Number($('ifm-edit-popup-y').value);
+    const botaoLargura = Number($('ifm-edit-popup-trigger-width').value), botaoAltura = Number($('ifm-edit-popup-trigger-height').value);
+    const largura = Number($('ifm-edit-popup-width').value), altura = Number($('ifm-edit-popup-height').value);
+    if (![x,y,botaoLargura,botaoAltura,largura,altura].every(Number.isFinite) || x < 0 || x > 100 || y < 0 || y > 100 || botaoLargura <= 0 || botaoLargura > 100 || botaoAltura <= 0 || botaoAltura > 100 || largura < 160 || largura > 900 || altura < 140 || altura > 900) {
+      mensagemPopupEdicao('Confira as posições, dimensões e tamanho da área clicável.', true); return;
+    }
+    const scales = lerEscalasPopups();
+    scales[popupEmEdicao.id] = { scaleX:limitarEscalaPopup($('ifm-edit-popup-scale-x').value), scaleY:limitarEscalaPopup($('ifm-edit-popup-scale-y').value), anchor:ancoraPopupEdicao(), widthPx:largura, heightPx:altura };
+    localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(scales));
+    if (popupEmEdicao.original) {
+      const triggers = lerGatilhosPopups();
+      triggers[popupEmEdicao.id] = { x,y,botaoLargura,botaoAltura };
+      localStorage.setItem(IFM_POPUP_TRIGGER_KEY, JSON.stringify(triggers));
     } else {
-      let rooms = {}; try { rooms = JSON.parse(localStorage.getItem('ifm-admin-room-overrides') || '{}'); } catch (_) {}
-      Object.values(rooms).forEach(room => {
-        const pos = room && room.posicoes || {};
-        ['popupSq','popupPrimeiroSq'].forEach(k => (pos[k] || []).filter(g => g.popup === alvo).forEach(g => adicionar(g,'sala')));
-        ['popupBtn','popupPrimeiroBtn'].forEach(k => (pos[k] || []).filter(g => g.popup === alvo).forEach(g => adicionar(g,'botao')));
-      });
-      const el = lerElementosSalvos();
-      (el.corredor || []).filter(o => o.popup === alvo && !o._deleted).forEach(o => adicionar({x:o.x,y:o.y,w:o.direcao==='h'?o.comprimento:o.espessura,h:o.direcao==='h'?o.espessura:o.comprimento},'corredor'));
-      (el.parede || []).filter(o => o.popup === alvo && !o._deleted).forEach(o => adicionar({x:o.x,y:o.y,w:o.direcao==='h'?o.comprimento:0.5,h:o.direcao==='h'?0.5:o.comprimento},'parede'));
+      const all = lerElementosSalvos(), idx = all.popup.findIndex(p => p && p.id === popupEmEdicao.id);
+      if (idx < 0) { mensagemPopupEdicao('O pop-up foi removido enquanto você o editava.', true); return; }
+      all.popup[idx] = { ...all.popup[idx], nome:$('ifm-edit-popup-name').value.trim(), andar:$('ifm-edit-popup-floor').value, x,y,botaoLargura,botaoAltura,largura,altura };
+      localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(all));
+      window.dispatchEvent(new CustomEvent('ifm:dynamic-popups-updated'));
     }
-  }
-  function atualizarPreviewPopup() {
-    const x = limitarEscalaPopup($('ifm-popup-width-range').value);
-    const y = limitarEscalaPopup($('ifm-popup-height-range').value);
-    $('ifm-popup-width-value').textContent = Math.round(x * 100) + '%';
-    $('ifm-popup-height-value').textContent = Math.round(y * 100) + '%';
-    $('ifm-popup-preview-map').style.transform = 'scale(' + x + ',' + y + ')';
-    $('ifm-popup-preview-map').style.transformOrigin = ancoraPopupSelecionada();
-    desenharMiniMapaPopup();
-  }
-  function atualizarOpcoesPopups() {
-    const sel = $('ifm-popup-scale-target');
-    [...sel.querySelectorAll('option[data-dynamic="1"]')].forEach(o => o.remove());
-    const popups = lerElementosSalvos().popup || [];
-    popups.filter(p => p && p.id && !p._deleted).forEach(p => {
-      const op = document.createElement('option'); op.value = p.id; op.textContent = p.nome + ' (' + (p.andar === 'primeiro' ? '1º andar' : 'Térreo') + ')'; op.dataset.dynamic = '1'; sel.appendChild(op);
-    });
-  }
-  function carregarControlesPopup() {
-    const c = configPopupAtual();
-    $('ifm-popup-width-range').value = String(c.scaleX);
-    $('ifm-popup-height-range').value = String(c.scaleY);
-    selecionarAncoraPopup(c.anchor);
-    atualizarPreviewPopup();
-  }
-  $('ifm-resize-popups').addEventListener('click', () => {
-    atualizarOpcoesPopups(); carregarControlesPopup();
-    mensagemPopup('');
-    mostrar('ifm-popup-resize');
-  });
-  $('ifm-popup-scale-target').addEventListener('change', carregarControlesPopup);
-  $('ifm-popup-width-range').addEventListener('input', atualizarPreviewPopup);
-  $('ifm-popup-height-range').addEventListener('input', atualizarPreviewPopup);
-  $('ifm-popup-anchor-grid').addEventListener('click', e => {
-    const botao = e.target.closest('button[data-anchor]');
-    if (!botao) return;
-    selecionarAncoraPopup(botao.dataset.anchor);
-    atualizarPreviewPopup();
-  });
-  $('ifm-popup-scale-save').addEventListener('click', async () => {
-    const all = lerEscalasPopups();
-    all[$('ifm-popup-scale-target').value] = {
-      scaleX: limitarEscalaPopup($('ifm-popup-width-range').value),
-      scaleY: limitarEscalaPopup($('ifm-popup-height-range').value),
-      anchor: ancoraPopupSelecionada()
-    };
-    localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(all));
     try {
-      if (typeof window.IFM_syncNow !== 'function') throw new Error('A sincronização não está disponível nesta página.');
       await window.IFM_syncNow();
-      mensagemPopup('Tamanho e ponto de ancoragem salvos e sincronizados com os demais dispositivos.');
-    } catch (erro) {
-      mensagemPopup('Tamanho salvo apenas neste dispositivo. Não foi possível sincronizar: ' + erro.message);
-      $('ifm-popup-message').classList.add('erro');
-    }
-  });
-  $('ifm-popup-scale-reset').addEventListener('click', () => {
-    const all = lerEscalasPopups();
-    delete all[$('ifm-popup-scale-target').value];
-    localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(all));
-    carregarControlesPopup();
-    mensagemPopup('Tamanho padrão restaurado para este pop-up.');
+      mensagemPopupEdicao('Alterações do pop-up sincronizadas com os demais dispositivos.');
+    } catch (erro) { mensagemPopupEdicao('Alterações salvas apenas neste dispositivo. Não foi possível sincronizar: ' + erro.message, true); }
   });
 
   function mensagemFabrica(texto, erro) {
@@ -1132,6 +1219,7 @@
       localStorage.removeItem('ifm-admin-room-overrides');
       localStorage.removeItem('ifm-admin-map-elements');
       localStorage.removeItem('ifm-admin-popup-scales');
+      localStorage.removeItem('ifm-admin-popup-triggers');
       window.alert('Configurações-base do IFMA 2026 restauradas. O site será recarregado.');
       location.reload();
     } catch (e) {
