@@ -767,22 +767,23 @@
   let ultimoFoco = null, overflowAnterior = '', telaAtual = 'ifm-admin-menu';
   function mostrar(tela) {
     const ee = $('ifm-element-editor'); if (ee) ee.classList.add('ifm-oculto');
-    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form', 'ifm-popup-resize', 'ifm-popup-create-screen', 'ifm-users-screen', 'ifm-history-screen', 'ifm-factory-screen'].forEach(id => $(id).classList.add('ifm-oculto'));
+    ['ifm-admin-menu', 'ifm-admin-search', 'ifm-admin-form', 'ifm-popup-create-screen', 'ifm-popup-list-screen', 'ifm-popup-edit-screen', 'ifm-users-screen', 'ifm-history-screen', 'ifm-factory-screen'].forEach(id => $(id).classList.add('ifm-oculto'));
     $(tela).classList.remove('ifm-oculto');
     $('ifm-admin-rodape').classList.toggle('ifm-oculto', tela !== 'ifm-admin-form');
     mensagem('');
     const t = $('ifm-admin-title'), sub = $('ifm-admin-sub');
     if (tela === 'ifm-admin-menu') { t.textContent = 'Área administrativa'; sub.textContent = 'O que você quer fazer?'; }
     else if (tela === 'ifm-admin-search') { t.textContent = 'Editar sala existente'; sub.textContent = 'Escolha a sala que será editada.'; }
-    else if (tela === 'ifm-popup-resize') { t.textContent = 'Ajustar pop-ups'; sub.textContent = ''; }
-    else if (tela === 'ifm-popup-create-screen') { t.textContent = 'Criar pop-up'; sub.textContent = 'Configure uma janela independente de imagens.'; }
+    else if (tela === 'ifm-popup-create-screen') { t.textContent = 'Criar pop-up'; sub.textContent = 'Posicione o botão invisível no mapa e defina a janela.'; }
+    else if (tela === 'ifm-popup-list-screen') { t.textContent = 'Editar pop-up'; sub.textContent = 'Escolha qual pop-up deseja editar.'; }
+    else if (tela === 'ifm-popup-edit-screen') { t.textContent = 'Editar pop-up' + (popupEmEdicao ? ': ' + popupEmEdicao.nome : ''); sub.textContent = 'Ajuste o botão, a janela e os elementos internos.'; }
     else if (tela === 'ifm-users-screen') { t.textContent = 'Gerenciar e-mails'; sub.textContent = ''; }
     else if (tela === 'ifm-history-screen') { t.textContent = 'Histórico de atualizações'; sub.textContent = 'Últimas 100 atualizações registradas.'; }
     else if (tela === 'ifm-factory-screen') { t.textContent = 'Restaurar configurações de fábrica'; sub.textContent = ''; }
     else { t.textContent = modo === 'edit' ? 'Editar sala: ' + (sala ? sala.nome : '') : 'Criar uma nova sala'; sub.textContent = modo === 'edit' ? 'As alterações só valem depois de salvar.' : 'Preencha os dados da nova sala.'; }
     $('ifm-delete').classList.toggle('ifm-oculto', modo !== 'edit');
     telaAtual = tela;
-    configurarVoltar(tela === 'ifm-admin-menu' ? '' : (tela === 'ifm-admin-form' && modo === 'edit') ? 'Voltar para a lista de salas' : 'Voltar ao menu');
+    configurarVoltar(tela === 'ifm-admin-menu' ? '' : tela === 'ifm-popup-edit-screen' ? 'Voltar para a lista de pop-ups' : (tela === 'ifm-admin-form' && modo === 'edit') ? 'Voltar para a lista de salas' : 'Voltar ao menu');
     $('ifm-admin-corpo').scrollTop = 0;
     t.focus();
   }
@@ -812,6 +813,7 @@
   const confirmarDescarte = () => !sujo() || window.confirm('Você tem alterações que ainda não foram salvas. Descartar e sair?');
   function tentarFechar() { if (confirmarDescarte()) fechar(); }
   function voltar() {
+    if (telaAtual === 'ifm-popup-edit-screen') { mostrar('ifm-popup-list-screen'); return; }
     if (telaAtual === 'ifm-element-editor') {
       if (elementoModo === 'edit' && elementoEmForm) elementoListar(); else mostrar('ifm-admin-menu');
       return;
