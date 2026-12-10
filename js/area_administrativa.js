@@ -255,7 +255,7 @@
         <div id="ifm-admin-menu" class="ifm-escolhas">
           <button type="button" id="ifm-edit-existing" class="ifm-escolha"><b>Editar sala existente</b><span>Altere textos, horários e a posição de uma sala já cadastrada.</span></button>
           <button type="button" id="ifm-create-new" class="ifm-escolha"><b>Criar uma nova sala</b><span>Cadastre uma sala que ainda não existe no mapa.</span></button>
-          <button type="button" id="ifm-create-popup" class="ifm-escolha"><b>Criar pop-up</b><span>Crie uma janela independente de imagens no térreo ou no 1º andar.</span></button>
+          <button type="button" id="ifm-create-popup" class="ifm-escolha"><b>Criar pop-up</b><span>Crie uma janela independente de imagens no térreo.</span></button>
           <button type="button" id="ifm-resize-popups" class="ifm-escolha"><b>Redimensionar pop-ups</b><span>Ajuste a largura e a altura de cada janela.</span></button>
           <button type="button" id="ifm-edit-corridor" class="ifm-escolha"><b>Editar corredores</b><span>Altere corredores já cadastrados no mapa.</span></button>
           <button type="button" id="ifm-create-corridor" class="ifm-escolha"><b>Criar corredor</b><span>Adicione um corredor ao mapa.</span></button>
@@ -1654,7 +1654,7 @@
       ctx.botoes = ((D.botoesDosPopups || {})[cfg.popup] || []).filter(o => o && !fora(o, cfg.excluirBotoes));
       // Também inclui elementos adicionados pelo painel (inclusive em pop-ups
       // recém-criados), para a miniatura refletir o conteúdo real da janela.
-      const categoriasPopup = ['popupSq','popupBtn','popupPrimeiroSq','popupPrimeiroBtn'];
+      const categoriasPopup = ['popupSq','popupBtn'];
       let overrides = {};
       try { overrides = JSON.parse(localStorage.getItem('ifm-admin-room-overrides') || '{}') || {}; } catch (_) {}
       Object.values(overrides).forEach(room => {
