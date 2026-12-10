@@ -1020,7 +1020,7 @@
       const override = lerGatilhosPopups()[id] || {};
       const scale = lerEscalasPopups()[id] || {};
       const ratio = String((D.proporcaoRecortes || {})[id] || '1 / 1').split('/').map(v => Number(v.trim()));
-      const larguraPadrao = Number(scale.widthPx) || 420;
+      const larguraPadrao = Number(scale.widthPx) || Math.round(420 * (Number(base.scale) || 1));
       const alturaPadrao = Number(scale.heightPx) || Math.round(larguraPadrao * ((ratio[1] || 1) / (ratio[0] || 1)));
       return { id, original: true, nome: override.nome || popupRotulo(id), andar: 'terreo',
         x: Number(override.x === undefined ? base.x : override.x) || 0,
