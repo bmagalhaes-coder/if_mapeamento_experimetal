@@ -562,17 +562,14 @@ function inicializarBotoesRecortesTerreo() {
 
             // Escala desktop x celular (precisa vir antes do tamanho
             // da caixa, ver aplicarTamanhoPopup)
-            const escalaDesktop = info.scale || 1;
-            const escalaCelular = info.scalecelular || escalaDesktop;
-            const baseEscala = window.innerWidth <= 700 ? escalaCelular : escalaDesktop;
             let configuracoesEscala = {};
             try { configuracoesEscala = JSON.parse(localStorage.getItem('ifm-admin-popup-scales') || '{}') || {}; } catch (_) {}
             const ajustePopup = configuracoesEscala[info.imagem] || {};
             const legado = Math.min(3, Math.max(0.2, Number(ajustePopup.scale) || 1));
             const multiplicadorX = Math.min(3, Math.max(0.2, Number(ajustePopup.scaleX === undefined ? legado : ajustePopup.scaleX) || 1));
             const multiplicadorY = Math.min(3, Math.max(0.2, Number(ajustePopup.scaleY === undefined ? legado : ajustePopup.scaleY) || 1));
-            const escalaFinalX = baseEscala * multiplicadorX;
-            const escalaFinalY = baseEscala * multiplicadorY;
+            const escalaFinalX = multiplicadorX;
+            const escalaFinalY = multiplicadorY;
             const origensValidas = ['center center','left top','center top','right top','right center','right bottom','center bottom','left bottom','left center'];
             const origemPopup = origensValidas.includes(ajustePopup.anchor) ? ajustePopup.anchor : 'center center';
 
