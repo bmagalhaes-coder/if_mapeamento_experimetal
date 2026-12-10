@@ -333,7 +333,7 @@
               <label class="ifm-campo"><span>Nome do pop-up</span><input id="ifm-edit-popup-name" type="text" maxlength="70" required></label>
               <div class="ifm-grade" style="margin-top:10px">
                 <label class="ifm-campo"><span>Andar</span><select id="ifm-edit-popup-floor"><option value="terreo">Térreo</option><option value="primeiro">1º andar</option></select></label>
-                <label class="ifm-campo"><span>Formato da área do botão invisível</span><select id="ifm-edit-popup-shape"><option value="quadrado">Quadrado</option><option value="horizontal">Retângulo horizontal</option><option value="vertical">Retângulo vertical</option><option value="personalizado">Personalizado</option></select></label>
+
               </div>
             </fieldset>
             <fieldset class="ifm-bloco">
@@ -723,7 +723,7 @@
   }
   const padraoGeo = cat => {
     const c = CATS[cat];
-    const o = c.botao ? { x: 50, y: 50, w: 10, h: 4, fs: 2 } : { x: 0, y: 0, w: 10, h: 10 };
+    const o = c.botao ? { x: 50, y: 50, w: 10, h: 4, fs: c.popup ? 12 : 2 } : { x: 0, y: 0, w: 10, h: 10 };
     const andarPopup = (cat === 'popupPrimeiroSq' || cat === 'popupPrimeiroBtn') ? 'primeiro' : 'terreo';
     o.popup = c.popup ? (popupsDisponiveis().find(k => { return andarDoPopup(k) === andarPopup; }) || '') : '';
     return o;
@@ -1053,7 +1053,7 @@
     caixa.style.maxWidth = '100%';
     montarMiniatura(caixa, {
       andar: $('ifm-edit-popup-floor').value || popupEmEdicao.andar, popup: alvo, alvos: [],
-      descricao: 'conteúdo interno — escala aplicada em conjunto',
+      descricao: 'conteúdo interno — escala horizontal e vertical preservando a proporção da janela',
       proporcao: [largura, altura], maxLargura: larguraPreview, maxAltura: alturaPreview,
       escalaConteudo: [
         limitarEscalaPopup($('ifm-edit-popup-scale-x').value),
@@ -1120,10 +1120,6 @@
     $('ifm-edit-popup-name').disabled = !!p.original;
     $('ifm-edit-popup-floor').value = p.andar || 'terreo';
     $('ifm-edit-popup-floor').disabled = false;
-    const formatosArea = [{ valor:'quadrado', largura:8, altura:8 },{ valor:'horizontal', largura:12, altura:6 },{ valor:'vertical', largura:6, altura:12 }];
-    const formatoAtual = formatosArea.find(f => Math.abs(f.largura - Number(p.botaoLargura)) < 0.01 && Math.abs(f.altura - Number(p.botaoAltura)) < 0.01);
-    $('ifm-edit-popup-shape').value = formatoAtual ? formatoAtual.valor : 'personalizado';
-    $('ifm-edit-popup-shape').disabled = false;
     $('ifm-edit-popup-x').value = p.x;
     $('ifm-edit-popup-y').value = p.y;
     $('ifm-edit-popup-trigger-width').value = p.botaoLargura;
@@ -1162,24 +1158,43 @@
   $('ifm-popup-create-form').addEventListener('submit', async e => {
     e.preventDefault();
     if (!['admin','editor'].includes(window.IFM_AUTH_ROLE)) { mensagemPopupNova('Sua conta não tem permissão para criar pop-ups.', true); return; }
+    const submit = $('ifm-popup-create-form').querySelector('button[type="submit"]');
+    if (submit.disabled) return;
     const nome = $('ifm-new-popup-name').value.trim(), w = Number($('ifm-new-popup-width').value), h = Number($('ifm-new-popup-height').value);
     const x = Number($('ifm-new-popup-x').value), y = Number($('ifm-new-popup-y').value);
     const botaoLargura = Number($('ifm-new-popup-trigger-width').value), botaoAltura = Number($('ifm-new-popup-trigger-height').value);
-    if (!nome || ![w,h,x,y,botaoLargura,botaoAltura].every(Number.isFinite) || w < 160 || w > 900 || h < 140 || h > 900 || x < botaoLargura / 2 || x > 100 - botaoLargura / 2 || y < botaoAltura / 2 || y > 100 - botaoAltura / 2 || botaoLargura <= 0 || botaoLargura > 100 || botaoAltura <= 0 || botaoAltura > 100) {
+    const andar = $('ifm-new-popup-floor').value;
+    if (!nome || !['terreo','primeiro'].includes(andar) || ![w,h,x,y,botaoLargura,botaoAltura].every(Number.isFinite) || w < 160 || w > 900 || h < 140 || h > 900 || x < botaoLargura / 2 || x > 100 - botaoLargura / 2 || y < botaoAltura / 2 || y > 100 - botaoAltura / 2 || botaoLargura <= 0 || botaoLargura > 100 || botaoAltura <= 0 || botaoAltura > 100) {
       mensagemPopupNova('Confira o nome, as dimensões e as posições informadas.', true); return;
     }
     const all = lerElementosSalvos();
+    all.popup = Array.isArray(all.popup) ? all.popup : [];
     const normNome = norm(nome);
-    if ((all.popup || []).some(p => p && !p._deleted && norm(p.nome) === normNome)) { mensagemPopupNova('Já existe um pop-up ativo com esse nome.', true); return; }
-    const id = 'ifm-popup-' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
-    all.popup.push({ id, nome, andar:$('ifm-new-popup-floor').value, formato:popupShape.value, largura:w, altura:h, x, y, botaoLargura, botaoAltura });
-    localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(all));
-    window.dispatchEvent(new CustomEvent('ifm:dynamic-popups-updated'));
-    mensagemPopupNova('Pop-up criado neste dispositivo. Sincronizando…');
+    if (all.popup.some(p => p && !p._deleted && norm(p.nome) === normNome)) { mensagemPopupNova('Já existe um pop-up ativo com esse nome.', true); return; }
+    const id = 'ifm-popup-' + Date.now() + '-' + Math.random().toString(36).slice(2,9);
+    const novo = { id, nome, andar, formato:popupShape.value, largura:w, altura:h, x, y, botaoLargura, botaoAltura };
+    all.popup.push(novo);
+    submit.disabled = true; submit.textContent = 'Salvando…';
     try {
+      localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(all));
+      if (typeof window.IFM_syncNow !== 'function') throw new Error('A sincronização do Supabase ainda não está disponível. Recarregue a página e tente novamente.');
       await window.IFM_syncNow();
-      mensagemPopupNova('Pop-up criado e sincronizado com os demais dispositivos.');
-    } catch (erro) { mensagemPopupNova('Pop-up criado apenas neste dispositivo. Não foi possível sincronizar: ' + erro.message, true); }
+      const client = window.IFM_SUPABASE_CLIENT;
+      if (!client) throw new Error('O cliente do Supabase não está conectado.');
+      const { data, error } = await client.from('site_state').select('state').eq('id', 1).maybeSingle();
+      if (error) throw error;
+      const remoto = data && data.state && data.state[ELEMENTOS_CHAVE] && data.state[ELEMENTOS_CHAVE].popup;
+      if (!Array.isArray(remoto) || !remoto.some(item => item && item.id === id)) {
+        throw new Error('O Supabase não confirmou a presença do novo pop-up no estado compartilhado.');
+      }
+      window.dispatchEvent(new CustomEvent('ifm:dynamic-popups-updated'));
+      mensagemPopupNova('Pop-up criado e confirmado no Supabase. Ele já está disponível nas listas de salas, corredores e paredes.');
+    } catch (erro) {
+      window.dispatchEvent(new CustomEvent('ifm:dynamic-popups-updated'));
+      mensagemPopupNova('O pop-up foi criado neste dispositivo, mas não foi confirmado no Supabase: ' + (erro && erro.message ? erro.message : String(erro)), true);
+    } finally {
+      submit.disabled = false; submit.textContent = 'Criar pop-up';
+    }
   });
   $('ifm-edit-popups').addEventListener('click', async () => {
     try { await prepararDadosMiniMapa(); mostrarTelaPopupLista(); }
@@ -1243,15 +1258,6 @@
       botao.disabled = false; botao.textContent = 'Deletar pop-up';
     }
   });
-  $('ifm-edit-popup-shape').addEventListener('change', () => {
-    const presets = { quadrado:[8,8], horizontal:[12,6], vertical:[6,12] };
-    const preset = presets[$('ifm-edit-popup-shape').value];
-    if (preset) {
-      $('ifm-edit-popup-trigger-width').value = preset[0];
-      $('ifm-edit-popup-trigger-height').value = preset[1];
-      atualizarPreviaEdicaoPopup();
-    }
-  });
   ['ifm-edit-popup-x','ifm-edit-popup-y','ifm-edit-popup-trigger-width','ifm-edit-popup-trigger-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaEdicaoPopup));
   $('ifm-edit-popup-floor').addEventListener('change', () => { atualizarPreviaEdicaoPopup(); atualizarPreviaConteudoPopup(); });
   ['ifm-edit-popup-scale-x','ifm-edit-popup-scale-y','ifm-edit-popup-width','ifm-edit-popup-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaConteudoPopup));
@@ -1273,13 +1279,13 @@
     localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(scales));
     if (popupEmEdicao.original) {
       const triggers = lerGatilhosPopups();
-      triggers[popupEmEdicao.id] = { x,y,botaoLargura,botaoAltura,andar:$('ifm-edit-popup-floor').value,formato:$('ifm-edit-popup-shape').value };
+      triggers[popupEmEdicao.id] = { x,y,botaoLargura,botaoAltura,andar:$('ifm-edit-popup-floor').value };
       localStorage.setItem(IFM_POPUP_TRIGGER_KEY, JSON.stringify(triggers));
       window.dispatchEvent(new CustomEvent('ifm:popup-triggers-updated'));
     } else {
       const all = lerElementosSalvos(), idx = all.popup.findIndex(p => p && p.id === popupEmEdicao.id);
       if (idx < 0) { mensagemPopupEdicao('O pop-up foi removido enquanto você o editava.', true); return; }
-      all.popup[idx] = { ...all.popup[idx], nome:$('ifm-edit-popup-name').value.trim(), andar:$('ifm-edit-popup-floor').value, formato:$('ifm-edit-popup-shape').value, x,y,botaoLargura,botaoAltura,largura,altura };
+      all.popup[idx] = { ...all.popup[idx], nome:$('ifm-edit-popup-name').value.trim(), andar:$('ifm-edit-popup-floor').value, x,y,botaoLargura,botaoAltura,largura,altura };
       localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(all));
       window.dispatchEvent(new CustomEvent('ifm:dynamic-popups-updated'));
     }
@@ -1822,7 +1828,17 @@
   const MM_MAX_LARGURA = 280, MM_MAX_ALTURA = 330;
   const MM_NOME_ANDAR = { terreo: 'Mapa do térreo', primeiro: 'Mapa do 1º andar' };
 
-  const razaoMapa = (andar, popup) => { if (popup) { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === popup); if (p) return [Number(p.largura) || 320, Number(p.altura) || 320]; return razaoDe('popupSq', popup); } return CATS[andar === 'primeiro' ? 'primSq' : 'terreoSq'].ratio; };
+  const razaoMapa = (andar, popup) => {
+    if (popup) {
+      const p = (lerElementosSalvos().popup || []).find(x => x && x.id === popup);
+      // Pop-ups novos usam a mesma moldura das janelas antigas: 14px de
+      // preenchimento em cada lado. As coordenadas dos elementos usam só
+      // a área branca interna, não a moldura.
+      if (p) return [Math.max(1, (Number(p.largura) || 320) - 28), Math.max(1, (Number(p.altura) || 320) - 28)];
+      return razaoDe('popupSq', popup);
+    }
+    return CATS[andar === 'primeiro' ? 'primSq' : 'terreoSq'].ratio;
+  };
   const numeroOuZero = v => (isFinite(parseFloat(v)) ? parseFloat(v) : 0);
   const nomeChaveSala = o => norm(o.pesquisa || o.nome);
 
