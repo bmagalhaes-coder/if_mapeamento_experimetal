@@ -850,6 +850,17 @@ function getDiaAtual() {
 
 // FUNÇÃO DO POP-UP (MODAL)
 function mostrarInfoSala(nomeSala) {
+    // Recarrega os overrides no momento do clique. Assim, salas criadas/editadas
+    // durante a sessão atual também abrem seus dados sem exigir recarregar a página.
+    try {
+        const overridesAtuais = JSON.parse(localStorage.getItem('ifm-admin-room-overrides') || '{}');
+        Object.keys(overridesAtuais).forEach(chave => {
+            const registro = overridesAtuais[chave];
+            if (!registro) return;
+            const nomeAtual = ifmNomeEmUmaLinha(registro.nomeBotao || registro.nome || chave);
+            if (nomeAtual) dadosSalasNormalizados[normalizar(nomeAtual)] = registro;
+        });
+    } catch (_) {}
     // Botões e quadradinhos antigos ainda podem chamar com o nome de antes da renomeação.
     nomeSala = ifmNomeEmUmaLinha(ifmNomeAtual(nomeSala));
     const dados = dadosSalasNormalizados[normalizar(nomeSala)] || {
