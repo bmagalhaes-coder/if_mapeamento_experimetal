@@ -25,8 +25,8 @@ begin
        or jsonb_typeof(p->'nome')<>'string' or length(trim(p->>'nome')) not between 1 and 70
        or jsonb_typeof(p->'andar')<>'string' or p->>'andar' not in ('terreo','primeiro')
        or jsonb_typeof(p->'formato')<>'string' or p->>'formato' not in ('quadrado','horizontal','vertical','personalizado')
-       or jsonb_typeof(p->'largura')<>'number' or (p->>'largura')::numeric not between 160 and 900
-       or jsonb_typeof(p->'altura')<>'number' or (p->>'altura')::numeric not between 140 and 900
+       or jsonb_typeof(p->'largura')<>'number' or (p->>'largura')::numeric not between 160 and 1200
+       or jsonb_typeof(p->'altura')<>'number' or (p->>'altura')::numeric not between 140 and 1200
        or jsonb_typeof(p->'x')<>'number' or (p->>'x')::numeric not between 0 and 100
        or jsonb_typeof(p->'y')<>'number' or (p->>'y')::numeric not between 0 and 100)
     or (p_state ? 'ifm-admin-popup-scales' and jsonb_typeof(p_state->'ifm-admin-popup-scales')<>'object')
