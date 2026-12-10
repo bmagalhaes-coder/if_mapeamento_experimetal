@@ -14,7 +14,7 @@
     .ifm-dynamic-popup-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease}
     .ifm-dynamic-popup-overlay.aberto{opacity:1;visibility:visible}
     .ifm-dynamic-popup-window{position:relative;display:flex;flex-direction:column;box-sizing:border-box;max-width:95vw;max-height:95vh;padding:14px;border-radius:24px;background:rgba(255,255,255,.103);box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden;transform:scale(.85);opacity:0;transition:transform .35s ease,opacity .35s ease;transform-origin:center center}
-    .ifm-dynamic-popup-overlay.aberto .ifm-dynamic-popup-window{opacity:1}
+    .ifm-dynamic-popup-overlay.aberto .ifm-dynamic-popup-window{transform:scale(var(--ifm-popup-scale-x,1),var(--ifm-popup-scale-y,1));opacity:1}
     .ifm-dynamic-popup-body{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;padding:0;line-height:0}
     .ifm-dynamic-popup-canvas{position:relative;width:100%;height:100%;min-width:1px;min-height:1px;overflow:hidden;background:transparent;line-height:normal;container-type:inline-size}
     .ifm-dynamic-popup-close{position:absolute;top:12px;right:12px;z-index:10001;width:38px;height:38px;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(20,20,20,.35);color:#fff;font:300 18px Arial;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:.85;transition:all .25s ease}
@@ -67,7 +67,8 @@
     win.style.width = width + 'px';
     win.style.height = height + 'px';
     win.style.transformOrigin = anchor;
-    win.style.transform = 'scale(' + finalX + ',' + finalY + ')';
+    win.style.setProperty('--ifm-popup-scale-x', finalX);
+    win.style.setProperty('--ifm-popup-scale-y', finalY);
 
     body.replaceChildren();
     const canvas = document.createElement('div');
