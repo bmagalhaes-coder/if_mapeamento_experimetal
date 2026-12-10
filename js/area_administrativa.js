@@ -1164,8 +1164,14 @@
     const x = Number($('ifm-new-popup-x').value), y = Number($('ifm-new-popup-y').value);
     const botaoLargura = Number($('ifm-new-popup-trigger-width').value), botaoAltura = Number($('ifm-new-popup-trigger-height').value);
     const andar = $('ifm-new-popup-floor').value;
-    if (!nome || !['terreo','primeiro'].includes(andar) || ![w,h,x,y,botaoLargura,botaoAltura].every(Number.isFinite) || w < 160 || w > 900 || h < 140 || h > 900 || x < botaoLargura / 2 || x > 100 - botaoLargura / 2 || y < botaoAltura / 2 || y > 100 - botaoAltura / 2 || botaoLargura <= 0 || botaoLargura > 100 || botaoAltura <= 0 || botaoAltura > 100) {
-      mensagemPopupNova('Confira o nome, as dimensões e as posições informadas.', true); return;
+    const formato = popupShape.value;
+    const formatoValido = ['quadrado','horizontal','vertical','personalizado'].includes(formato);
+    if (!nome || nome.length > 70 || !['terreo','primeiro'].includes(andar) || !formatoValido ||
+        ![w,h,x,y,botaoLargura,botaoAltura].every(Number.isFinite) ||
+        w < 160 || w > 900 || h < 140 || h > 900 ||
+        x < 0 || x > 100 || y < 0 || y > 100 ||
+        botaoLargura < 0.1 || botaoLargura > 100 || botaoAltura < 0.1 || botaoAltura > 100) {
+      mensagemPopupNova('Confira os campos: nome, formato, janela (160–900 × 140–900 px), X/Y (0–100%) e botão (0,1–100%).', true); return;
     }
     const all = lerElementosSalvos();
     all.popup = Array.isArray(all.popup) ? all.popup : [];
@@ -1271,8 +1277,11 @@
     const x = Number($('ifm-edit-popup-x').value), y = Number($('ifm-edit-popup-y').value);
     const botaoLargura = Number($('ifm-edit-popup-trigger-width').value), botaoAltura = Number($('ifm-edit-popup-trigger-height').value);
     const largura = Number($('ifm-edit-popup-width').value), altura = Number($('ifm-edit-popup-height').value);
-    if (![x,y,botaoLargura,botaoAltura,largura,altura].every(Number.isFinite) || x < botaoLargura / 2 || x > 100 - botaoLargura / 2 || y < botaoAltura / 2 || y > 100 - botaoAltura / 2 || botaoLargura <= 0 || botaoLargura > 100 || botaoAltura <= 0 || botaoAltura > 100 || largura < 160 || largura > 900 || altura < 140 || altura > 900) {
-      mensagemPopupEdicao('Confira as posições, dimensões e tamanho da área clicável.', true); return;
+    if (![x,y,botaoLargura,botaoAltura,largura,altura].every(Number.isFinite) ||
+        x < 0 || x > 100 || y < 0 || y > 100 ||
+        botaoLargura < 0.1 || botaoLargura > 100 || botaoAltura < 0.1 || botaoAltura > 100 ||
+        largura < 160 || largura > 900 || altura < 140 || altura > 900) {
+      mensagemPopupEdicao('Use X/Y entre 0 e 100%, botão entre 0,1 e 100% e janela entre 160–900 × 140–900 px.', true); return;
     }
     const scales = lerEscalasPopups();
     scales[popupEmEdicao.id] = { scaleX:limitarEscalaPopup($('ifm-edit-popup-scale-x').value), scaleY:limitarEscalaPopup($('ifm-edit-popup-scale-y').value), anchor:ancoraPopupEdicao(), widthPx:largura, heightPx:altura };
@@ -1572,7 +1581,7 @@
     corpo.innerHTML = '';
     $('ifm-admin-corpo').scrollTop = 0;   // senão o formulário abria rolado, herdando a posição da lista
     const dica = document.createElement('p'); dica.className = 'ifm-dica';
-    dica.textContent = 'Os dados são guardados localmente. X e Y (canto superior esquerdo), comprimento' + (ehCorredor ? ' e espessura' : '') + ' são porcentagens do mapa.';
+    dica.textContent = 'As alterações são sincronizadas com o Supabase para aparecerem nos demais dispositivos. X e Y (canto superior esquerdo), comprimento' + (ehCorredor ? ' e espessura' : '') + ' são porcentagens do mapa.';
     const opcoesPopup = popupsDisponiveis().map(k => { const andarPopup = andarDoPopup(k); return '<option value="' + esc(k) + '" data-andar="' + andarPopup + '">' + esc(popupRotulo(k)) + '</option>'; }).join('');
     const form = document.createElement('form'); form.noValidate = true;
     form.innerHTML =
@@ -1619,8 +1628,10 @@
     };
     atualizarPrev();
 
-    form.addEventListener('submit', e => {
+    form.addEventListener('submit', async e => {
       e.preventDefault();
+      const botaoSalvar = form.querySelector('button[type="submit"]');
+      if (botaoSalvar.disabled) return;
       const v = {};
       ['nome', 'andar', 'direcao', 'popup'].forEach(k => { const c = campo(k); if (c) v[k] = c.value.trim(); });
       const numericos = ['x', 'y', 'comprimento'].concat(ehCorredor ? ['espessura'] : []);
@@ -1633,8 +1644,8 @@
         const ruim = form.querySelector('[aria-invalid=true]'); if (ruim) ruim.focus();
         return;
       }
-      if (v.popup) v.andar = 'terreo';   // pop-ups só existem no térreo
-      if (v.andar === 'primeiro') v.popup = '';
+      if (v.popup) v.andar = andarDoPopup(v.popup);
+      if (v.andar === 'primeiro' && !v.popup) v.popup = '';
       const todos = lerElementosSalvos();
       if (ehEdicao) {
         const atual = elementoLista[indice];
@@ -1650,16 +1661,30 @@
       }
       try { gravarElementosSalvos(todos); }
       catch (_) { elementoAviso('Não foi possível salvar: o armazenamento do navegador pode estar cheio ou bloqueado.', 'erro', true); return; }
+      botaoSalvar.disabled = true;
+      botaoSalvar.textContent = 'Sincronizando…';
       elementoLista = storageElementos()[tipo];
       window.dispatchEvent(new Event('ifm-admin-elements-updated'));
-      if (ehEdicao) elementoListar();
-      else elementoFormulario({ nome: '', andar: v.andar, x: 10, y: 10, comprimento: 5, espessura: ESPESSURA_PADRAO, direcao: 'h' }, -1);   // formulário em branco, para criar o próximo
-      elementoAviso('Elemento salvo neste navegador.', 'ok', true);
+      try {
+        if (typeof window.IFM_syncNow !== 'function') throw new Error('A conexão de sincronização não foi carregada. Recarregue o site e tente novamente.');
+        await window.IFM_syncNow();
+        elementoLista = storageElementos()[tipo];
+        if (ehEdicao) elementoListar();
+        else elementoFormulario({ nome: '', andar: v.andar, x: 10, y: 10, comprimento: 5, espessura: ESPESSURA_PADRAO, direcao: 'h' }, -1);
+        elementoAviso('Elemento salvo e sincronizado com o Supabase. Ele ficará disponível nos demais dispositivos após a atualização do mapa.', 'ok', true);
+      } catch (erro) {
+        elementoLista = storageElementos()[tipo];
+        elementoListar();
+        elementoAviso('O elemento foi salvo apenas neste navegador. Não foi possível sincronizar com o Supabase: ' + (erro && erro.message ? erro.message : String(erro)), 'erro', true);
+      } finally {
+        botaoSalvar.disabled = false;
+        botaoSalvar.textContent = 'Salvar';
+      }
     });
     form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); atualizarPrev(); });
 
     const del = form.querySelector('[data-acao=deletar]');
-    if (del) del.addEventListener('click', () => {
+    if (del) del.addEventListener('click', async () => {
       if (!window.confirm('Você tem certeza que quer deletar esse elemento?')) return;
       const alvo = elementoLista[indice];
       const todos = lerElementosSalvos();
@@ -1669,8 +1694,15 @@
       catch (_) { elementoAviso('Não foi possível deletar: o armazenamento do navegador pode estar cheio ou bloqueado.', 'erro', true); return; }
       elementoLista = storageElementos()[tipo];
       window.dispatchEvent(new Event('ifm-admin-elements-updated'));
-      elementoListar();
-      elementoAviso('Elemento deletado.', 'ok', true);
+      try {
+        if (typeof window.IFM_syncNow !== 'function') throw new Error('A conexão de sincronização não foi carregada.');
+        await window.IFM_syncNow();
+        elementoListar();
+        elementoAviso('Elemento deletado e alteração sincronizada com o Supabase.', 'ok', true);
+      } catch (erro) {
+        elementoListar();
+        elementoAviso('O elemento foi removido apenas neste navegador. Não foi possível sincronizar a exclusão: ' + (erro && erro.message ? erro.message : String(erro)), 'erro', true);
+      }
     });
   }
 
