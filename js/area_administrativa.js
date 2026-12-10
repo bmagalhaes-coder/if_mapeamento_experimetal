@@ -1597,7 +1597,7 @@
     };
     atualizarPrev();
 
-    form.addEventListener('submit', e => {
+    form.addEventListener('submit', async e => {
       e.preventDefault();
       const v = {};
       ['nome', 'andar', 'direcao', 'popup'].forEach(k => { const c = campo(k); if (c) v[k] = c.value.trim(); });
@@ -1611,8 +1611,8 @@
         const ruim = form.querySelector('[aria-invalid=true]'); if (ruim) ruim.focus();
         return;
       }
-      if (v.popup) v.andar = 'terreo';   // pop-ups só existem no térreo
-      if (v.andar === 'primeiro') v.popup = '';
+      // O pop-up determina o andar real; pop-ups personalizados também podem estar no 1º andar.
+      if (v.popup) v.andar = andarDoPopup(v.popup);
       const todos = lerElementosSalvos();
       if (ehEdicao) {
         const atual = elementoLista[indice];
@@ -1628,11 +1628,22 @@
       }
       try { gravarElementosSalvos(todos); }
       catch (_) { elementoAviso('Não foi possível salvar: o armazenamento do navegador pode estar cheio ou bloqueado.', 'erro', true); return; }
+      // Não informar que foi salvo enquanto a RPC não confirmar a gravação remota.
+      // IFM_syncNow também cancela a sincronização agendada pelo setItem do localStorage.
+      try {
+        if (typeof window.IFM_syncNow !== 'function') throw new Error('Integração com o Supabase indisponível.');
+        await window.IFM_syncNow();
+      } catch (erroSync) {
+        elementoLista = storageElementos()[tipo];
+        window.dispatchEvent(new Event('ifm-admin-elements-updated'));
+        elementoAviso('O elemento ficou salvo apenas neste dispositivo; o Supabase recusou ou não recebeu a gravação. Verifique a conexão e tente salvar novamente. Detalhe: ' + (erroSync && erroSync.message ? erroSync.message : 'erro desconhecido'), 'erro', true);
+        return;
+      }
       elementoLista = storageElementos()[tipo];
       window.dispatchEvent(new Event('ifm-admin-elements-updated'));
       if (ehEdicao) elementoListar();
-      else elementoFormulario({ nome: '', andar: v.andar, x: 10, y: 10, comprimento: 5, espessura: ESPESSURA_PADRAO, direcao: 'h' }, -1);   // formulário em branco, para criar o próximo
-      elementoAviso('Elemento salvo neste navegador.', 'ok', true);
+      else elementoFormulario({ nome: '', andar: v.andar, x: 10, y: 10, comprimento: 5, espessura: ESPESSURA_PADRAO, direcao: 'h' }, -1);
+      elementoAviso('Elemento salvo e sincronizado com o Supabase.', 'ok', true);
     });
     form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); atualizarPrev(); });
 
