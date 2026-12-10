@@ -1098,7 +1098,9 @@
     $('ifm-edit-popup-name').disabled = !!p.original;
     $('ifm-edit-popup-floor').value = p.andar || 'terreo';
     $('ifm-edit-popup-floor').disabled = !!p.original;
-    $('ifm-edit-popup-shape').value = p.formato || 'personalizado';
+    const formatosArea = [{ valor:'quadrado', largura:8, altura:8 },{ valor:'horizontal', largura:12, altura:6 },{ valor:'vertical', largura:6, altura:12 }];
+    const formatoAtual = formatosArea.find(f => Math.abs(f.largura - Number(p.botaoLargura)) < 0.01 && Math.abs(f.altura - Number(p.botaoAltura)) < 0.01);
+    $('ifm-edit-popup-shape').value = formatoAtual ? formatoAtual.valor : 'personalizado';
     $('ifm-edit-popup-shape').disabled = !!p.original;
     $('ifm-edit-popup-x').value = p.x;
     $('ifm-edit-popup-y').value = p.y;
@@ -1226,7 +1228,7 @@
     }
   });
   ['ifm-edit-popup-x','ifm-edit-popup-y','ifm-edit-popup-trigger-width','ifm-edit-popup-trigger-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaEdicaoPopup));
-  $('ifm-edit-popup-floor').addEventListener('change', atualizarPreviaEdicaoPopup);
+  $('ifm-edit-popup-floor').addEventListener('change', () => { atualizarPreviaEdicaoPopup(); atualizarPreviaConteudoPopup(); });
   ['ifm-edit-popup-scale-x','ifm-edit-popup-scale-y','ifm-edit-popup-width','ifm-edit-popup-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaConteudoPopup));
   $('ifm-edit-popup-anchor-grid').addEventListener('click', e => {
     const b = e.target.closest('button[data-anchor]'); if (!b) return;
