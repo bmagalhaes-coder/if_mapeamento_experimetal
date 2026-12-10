@@ -679,10 +679,14 @@
     return a;
   }
 
+  const registroPopup = id => (lerElementosSalvos().popup || []).find(p => p && p.id === id && !p._deleted) || null;
+  const andarDoPopup = id => { const p = registroPopup(id); if (p) return p.andar === 'primeiro' ? 'primeiro' : 'terreo'; return 'terreo'; };
   const popupsDisponiveis = () => {
+    // Releia o estado salvo a cada abertura do formulário: o editor pode ter
+    // sido carregado antes da criação/sincronização de um pop-up personalizado.
     const ks = new Set([...Object.keys(D.quadradinhosDosPopups || {}), ...Object.keys(D.botoesDosPopups || {}), ...Object.keys(D.proporcaoRecortes || {})]);
-    try { (JSON.parse(localStorage.getItem('ifm-admin-map-elements') || '{}').popup || []).forEach(p => { if (p && p.id && !p._deleted) ks.add(p.id); }); } catch (_) {}
-    return [...ks];
+    (lerElementosSalvos().popup || []).forEach(p => { if (p && p.id && !p._deleted) ks.add(p.id); });
+    return [...ks].filter(k => !registroPopup(k) || !registroPopup(k)._deleted);
   };
   function razaoDe(cat, popup) {
     if (CATS[cat].ratio) return CATS[cat].ratio;
@@ -716,7 +720,7 @@
     const c = CATS[cat];
     const o = c.botao ? { x: 50, y: 50, w: 10, h: 4, fs: 2 } : { x: 0, y: 0, w: 10, h: 10 };
     const andarPopup = (cat === 'popupPrimeiroSq' || cat === 'popupPrimeiroBtn') ? 'primeiro' : 'terreo';
-    o.popup = c.popup ? (popupsDisponiveis().find(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); return p ? p.andar === andarPopup : andarPopup === 'terreo'; }) || '') : '';
+    o.popup = c.popup ? (popupsDisponiveis().find(k => { return andarDoPopup(k) === andarPopup; }) || '') : '';
     return o;
   };
 
@@ -1542,7 +1546,7 @@
     $('ifm-admin-corpo').scrollTop = 0;   // senão o formulário abria rolado, herdando a posição da lista
     const dica = document.createElement('p'); dica.className = 'ifm-dica';
     dica.textContent = 'Os dados são guardados localmente. X e Y (canto superior esquerdo), comprimento' + (ehCorredor ? ' e espessura' : '') + ' são porcentagens do mapa.';
-    const opcoesPopup = popupsDisponiveis().map(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); const andarPopup = p ? p.andar : 'terreo'; return '<option value="' + esc(k) + '" data-andar="' + andarPopup + '">' + esc(popupRotulo(k)) + '</option>'; }).join('');
+    const opcoesPopup = popupsDisponiveis().map(k => { const andarPopup = andarDoPopup(k); return '<option value="' + esc(k) + '" data-andar="' + andarPopup + '">' + esc(popupRotulo(k)) + '</option>'; }).join('');
     const form = document.createElement('form'); form.noValidate = true;
     form.innerHTML =
       '<div class="ifm-geo-corpo"><div class="ifm-prev-caixa" id="ifm-element-prev"></div><div class="ifm-geo-campos">' +
