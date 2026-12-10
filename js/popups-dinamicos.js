@@ -60,8 +60,10 @@
     const maxHeight = Math.max(140, window.innerHeight * .95);
     const baseWidth = Math.min(900, Math.max(160, Number(p.largura) || 320));
     const baseHeight = Math.min(900, Math.max(140, Number(p.altura) || 320));
-    const finalX = Math.min(sx, maxWidth / baseWidth);
-    const finalY = Math.min(sy, maxHeight / baseHeight);
+    // Reduz a caixa-base antes de aplicar a escala, evitando que o max-width
+    // do CSS a encolha uma segunda vez em celulares ou com zoom ampliado.
+    const finalX = sx;
+    const finalY = sy;
     const width = Math.min(baseWidth, maxWidth / finalX);
     const height = Math.min(baseHeight, maxHeight / finalY);
     win.style.width = width + 'px';
