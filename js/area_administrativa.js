@@ -987,7 +987,7 @@
   }
   function atualizarPreviaEdicaoPopup() {
     if (!popupEmEdicao) return;
-    const andar = popupEmEdicao.andar;
+    const andar = $('ifm-edit-popup-floor').value || popupEmEdicao.andar;
     const x = Number($('ifm-edit-popup-x').value) || 0;
     const y = Number($('ifm-edit-popup-y').value) || 0;
     const w = Number($('ifm-edit-popup-trigger-width').value) || 0;
@@ -1102,7 +1102,7 @@
     const nome = $('ifm-new-popup-name').value.trim(), w = Number($('ifm-new-popup-width').value), h = Number($('ifm-new-popup-height').value);
     const x = Number($('ifm-new-popup-x').value), y = Number($('ifm-new-popup-y').value);
     const botaoLargura = Number($('ifm-new-popup-trigger-width').value), botaoAltura = Number($('ifm-new-popup-trigger-height').value);
-    if (!nome || ![w,h,x,y,botaoLargura,botaoAltura].every(Number.isFinite) || w < 160 || w > 900 || h < 140 || h > 900 || x < 0 || x > 100 || y < 0 || y > 100 || botaoLargura <= 0 || botaoLargura > 100 || botaoAltura <= 0 || botaoAltura > 100) {
+    if (!nome || ![w,h,x,y,botaoLargura,botaoAltura].every(Number.isFinite) || w < 160 || w > 900 || h < 140 || h > 900 || x < botaoLargura / 2 || x > 100 - botaoLargura / 2 || y < botaoAltura / 2 || y > 100 - botaoAltura / 2 || botaoLargura <= 0 || botaoLargura > 100 || botaoAltura <= 0 || botaoAltura > 100) {
       mensagemPopupNova('Confira o nome, as dimensões e as posições informadas.', true); return;
     }
     const all = lerElementosSalvos();
@@ -1131,6 +1131,7 @@
     }
   });
   ['ifm-edit-popup-x','ifm-edit-popup-y','ifm-edit-popup-trigger-width','ifm-edit-popup-trigger-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaEdicaoPopup));
+  $('ifm-edit-popup-floor').addEventListener('change', atualizarPreviaEdicaoPopup);
   ['ifm-edit-popup-scale-x','ifm-edit-popup-scale-y'].forEach(id => $(id).addEventListener('input', atualizarPreviaConteudoPopup));
   $('ifm-edit-popup-anchor-grid').addEventListener('click', e => {
     const b = e.target.closest('button[data-anchor]'); if (!b) return;
@@ -1142,7 +1143,7 @@
     const x = Number($('ifm-edit-popup-x').value), y = Number($('ifm-edit-popup-y').value);
     const botaoLargura = Number($('ifm-edit-popup-trigger-width').value), botaoAltura = Number($('ifm-edit-popup-trigger-height').value);
     const largura = Number($('ifm-edit-popup-width').value), altura = Number($('ifm-edit-popup-height').value);
-    if (![x,y,botaoLargura,botaoAltura,largura,altura].every(Number.isFinite) || x < 0 || x > 100 || y < 0 || y > 100 || botaoLargura <= 0 || botaoLargura > 100 || botaoAltura <= 0 || botaoAltura > 100 || largura < 160 || largura > 900 || altura < 140 || altura > 900) {
+    if (![x,y,botaoLargura,botaoAltura,largura,altura].every(Number.isFinite) || x < botaoLargura / 2 || x > 100 - botaoLargura / 2 || y < botaoAltura / 2 || y > 100 - botaoAltura / 2 || botaoLargura <= 0 || botaoLargura > 100 || botaoAltura <= 0 || botaoAltura > 100 || largura < 160 || largura > 900 || altura < 140 || altura > 900) {
       mensagemPopupEdicao('Confira as posições, dimensões e tamanho da área clicável.', true); return;
     }
     const scales = lerEscalasPopups();
