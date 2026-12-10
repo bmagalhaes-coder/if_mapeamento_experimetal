@@ -119,12 +119,28 @@ begin
      where value = 'true'::jsonb
        and old_deleted_popups->key is distinct from 'true'::jsonb
   loop
+    select coalesce(jsonb_agg(e.value),'[]'::jsonb) into popup_walls
+      from jsonb_array_elements(coalesce(old_elements->'parede','[]'::jsonb)) as e(value)
+     where e.value->>'popup' = popup_record.key;
+    select coalesce(jsonb_agg(e.value),'[]'::jsonb) into popup_corridors
+      from jsonb_array_elements(coalesce(old_elements->'corredor','[]'::jsonb)) as e(value)
+     where e.value->>'popup' = popup_record.key;
+    select coalesce(jsonb_object_agg(r.key,r.value),'{}'::jsonb) into popup_rooms
+      from jsonb_each(old_rooms) as r(key,value)
+     where exists (
+       select 1 from jsonb_each(coalesce(r.value->'posicoes','{}'::jsonb)) as pos(key,value)
+       cross join lateral jsonb_array_elements(case when jsonb_typeof(pos.value)='array' then pos.value else '[]'::jsonb end) as item(value)
+       where item.value->>'popup' = popup_record.key
+     );
     recoverable_popup_data := recoverable_popup_data || jsonb_build_object(
       popup_record.key,
       jsonb_build_object(
         'original', true,
         'trigger', old_popup_triggers->popup_record.key,
-        'escala', old_popup_scales->popup_record.key
+        'escala', old_popup_scales->popup_record.key,
+        'parede', popup_walls,
+        'corredor', popup_corridors,
+        'salas', popup_rooms
       )
     );
     deleted_popup_labels := array_append(deleted_popup_labels,popup_record.key);
@@ -220,6 +236,33 @@ begin
       v_scales := jsonb_set(v_scales,array[p_popup_id],v_snapshot->'escala',true);
       v_state := jsonb_set(v_state,'{ifm-admin-popup-scales}',v_scales,true);
     end if;
+    -- Recoloca também paredes, corredores e posições das salas/botões do pop-up original.
+    v_elements := coalesce(v_state->'ifm-admin-map-elements','{}'::jsonb);
+    v_elements := jsonb_set(v_elements,'{parede}',coalesce(v_elements->'parede','[]'::jsonb)||coalesce(v_snapshot->'parede','[]'::jsonb),true);
+    v_elements := jsonb_set(v_elements,'{corredor}',coalesce(v_elements->'corredor','[]'::jsonb)||coalesce(v_snapshot->'corredor','[]'::jsonb),true);
+    v_state := jsonb_set(v_state,'{ifm-admin-map-elements}',v_elements,true);
+    v_rooms := coalesce(v_state->'ifm-admin-room-overrides','{}'::jsonb);
+    for v_room_key, v_room in select key,value from jsonb_each(coalesce(v_snapshot->'salas','{}'::jsonb))
+    loop
+      if v_rooms ? v_room_key then
+        v_existing := v_rooms->v_room_key;
+        v_positions := coalesce(v_existing->'posicoes','{}'::jsonb);
+        for v_position_type in select key from jsonb_each(coalesce(v_room->'posicoes','{}'::jsonb))
+        loop
+          select coalesce(jsonb_agg(item.value),'[]'::jsonb) into v_saved_positions
+            from jsonb_array_elements(coalesce(v_room->'posicoes'->v_position_type,'[]'::jsonb)) as item(value)
+           where item.value->>'popup' = p_popup_id;
+          if jsonb_array_length(v_saved_positions)>0 then
+            v_positions := jsonb_set(v_positions,array[v_position_type],coalesce(v_positions->v_position_type,'[]'::jsonb)||v_saved_positions,true);
+          end if;
+        end loop;
+        v_existing := jsonb_set(v_existing,'{posicoes}',v_positions,true);
+      else
+        v_existing := v_room;
+      end if;
+      v_rooms := jsonb_set(v_rooms,array[v_room_key],v_existing,true);
+    end loop;
+    v_state := jsonb_set(v_state,'{ifm-admin-room-overrides}',v_rooms,true);
   else
     v_elements := coalesce(v_state->'ifm-admin-map-elements','{}'::jsonb);
     if exists (
