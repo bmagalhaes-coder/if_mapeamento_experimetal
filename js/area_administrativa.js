@@ -682,7 +682,7 @@
   const registroPopup = id => {
     try {
       const estado = JSON.parse(localStorage.getItem('ifm-admin-map-elements') || '{}');
-      return (Array.isArray(estado.popup) ? estado.popup : []).find(p => p && p.id === id && !p._deleted) || null;
+      return (Array.isArray(estado.popup) ? estado.popup : []).find(p => p && p.id === id) || null;
     } catch (_) { return null; }
   };
   const popupsDisponiveis = () => {
@@ -692,7 +692,7 @@
       const estado = JSON.parse(localStorage.getItem('ifm-admin-map-elements') || '{}');
       (Array.isArray(estado.popup) ? estado.popup : []).forEach(p => { if (p && p.id && !p._deleted) ks.add(p.id); });
     } catch (_) {}
-    return [...ks].filter(k => !registroPopup(k) || !registroPopup(k)._deleted);
+    return [...ks].filter(k => { const p = registroPopup(k); return !p || !p._deleted; });
   };
   function razaoDe(cat, popup) {
     if (CATS[cat].ratio) return CATS[cat].ratio;
@@ -1453,7 +1453,7 @@
   // Filtros da lista (guardados enquanto o editor está aberto, para não zerarem ao voltar do formulário).
   let elFiltro = { local: '', popup: '', q: '' };
   // Onde o elemento fica: térreo (mapa geral), 1º andar ou um recorte/pop-up do térreo.
-  const andarDoPopup = id => { const p = registroPopup(id); return p ? p.andar : 'terreo'; };
+  const andarDoPopup = id => { const p = registroPopup(id); return p && !p._deleted ? p.andar : 'terreo'; };
   const localDoElemento = it => it.popup ? { k: 'popup', rot: 'Pop-up · ' + popupRotulo(it.popup), andar: andarDoPopup(it.popup) }
     : it.andar === 'primeiro' ? { k: 'primeiro', rot: '1º andar', andar: 'primeiro' } : { k: 'terreo', rot: 'Térreo', andar: 'terreo' };
 
