@@ -1623,10 +1623,14 @@
     const campoPopup = campo('popup'), campoAndar = campo('andar'), campoPopupWrap = $('ifm-popup-location-field');
     const atualizarCampoPopup = () => {
       const andarAtual = campoAndar.value;
-      [...campoPopup.options].forEach(op => { if (!op.value) return; op.hidden = op.dataset.andar !== andarAtual; });
-      const selecionada = campoPopup.selectedOptions[0];
-      if (selecionada && selecionada.value && selecionada.dataset.andar !== andarAtual) campoPopup.value = '';
+      const valorAtual = campoPopup.value;
+      const opcoesValidas = [...campoPopup.options].filter(op => !op.value || op.dataset.andar === andarAtual);
+      const valorPreservado = opcoesValidas.some(op => op.value === valorAtual) ? valorAtual : '';
+      campoPopup.replaceChildren(...opcoesValidas);
+      campoPopup.value = valorPreservado;
+      campoPopup.disabled = !popupsDisponiveis().some(k => andarDoPopup(k) === andarAtual);
       campoPopupWrap.hidden = false;
+      campoPopupWrap.querySelector('span').textContent = 'Pop-up (somente do andar selecionado)';
     };
     atualizarCampoPopup();
     campoAndar.addEventListener('change', () => { atualizarCampoPopup(); atualizarPrev(); });
@@ -1663,8 +1667,11 @@
         const ruim = form.querySelector('[aria-invalid=true]'); if (ruim) ruim.focus();
         return;
       }
-      if (v.popup) v.andar = andarDoPopup(v.popup);
-      if (v.andar === 'primeiro' && !v.popup) v.popup = '';
+      if (v.popup && andarDoPopup(v.popup) !== v.andar) {
+        elementoAviso('O pop-up selecionado não pertence ao andar escolhido. Selecione um pop-up do mesmo andar ou deixe a opção de mapa geral.', 'erro');
+        campo('popup').focus();
+        return;
+      }
       const todos = lerElementosSalvos();
       if (ehEdicao) {
         const atual = elementoLista[indice];
@@ -2064,10 +2071,17 @@
       const l = document.createElement('label'); l.className = 'ifm-campo'; l.style.gridColumn = '1/-1';
       const s = document.createElement('span'); s.textContent = 'Pop-up';
       const sel = document.createElement('select');
-      const andarPopup = (cat === 'popupPrimeiroSq' || cat === 'popupPrimeiroBtn') ? 'primeiro' : 'terreo';
-      const ks = popupsDisponiveis().filter(k => andarDoPopup(k) === andarPopup); if (it.popup && !ks.includes(it.popup)) ks.push(it.popup);
+      const andarPopup = c.aba;
+      const ks = popupsDisponiveis().filter(k => andarDoPopup(k) === andarPopup);
       ks.forEach(k => { const op = document.createElement('option'); op.value = k; op.textContent = popupRotulo(k); sel.appendChild(op); });
-      sel.value = it.popup;
+      if (ks.length) {
+        sel.value = ks.includes(it.popup) ? it.popup : ks[0];
+        if (!ks.includes(it.popup)) it.popup = sel.value;
+      } else {
+        sel.disabled = true;
+        sel.appendChild(new Option('Nenhum pop-up neste andar', ''));
+        it.popup = '';
+      }
       sel.addEventListener('change', () => { it.popup = sel.value; redesenhar(); });
       l.append(s, sel); grade.appendChild(l);
     }
