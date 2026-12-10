@@ -186,7 +186,7 @@ declare
   v_saved_positions jsonb;
 begin
   v_role := private.ifm_site_user_role();
-  if v_role not in ('admin','editor') then
+  if v_role is null or v_role not in ('admin','editor') then
     raise exception 'Conta não autorizada a recuperar pop-ups.' using errcode='42501';
   end if;
   if p_popup_id is null or length(p_popup_id)>300 then
