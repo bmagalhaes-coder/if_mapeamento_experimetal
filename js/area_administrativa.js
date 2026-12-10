@@ -312,8 +312,8 @@
                 <div id="ifm-new-popup-window-preview" class="ifm-popup-window-preview"></div>
               </div>
               <div class="ifm-popup-dimensoes">
-                <label class="ifm-campo"><span>Largura (px)</span><input id="ifm-new-popup-width" type="number" min="160" max="900" value="320" required></label>
-                <label class="ifm-campo"><span>Altura (px)</span><input id="ifm-new-popup-height" type="number" min="140" max="900" value="320" required></label>
+                <label class="ifm-campo"><span>Largura (px)</span><input id="ifm-new-popup-width" type="number" min="160" max="1200" value="320" required></label>
+                <label class="ifm-campo"><span>Altura (px)</span><input id="ifm-new-popup-height" type="number" min="140" max="1200" value="320" required></label>
               </div>
             </fieldset>
             <div id="ifm-new-popup-message" class="ifm-tela-aviso ifm-oculto" role="status"></div>
@@ -349,8 +349,8 @@
             <fieldset class="ifm-bloco">
               <legend>Dimensões da janela</legend>
               <div class="ifm-popup-dimensoes">
-                <label class="ifm-campo"><span>Largura (px)</span><input id="ifm-edit-popup-width" type="number" min="160" max="900" required></label>
-                <label class="ifm-campo"><span>Altura (px)</span><input id="ifm-edit-popup-height" type="number" min="140" max="900" required></label>
+                <label class="ifm-campo"><span>Largura (px)</span><input id="ifm-edit-popup-width" type="number" min="160" max="1200" required></label>
+                <label class="ifm-campo"><span>Altura (px)</span><input id="ifm-edit-popup-height" type="number" min="140" max="1200" required></label>
               </div>
             </fieldset>
             <fieldset class="ifm-bloco">
@@ -1168,10 +1168,10 @@
     const formatoValido = ['quadrado','horizontal','vertical','personalizado'].includes(formato);
     if (!nome || nome.length > 70 || !['terreo','primeiro'].includes(andar) || !formatoValido ||
         ![w,h,x,y,botaoLargura,botaoAltura].every(Number.isFinite) ||
-        w < 160 || w > 900 || h < 140 || h > 900 ||
+        w < 160 || w > 1200 || h < 140 || h > 1200 ||
         x < 0 || x > 100 || y < 0 || y > 100 ||
         botaoLargura < 0.1 || botaoLargura > 100 || botaoAltura < 0.1 || botaoAltura > 100) {
-      mensagemPopupNova('Confira os campos: nome, formato, janela (160–900 × 140–900 px), X/Y (0–100%) e botão (0,1–100%).', true); return;
+      mensagemPopupNova('Confira os campos: nome, formato, janela (160–1200 × 140–1200 px), X/Y (0–100%) e botão (0,1–100%).', true); return;
     }
     const all = lerElementosSalvos();
     all.popup = Array.isArray(all.popup) ? all.popup : [];
@@ -1221,35 +1221,36 @@
     try {
       const escalas = lerEscalasPopups();
       const gatilhos = lerGatilhosPopups();
+      const elementos = lerElementosSalvos();
       if (p.original) {
         let excluidos = {};
         try { excluidos = JSON.parse(localStorage.getItem(IFM_POPUP_DELETED_KEY) || '{}') || {}; } catch (_) {}
         excluidos[id] = true;
         localStorage.setItem(IFM_POPUP_DELETED_KEY, JSON.stringify(excluidos));
       } else {
-        const elementos = lerElementosSalvos();
         if (!(elementos.popup || []).some(item => item && item.id === id)) {
           throw new Error('O pop-up já não existe nos dados atuais.');
         }
         elementos.popup = elementos.popup.filter(item => !item || item.id !== id);
-        ['parede','corredor'].forEach(tipo => {
-          elementos[tipo] = (elementos[tipo] || []).filter(item => !item || item.popup !== id);
-        });
-        localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(elementos));
-
-        let salas = {};
-        try { salas = JSON.parse(localStorage.getItem('ifm-admin-room-overrides') || '{}') || {}; } catch (_) {}
-        Object.keys(salas).forEach(chave => {
-          const sala = salas[chave];
-          if (!sala || !sala.posicoes) return;
-          Object.keys(sala.posicoes).forEach(tipo => {
-            if (!Array.isArray(sala.posicoes[tipo])) return;
-            sala.posicoes[tipo] = sala.posicoes[tipo].filter(posicao => !posicao || posicao.popup !== id);
-          });
-        });
-        localStorage.setItem('ifm-admin-room-overrides', JSON.stringify(salas));
-        window.dispatchEvent(new CustomEvent('ifm:dynamic-popups-updated'));
       }
+      // O pop-up e todos os seus elementos internos saem do estado ativo.
+      // O histórico guarda o snapshot no servidor para permitir a recuperação.
+      ['parede','corredor'].forEach(tipo => {
+        elementos[tipo] = (elementos[tipo] || []).filter(item => !item || item.popup !== id);
+      });
+      localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(elementos));
+      let salas = {};
+      try { salas = JSON.parse(localStorage.getItem('ifm-admin-room-overrides') || '{}') || {}; } catch (_) {}
+      Object.keys(salas).forEach(chave => {
+        const sala = salas[chave];
+        if (!sala || !sala.posicoes) return;
+        Object.keys(sala.posicoes).forEach(tipo => {
+          if (!Array.isArray(sala.posicoes[tipo])) return;
+          sala.posicoes[tipo] = sala.posicoes[tipo].filter(posicao => !posicao || posicao.popup !== id);
+        });
+      });
+      localStorage.setItem('ifm-admin-room-overrides', JSON.stringify(salas));
+      window.dispatchEvent(new CustomEvent('ifm:dynamic-popups-updated'));
       delete escalas[id]; delete gatilhos[id];
       localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(escalas));
       localStorage.setItem(IFM_POPUP_TRIGGER_KEY, JSON.stringify(gatilhos));
@@ -1280,8 +1281,8 @@
     if (![x,y,botaoLargura,botaoAltura,largura,altura].every(Number.isFinite) ||
         x < 0 || x > 100 || y < 0 || y > 100 ||
         botaoLargura < 0.1 || botaoLargura > 100 || botaoAltura < 0.1 || botaoAltura > 100 ||
-        largura < 160 || largura > 900 || altura < 140 || altura > 900) {
-      mensagemPopupEdicao('Use X/Y entre 0 e 100%, botão entre 0,1 e 100% e janela entre 160–900 × 140–900 px.', true); return;
+        largura < 160 || largura > 1200 || altura < 140 || altura > 1200) {
+      mensagemPopupEdicao('Use X/Y entre 0 e 100%, botão entre 0,1 e 100% e janela entre 160–1200 × 140–1200 px.', true); return;
     }
     const scales = lerEscalasPopups();
     scales[popupEmEdicao.id] = { scaleX:limitarEscalaPopup($('ifm-edit-popup-scale-x').value), scaleY:limitarEscalaPopup($('ifm-edit-popup-scale-y').value), anchor:ancoraPopupEdicao(), widthPx:largura, heightPx:altura };
