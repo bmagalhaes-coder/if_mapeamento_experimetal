@@ -199,10 +199,10 @@ Use o mesmo nome em todos os pontos. O leitor de tela obtém os nomes dos botõe
 → área administrativa → **Criar uma nova sala**. Informe os dados e posicione os quadradinhos/botões no mapa; depois recarregue a página para redesenhar os elementos.
 
 **Criar uma janela independente no mapa**
-→ área administrativa → **Criar pop-up**. Escolha o andar, formato, dimensões e posição do botão que abrirá a janela. A prévia mostra tanto o tamanho da janela quanto a posição do botão no mapa.
+→ área administrativa → **Criar pop-up**. Escolha o térreo ou o 1º andar e use a miniatura real do mapa para posicionar e dimensionar a área clicável invisível (X, Y, largura e altura). Em uma seção separada, defina largura e altura da janela que será aberta.
 
-**Ajustar uma janela existente**
-→ área administrativa → **Redimensionar pop-ups**. Selecione o pop-up, ajuste largura e altura e escolha o ponto de ancoragem (centro, lados ou cantos).
+**Editar uma janela existente**
+→ área administrativa → **Editar pop-up**. Escolha um pop-up na lista e edite o botão invisível e as dimensões da janela. A miniatura interna mostra as salas, botões, corredores e paredes daquele pop-up. A escala horizontal/vertical altera os elementos internos em conjunto, com ancoragem central ou em um dos quatro cantos.
 
 **Consultar ou corrigir uma alteração**
 → área administrativa → **Histórico de atualizações**. Os detalhes ficam recolhidos para facilitar a leitura; abra “Ver detalhes” para consultar valores anteriores e novos. Uma sala excluída pode ser recuperada enquanto seu snapshot estiver disponível.
@@ -300,7 +300,7 @@ sala está destacada). Abre uma janela com o menu:
 |---|---|
 | **Editar sala existente** / **Criar nova sala** | Nome, local, descrição, equipamentos, observação, horários (simples ou por curso/turma) e **posição no mapa** (quadradinhos e botões verdes, no térreo, nos recortes e no 1º andar), com miniatura do mapa. É possível adicionar vários quadradinhos e botões à mesma sala. |
 | **Criar pop-up** | Cria uma janela independente de imagens e um botão de abertura no andar escolhido. Permite definir formato, largura, altura e posição do botão; mostra prévias da janela e do botão no mapa. |
-| **Redimensionar pop-ups** | Ajusta largura e altura separadamente. O ponto de ancoragem (centro, lados e quatro cantos) determina qual parte permanece fixa ao reduzir ou ampliar. |
+| **Editar pop-up** | Lista pop-ups originais e criados pelo editor. Permite alterar a área clicável invisível (X, Y, largura e altura), as dimensões da janela e a escala dos elementos internos. A escala é centralizada ou ancorada em um dos quatro cantos. |
 | **Histórico de atualizações** | Mostra data, conta, resumo e detalhes das alterações. Renomeações são registradas como nome anterior → nome novo; exclusões reais podem oferecer **Recuperar sala** enquanto o snapshot estiver dentro das 100 atualizações mais recentes. |
 | **Gerenciar e-mails autorizados** | Administradores autorizam ou revogam e-mails Google e definem os papéis `admin` e `editor`. |
 | **Editar / Criar corredor** | X, Y, comprimento, espessura e direção de corredores (inclusive dentro de um recorte do térreo). A lista tem busca por nome, filtro Térreo / 1º andar / Recortes e um seletor de recorte específico. |
@@ -321,7 +321,8 @@ do mapa. As políticas RLS também protegem as operações diretamente no banco.
 |---|---|---|
 | `ifm-admin-room-overrides` | Cache local dos overrides de sala: textos, horários, nome e posições. A fonte compartilhada é `site_state` no Supabase. | `pesquisa.js` (lista, textos e renomeações) e `ifmAplicarPosicoes()` (posições). |
 | `ifm-admin-map-elements` | Cache local dos corredores, paredes e pop-ups dinâmicos; a fonte compartilhada é `site_state` no Supabase. | Scripts do mapa, editores de corredores/paredes e `popups-dinamicos.js`. |
-| `ifm-admin-popup-scales` | Escala horizontal/vertical e ponto de ancoragem de cada pop-up; sincronizada pelo Supabase. | `area_administrativa.js`, `botoes_verdes_recortes_terreo.js` e `popups-dinamicos.js`. |
+| `ifm-admin-popup-scales` | Escala horizontal/vertical, ancoragem e dimensões da janela de cada pop-up; sincronizada pelo Supabase. | `area_administrativa.js`, `botoes_verdes_recortes_terreo.js` e `popups-dinamicos.js`. |
+| `ifm-admin-popup-triggers` | Posição e dimensões da área clicável invisível dos pop-ups originais. | `area_administrativa.js` e `botoes_verdes_recortes_terreo.js`. |
 | `modoEscuro` | Preferência do tema (não é da área administrativa). | `modo_escuro.js` |
 
 Como as mudanças chegam ao mapa:
@@ -397,15 +398,16 @@ O histórico é gravado automaticamente pelo trigger do Supabase quando o estado
 - Os snapshots de recuperação são mantidos nas 100 atualizações mais recentes. Depois desse limite, o histórico continua como auditoria, mas o snapshot antigo é descartado.
 - Registros criados antes da auditoria detalhada podem não conter os campos anteriores/novos nem um snapshot recuperável.
 
-### 8.6 Pop-ups dinâmicos e redimensionamento
+### 8.6 Criação e edição de pop-ups
 
-Os pop-ups criados pela área administrativa são armazenados em \`ifm-admin-map-elements\` e sincronizados com os demais dispositivos. Cada um tem identificador próprio, nome, andar, formato, dimensões e posição do botão que o abre.
+Os pop-ups criados pela área administrativa ficam em ifm-admin-map-elements e são sincronizados pelo Supabase. A criação e a edição usam a mesma miniatura de mapa dos formulários de salas, corredores e paredes: o andar inteiro aparece ao fundo e a área clicável invisível fica destacada em verde translúcido.
 
-O redimensionamento é salvo por pop-up em \`ifm-admin-popup-scales\`:
-- **Largura e altura** são independentes, com limites de 20% a 300%.
-- **Ponto de ancoragem** aceita nove posições: centro, quatro lados e quatro cantos. O ponto escolhido permanece fixo durante a transformação.
-- A prévia acompanha os controles antes de salvar. **Salvar tamanho** sincroniza a escala e a ancoragem; **Voltar ao tamanho padrão** remove a personalização daquele pop-up.
-
+- **Botão invisível:** X e Y indicam o centro da área clicável; largura e altura são percentuais do mapa. O botão não aparece visualmente para visitantes, mas recebe os cliques.
+- **Janela:** largura e altura em pixels são configuradas separadamente da área clicável.
+- **Editar pop-up:** a lista inclui os recortes originais e os pop-ups criados pelo editor. Ao escolher um, a prévia interna mostra os elementos que estão dentro dele.
+- **Escala dos elementos internos:** os controles horizontais e verticais reduzem/ampliam salas, botões, corredores e paredes em conjunto. 100% mantém o tamanho; valores menores liberam espaço para inserir novos elementos.
+- **Ancoragem:** o redimensionamento pode permanecer centralizado ou fixo no canto superior esquerdo, superior direito, inferior esquerdo ou inferior direito.
+- As chaves ifm-admin-popup-scales e ifm-admin-popup-triggers guardam, respectivamente, escala/ancoragem/dimensões e posição/tamanho dos botões invisíveis dos pop-ups originais. Ambas são sincronizadas pelo Supabase.
 
 ---
 
@@ -447,7 +449,7 @@ O projeto é estático e não possui etapa de build. Antes de mesclar uma altera
 2. Referências locais de CSS, JavaScript e imagens nas páginas \`index.html\`, \`primeiro_andar.html\` e \`pesquisa.html\`.
 3. Térreo: busca, destaque de sala, abertura/fechamento dos recortes, modal de detalhes e modo escuro.
 4. 1º andar: busca, destaque, botões verdes, modal e alternância entre andares.
-5. Área administrativa com conta autorizada: editar/criar sala, corredores, paredes, criar pop-up, redimensionar, histórico, recuperação e sincronização entre dispositivos.
+5. Área administrativa com conta autorizada: editar/criar sala, corredores, paredes, criar pop-up, editar pop-up, histórico, recuperação e sincronização entre dispositivos.
 6. Acesso com conta Google não autorizada: a área administrativa deve permanecer bloqueada; as páginas públicas continuam acessíveis sem login.
 7. Teste em tela estreita (celular) e em tela larga, incluindo orientação vertical/horizontal.
 
