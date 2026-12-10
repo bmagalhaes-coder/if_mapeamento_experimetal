@@ -106,7 +106,7 @@
 
     <link rel="stylesheet" href="css/elementos_comuns_mapas.css">
     <link rel="stylesheet" href="css/tamanho_mapa_terreo.css">
-    <link rel="stylesheet" href="css/botoes_verdes_recortes_terreo.css?v=original-floor-transfer1">
+    <link rel="stylesheet" href="css/botoes_verdes_recortes_terreo.css?v=dynamic-popup-interactions3">
     <link rel="stylesheet" href="css/pesquisa.css">
     <link rel="stylesheet" href="css/quadradinhos.css">
     <link rel="stylesheet" href="css/paredes_mapas.css">
@@ -169,11 +169,11 @@
     }
 </script>
 <script src="js/pesquisa.js"></script>
-<script src="js/botoes_verdes_recortes_terreo.js?v=original-floor-transfer1"></script>
+<script src="js/botoes_verdes_recortes_terreo.js?v=dynamic-popup-interactions3"></script>
 <script>
     // Sem os botões (invisíveis) sobre os blocos do mapa, os pop-ups das
     // salas também não abrem.
-    tentarNovamenteSeFalhou('inicializarBotoesRecortesTerreo', 'js/botoes_verdes_recortes_terreo.js?v=20261209-popupfloor1', function () {
+    tentarNovamenteSeFalhou('inicializarBotoesRecortesTerreo', 'js/botoes_verdes_recortes_terreo.js?v=dynamic-popup-interactions3', function () {
         inicializarBotoesRecortesTerreo();
 
         // quadradinhos_recortes_terreo.js e paredes_recortes_terreo.js já
@@ -184,7 +184,7 @@
         if (typeof ligarParedesPopupsTerreo === 'function') ligarParedesPopupsTerreo();
     });
 </script>
-<script src="js/quadradinhos_recortes_terreo.js?v=original-floor-transfer1"></script>
+<script src="js/quadradinhos_recortes_terreo.js?v=dynamic-popup-interactions3"></script>
 <script>
     // Sem isso, os quadradinhos dentro dos pop-ups (biblioteca, quadra
     // etc.) nunca aparecem.
@@ -192,7 +192,7 @@
         ligarQuadradinhosPopupsTerreo();
     });
 </script>
-<script src="js/paredes_recortes_terreo.js?v=original-floor-transfer1"></script>
+<script src="js/paredes_recortes_terreo.js?v=dynamic-popup-interactions3"></script>
 <script>
     // Sem isso, as paredes dentro dos pop-ups (biblioteca, cantina,
     // hall, cine teatro) nunca aparecem.
@@ -222,9 +222,9 @@
 <script src="js/acessibilidade_sr_only.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/supabase-config.js"></script>
-<script src="js/supabase-sync.js?v=20261209-popupfloor1"></script>
-<script src="js/area_administrativa.js?v=dynamic-popup-interactions2"></script>
-<script src="js/popups-dinamicos.js?v=dynamic-popup-interactions2"></script>
+<script src="js/supabase-sync.js?v=dynamic-popup-interactions3"></script>
+<script src="js/area_administrativa.js?v=dynamic-popup-interactions3"></script>
+<script src="js/popups-dinamicos.js?v=dynamic-popup-interactions3"></script>
 
 </body>
 </html>
