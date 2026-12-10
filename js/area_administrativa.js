@@ -658,8 +658,23 @@
       r.geo[cat].push(g);
     };
     (D.salasTerreo || []).forEach(o => add('terreoSq', o));
-    Object.keys(D.quadradinhosDosPopups || {}).forEach(k => D.quadradinhosDosPopups[k].forEach(o => add('popupSq', o, k)));
-    Object.keys(D.botoesDosPopups || {}).forEach(k => D.botoesDosPopups[k].forEach(o => add('popupBtn', o, k)));
+    let popupsExcluidos = {};
+    try { popupsExcluidos = JSON.parse(localStorage.getItem(IFM_POPUP_DELETED_KEY) || '{}') || {}; } catch (_) {}
+    const salasVindasDePopupsExcluidos = new Set();
+    Object.keys(D.quadradinhosDosPopups || {}).forEach(k => {
+      if (popupsExcluidos[k]) {
+        (D.quadradinhosDosPopups[k] || []).forEach(o => { if (o) salasVindasDePopupsExcluidos.add(norm(o.pesquisa || o.nome)); });
+        return;
+      }
+      D.quadradinhosDosPopups[k].forEach(o => add('popupSq', o, k));
+    });
+    Object.keys(D.botoesDosPopups || {}).forEach(k => {
+      if (popupsExcluidos[k]) {
+        (D.botoesDosPopups[k] || []).forEach(o => { if (o) salasVindasDePopupsExcluidos.add(norm(o.pesquisa || o.nome)); });
+        return;
+      }
+      D.botoesDosPopups[k].forEach(o => add('popupBtn', o, k));
+    });
     (D.salasPrimeiroAndar || []).forEach(o => add('primSq', o));
     (D.botoesPrimeiroAndar || []).forEach(o => add('primBtn', o));
     // Posições já salvas pelo editor valem mais que as do arquivo-fonte; sem isso,
@@ -668,7 +683,10 @@
       const pos = r.dados && r.dados.posicoes;
       if (pos) ORDEM_CATS.forEach(c => { if (Array.isArray(pos[c])) r.geo[c] = pos[c].map(o => Object.assign({}, o)); });
     });
-    salas = [...mapa.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    salas = [...mapa.values()].filter(r => {
+      if (!salasVindasDePopupsExcluidos.has(r.chave)) return true;
+      return ORDEM_CATS.some(cat => r.geo[cat].length > 0);
+    }).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
     salas.forEach(r => { r.andares = andaresDe(r); });
     indicePronto = true;
   }
