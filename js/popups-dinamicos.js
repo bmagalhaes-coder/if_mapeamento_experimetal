@@ -82,17 +82,17 @@
       const positions = room && room.posicoes || {};
       categories.forEach(cat => (positions[cat] || []).filter(g => g && g.popup === p.id).forEach(g => {
         const isButton = cat.toLowerCase().includes('btn');
-        const d = document.createElement(isButton ? 'button' : 'div');
-        if (isButton) {
-          d.type = 'button';
-          d.setAttribute('aria-label', 'Abrir informações de ' + (room.nome || 'sala'));
-        }
+        // As áreas e os botões de salas em pop-ups personalizados abrem os dados
+        // da sala; usar button também nos quadradinhos garante clique e acessibilidade.
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.setAttribute('aria-label', 'Abrir informações de ' + (room.nome || 'sala'));
         d.className = 'ifm-dynamic-room' + (isButton ? ' button' : '');
         d.style.left = Number(g.x || 0) + '%'; d.style.top = Number(g.y || 0) + '%';
         d.style.width = Number(g.w || 0) + '%'; d.style.height = Number(g.h || 0) + '%';
         d.textContent = (isButton ? (room.nomeBotao || room.nome || '') : '');
         d.title = room.nome || '';
-        if (isButton) d.addEventListener('click', event => {
+        d.addEventListener('click', event => {
           event.stopPropagation();
           if (typeof window.mostrarInfoSala === 'function') window.mostrarInfoSala(room.nome || room.nomeBotao || '');
         });
