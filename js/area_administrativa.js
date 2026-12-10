@@ -351,18 +351,11 @@
               <legend>Elementos que estão dentro do pop-up</legend>
               <p class="ifm-dica">Ajuste a escala para reduzir ou ampliar conjuntamente salas, botões, corredores e paredes. A prévia mostra o mapa interno real. A ancoragem define o ponto que permanece fixo durante a transformação.</p>
               <div id="ifm-popup-content-preview" class="ifm-popup-content-preview"><div id="ifm-popup-content-map-preview"></div></div>
-              <div class="ifm-popup-dimensoes" style="margin-top:14px">
-                <label class="ifm-campo"><span>Largura dos elementos: <strong id="ifm-edit-popup-scale-x-value">100%</strong></span><input id="ifm-edit-popup-scale-x" type="range" min="0.2" max="3" step="0.05" value="1"></label>
-                <label class="ifm-campo"><span>Altura dos elementos: <strong id="ifm-edit-popup-scale-y-value">100%</strong></span><input id="ifm-edit-popup-scale-y" type="range" min="0.2" max="3" step="0.05" value="1"></label>
-              </div>
-              <p class="ifm-dica">100% mantém as dimensões atuais. Valores menores liberam espaço para acrescentar novas salas.</p>
-              <div class="ifm-popup-anchor-grid" id="ifm-edit-popup-anchor-grid" role="group" aria-label="Ancoragem da escala">
-                <button type="button" data-anchor="left top" aria-pressed="false" aria-label="Superior esquerdo" title="Superior esquerdo">↖</button>
-                <button type="button" data-anchor="right top" aria-pressed="false" aria-label="Superior direito" title="Superior direito">↗</button>
-                <button type="button" data-anchor="center center" aria-pressed="true" aria-label="Centralizado" title="Centralizado">●</button>
-                <button type="button" data-anchor="left bottom" aria-pressed="false" aria-label="Inferior esquerdo" title="Inferior esquerdo">↙</button>
-                <button type="button" data-anchor="right bottom" aria-pressed="false" aria-label="Inferior direito" title="Inferior direito">↘</button>
-              </div>
+              <label class="ifm-campo" style="display:block;margin-top:14px">
+                <span>Tamanho dos elementos internos: <strong id="ifm-edit-popup-scale-value">100%</strong></span>
+                <input id="ifm-edit-popup-scale" type="range" min="0.2" max="3" step="0.05" value="1" style="display:block;width:100%">
+              </label>
+              <p class="ifm-dica">Arraste a linha para diminuir ou ampliar todos os elementos juntos, mantendo suas proporções e posições relativas.</p>
             </fieldset>
             <div id="ifm-edit-popup-message" class="ifm-tela-aviso ifm-oculto" role="status"></div>
             <div class="ifm-popup-acoes"><button type="submit" class="ifm-btn ifm-verde">Salvar alterações</button><button type="button" id="ifm-edit-popup-delete" class="ifm-btn ifm-perigo">Deletar pop-up</button></div>
@@ -978,7 +971,6 @@
   const IFM_POPUP_TRIGGER_KEY = 'ifm-admin-popup-triggers';
   const IFM_POPUP_DELETED_KEY = 'ifm-admin-popup-deleted';
   const limitarEscalaPopup = n => Math.min(3, Math.max(0.2, Number(n) || 1));
-  const ANCORA_POPUP_VALIDAS = ['center center','left top','right top','left bottom','right bottom'];
   let popupEmEdicao = null;
 
   function lerEscalasPopups() {
@@ -1044,21 +1036,12 @@
       descricao: 'conteúdo interno — escala aplicada em conjunto',
       proporcao: [largura, altura], maxLargura: larguraPreview, maxAltura: alturaPreview,
       escalaConteudo: [
-        limitarEscalaPopup($('ifm-edit-popup-scale-x').value),
-        limitarEscalaPopup($('ifm-edit-popup-scale-y').value)
+        limitarEscalaPopup($('ifm-edit-popup-scale').value),
+        limitarEscalaPopup($('ifm-edit-popup-scale').value)
       ],
-      origemConteudo: ancoraPopupEdicao(), semLegenda: true
+      origemConteudo: 'center center', semLegenda: true
     });
-    $('ifm-edit-popup-scale-x-value').textContent = Math.round(limitarEscalaPopup($('ifm-edit-popup-scale-x').value) * 100) + '%';
-    $('ifm-edit-popup-scale-y-value').textContent = Math.round(limitarEscalaPopup($('ifm-edit-popup-scale-y').value) * 100) + '%';
-  }
-  function ancoraPopupEdicao() {
-    const b = $('ifm-edit-popup-anchor-grid').querySelector('button[aria-pressed="true"]');
-    return b && ANCORA_POPUP_VALIDAS.includes(b.dataset.anchor) ? b.dataset.anchor : 'center center';
-  }
-  function selecionarAncoraPopupEdicao(anchor) {
-    const value = ANCORA_POPUP_VALIDAS.includes(anchor) ? anchor : 'center center';
-    $('ifm-edit-popup-anchor-grid').querySelectorAll('button[data-anchor]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.anchor === value)));
+    $('ifm-edit-popup-scale-value').textContent = Math.round(limitarEscalaPopup($('ifm-edit-popup-scale').value) * 100) + '%';
   }
   function popupOriginals() {
     let excluidos = {}; try { excluidos = JSON.parse(localStorage.getItem(IFM_POPUP_DELETED_KEY) || '{}') || {}; } catch (_) {}
@@ -1119,9 +1102,10 @@
     $('ifm-edit-popup-width').value = p.largura || 320;
     $('ifm-edit-popup-height').value = p.altura || 320;
     const scale = lerEscalasPopups()[id] || {};
-    $('ifm-edit-popup-scale-x').value = String(limitarEscalaPopup(scale.scaleX));
-    $('ifm-edit-popup-scale-y').value = String(limitarEscalaPopup(scale.scaleY));
-    selecionarAncoraPopupEdicao(scale.anchor);
+    const escalaLegada = scale.scale === undefined
+      ? (Number(scale.scaleX || 1) + Number(scale.scaleY || 1)) / 2
+      : Number(scale.scale);
+    $('ifm-edit-popup-scale').value = String(limitarEscalaPopup(escalaLegada));
     atualizarPreviaEdicaoPopup(); atualizarPreviaConteudoPopup();
     mensagemPopupEdicao('');
     mostrar('ifm-popup-edit-screen');
@@ -1239,11 +1223,7 @@
   });
   ['ifm-edit-popup-x','ifm-edit-popup-y','ifm-edit-popup-trigger-width','ifm-edit-popup-trigger-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaEdicaoPopup));
   $('ifm-edit-popup-floor').addEventListener('change', () => { atualizarPreviaEdicaoPopup(); atualizarPreviaConteudoPopup(); });
-  ['ifm-edit-popup-scale-x','ifm-edit-popup-scale-y','ifm-edit-popup-width','ifm-edit-popup-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaConteudoPopup));
-  $('ifm-edit-popup-anchor-grid').addEventListener('click', e => {
-    const b = e.target.closest('button[data-anchor]'); if (!b) return;
-    selecionarAncoraPopupEdicao(b.dataset.anchor); atualizarPreviaConteudoPopup();
-  });
+  ['ifm-edit-popup-scale','ifm-edit-popup-width','ifm-edit-popup-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaConteudoPopup));
   $('ifm-popup-edit-form').addEventListener('submit', async e => {
     e.preventDefault();
     if (!popupEmEdicao || !['admin','editor'].includes(window.IFM_AUTH_ROLE)) { mensagemPopupEdicao('Sua conta não tem permissão para editar este pop-up.', true); return; }
@@ -1254,7 +1234,8 @@
       mensagemPopupEdicao('Confira as posições, dimensões e tamanho da área clicável.', true); return;
     }
     const scales = lerEscalasPopups();
-    scales[popupEmEdicao.id] = { scaleX:limitarEscalaPopup($('ifm-edit-popup-scale-x').value), scaleY:limitarEscalaPopup($('ifm-edit-popup-scale-y').value), anchor:ancoraPopupEdicao(), widthPx:largura, heightPx:altura };
+    const escalaElementos = limitarEscalaPopup($('ifm-edit-popup-scale').value);
+    scales[popupEmEdicao.id] = { scale:escalaElementos, scaleX:escalaElementos, scaleY:escalaElementos, widthPx:largura, heightPx:altura };
     localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(scales));
     if (popupEmEdicao.original) {
       const triggers = lerGatilhosPopups();
