@@ -1061,7 +1061,7 @@
       const ratio = String((D.proporcaoRecortes || {})[id] || '1 / 1').split('/').map(v => Number(v.trim()));
       const larguraPadrao = Number(scale.widthPx) || Math.round(420 * (Number(base.scale) || 1));
       const alturaPadrao = Number(scale.heightPx) || Math.round(larguraPadrao * ((ratio[1] || 1) / (ratio[0] || 1)));
-      return { id, original: true, nome: override.nome || popupRotulo(id), andar: 'terreo',
+      return { id, original: true, nome: override.nome || popupRotulo(id), andar: override.andar === 'primeiro' ? 'primeiro' : 'terreo',
         x: Number(override.x === undefined ? base.x : override.x) || 0,
         y: Number(override.y === undefined ? base.y : override.y) || 0,
         botaoLargura: Number(override.botaoLargura === undefined ? base.w : override.botaoLargura) || 8,
@@ -1097,11 +1097,11 @@
     $('ifm-edit-popup-name').value = p.nome || '';
     $('ifm-edit-popup-name').disabled = !!p.original;
     $('ifm-edit-popup-floor').value = p.andar || 'terreo';
-    $('ifm-edit-popup-floor').disabled = !!p.original;
+    $('ifm-edit-popup-floor').disabled = false;
     const formatosArea = [{ valor:'quadrado', largura:8, altura:8 },{ valor:'horizontal', largura:12, altura:6 },{ valor:'vertical', largura:6, altura:12 }];
     const formatoAtual = formatosArea.find(f => Math.abs(f.largura - Number(p.botaoLargura)) < 0.01 && Math.abs(f.altura - Number(p.botaoAltura)) < 0.01);
     $('ifm-edit-popup-shape').value = formatoAtual ? formatoAtual.valor : 'personalizado';
-    $('ifm-edit-popup-shape').disabled = !!p.original;
+    $('ifm-edit-popup-shape').disabled = false;
     $('ifm-edit-popup-x').value = p.x;
     $('ifm-edit-popup-y').value = p.y;
     $('ifm-edit-popup-trigger-width').value = p.botaoLargura;
@@ -1248,7 +1248,7 @@
     localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(scales));
     if (popupEmEdicao.original) {
       const triggers = lerGatilhosPopups();
-      triggers[popupEmEdicao.id] = { x,y,botaoLargura,botaoAltura };
+      triggers[popupEmEdicao.id] = { x,y,botaoLargura,botaoAltura,andar:$('ifm-edit-popup-floor').value,formato:$('ifm-edit-popup-shape').value };
       localStorage.setItem(IFM_POPUP_TRIGGER_KEY, JSON.stringify(triggers));
       window.dispatchEvent(new CustomEvent('ifm:popup-triggers-updated'));
     } else {

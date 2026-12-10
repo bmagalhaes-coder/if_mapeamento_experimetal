@@ -276,7 +276,7 @@ function ligarQuadradinhosPopupsTerreo() {
         // uma vez seguida.
         if (btn.dataset.quadradinhosLigado === "1") return;
 
-        const info = botoesparaverpopup[i];
+        const info = botoesparaverpopup.find(item => item && item.imagem === btn.dataset.popupImage);
         if (!info) return;
 
         btn.addEventListener("click", () => {

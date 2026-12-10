@@ -485,16 +485,11 @@ function inicializarBotoesRecortesTerreo() {
         window.removeEventListener('ifm:popup-triggers-updated', window.__ifmPopupTriggerUpdateListener);
     }
     window.__ifmPopupTriggerUpdateListener = () => {
-        let overrides = {};
-        try { overrides = JSON.parse(localStorage.getItem('ifm-admin-popup-triggers') || '{}') || {}; } catch (_) {}
-        document.querySelectorAll('.ponto-mapa-terreo[data-popup-image]').forEach(el => {
-            const cfg = overrides[el.dataset.popupImage];
-            if (!cfg) return;
-            el.style.left = Number(cfg.x) + '%';
-            el.style.top = Number(cfg.y) + '%';
-            el.style.width = Number(cfg.botaoLargura) + '%';
-            el.style.height = Number(cfg.botaoAltura) + '%';
-        });
+        // A mudança de andar exige remover o gatilho do mapa atual e
+        // recriá-lo no mapa de destino quando essa página estiver aberta.
+        inicializarBotoesRecortesTerreo();
+        if (typeof ligarQuadradinhosPopupsTerreo === 'function') ligarQuadradinhosPopupsTerreo();
+        if (typeof ligarParedesPopupsTerreo === 'function') ligarParedesPopupsTerreo();
     };
     window.addEventListener('ifm:popup-triggers-updated', window.__ifmPopupTriggerUpdateListener);
 
@@ -553,7 +548,9 @@ function inicializarBotoesRecortesTerreo() {
     try { gatilhosEditados = JSON.parse(localStorage.getItem('ifm-admin-popup-triggers') || '{}') || {}; } catch (_) {}
     let popupsExcluidos = {};
     try { popupsExcluidos = JSON.parse(localStorage.getItem('ifm-admin-popup-deleted') || '{}') || {}; } catch (_) {}
-    botoesparaverpopup.filter(infoBase => !popupsExcluidos[infoBase.imagem]).forEach(infoBase => {
+    const andarAtual = location.pathname.includes('primeiro_andar') ? 'primeiro' : 'terreo';
+    botoesparaverpopup.filter(infoBase => !popupsExcluidos[infoBase.imagem] &&
+        ((gatilhosEditados[infoBase.imagem] || {}).andar || 'terreo') === andarAtual).forEach(infoBase => {
         const info = Object.assign({}, infoBase, gatilhosEditados[infoBase.imagem] || {});
         info.w = Number(info.botaoLargura) || infoBase.w;
         info.h = Number(info.botaoAltura) || infoBase.h;
