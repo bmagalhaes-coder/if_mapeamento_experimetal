@@ -11,7 +11,7 @@
   window.IFM_AUTH_USER = null;
   window.IFM_AUTH_ROLE = null;
   window.IFM_SYNC_STATUS = pronto ? 'connecting' : 'not-configured';
-  const KEYS = ['ifm-admin-room-overrides', 'ifm-admin-map-elements', 'ifm-admin-popup-scales', 'ifm-admin-popup-triggers'];
+  const KEYS = ['ifm-admin-room-overrides', 'ifm-admin-map-elements', 'ifm-admin-popup-scales', 'ifm-admin-popup-triggers', 'ifm-admin-popup-deleted'];
 
   function aviso(msg) { window.dispatchEvent(new CustomEvent('ifm:notice', { detail: msg })); }
   let carregandoEstado = false;
@@ -165,11 +165,22 @@
     }
     const quantidade = Math.max(1, Math.min(100, Number(limit) || 100));
     const { data, error } = await c.from('site_state_history')
-      .select('id,changed_at,changed_by_email,changed_sections,description,details,recoverable_rooms')
+      .select('id,changed_at,changed_by_email,changed_sections,description,details,recoverable_rooms,recoverable_popups')
       .order('changed_at', { ascending: false })
       .limit(quantidade);
     if (error) throw error;
     return data || [];
+  };
+  window.IFM_restoreDeletedPopup = async function (historyId, popupId) {
+    const c = window.IFM_SUPABASE_CLIENT;
+    if (!c || !window.IFM_AUTH_USER || !['admin', 'editor'].includes(window.IFM_AUTH_ROLE)) {
+      throw new Error('Apenas contas autorizadas podem recuperar pop-ups.');
+    }
+    const { error } = await c.rpc('ifm_restore_deleted_popup', {
+      p_history_id: Number(historyId), p_popup_id: String(popupId)
+    });
+    if (error) throw error;
+    return true;
   };
   window.IFM_restoreDeletedRoom = async function (historyId, roomKey) {
     const c = window.IFM_SUPABASE_CLIENT;
