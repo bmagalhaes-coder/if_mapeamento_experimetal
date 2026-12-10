@@ -352,7 +352,7 @@ function aplicarTamanhoPopup(elemento, wrapperElemento, proporcao, escalaX, esca
     const folga = 2 * (20 + 14);
     const larguraDisponivel = (window.innerWidth - folga) / escalaX;
     const alturaDisponivel = (window.innerHeight - folga) / escalaY;
-    const larguraMaxima = Math.min(420, larguraDisponivel);
+    const larguraMaxima = Math.min(dimensoesBase && Number(dimensoesBase.width) > 0 ? 900 : 420, larguraDisponivel);
     const alturaMaxima = Math.min((window.innerHeight * 0.85) / escalaY, alturaDisponivel);
 
     let largura = larguraMaxima;
