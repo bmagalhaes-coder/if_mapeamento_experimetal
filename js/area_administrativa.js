@@ -327,7 +327,7 @@
               <label class="ifm-campo"><span>Nome do pop-up</span><input id="ifm-edit-popup-name" type="text" maxlength="70" required></label>
               <div class="ifm-grade" style="margin-top:10px">
                 <label class="ifm-campo"><span>Andar</span><select id="ifm-edit-popup-floor"><option value="terreo">Térreo</option><option value="primeiro">1º andar</option></select></label>
-                <label class="ifm-campo"><span>Formato da janela</span><select id="ifm-edit-popup-shape"><option value="quadrado">Quadrado</option><option value="horizontal">Retângulo horizontal</option><option value="vertical">Retângulo vertical</option><option value="personalizado">Dimensões personalizadas</option></select></label>
+                <label class="ifm-campo"><span>Formato da área do botão invisível</span><select id="ifm-edit-popup-shape"><option value="quadrado">Quadrado</option><option value="horizontal">Retângulo horizontal</option><option value="vertical">Retângulo vertical</option><option value="personalizado">Personalizado</option></select></label>
               </div>
             </fieldset>
             <fieldset class="ifm-bloco">
@@ -1030,7 +1030,7 @@
     caixa.style.height = alturaPreview + 'px';
     caixa.style.maxWidth = '100%';
     montarMiniatura(caixa, {
-      andar: popupEmEdicao.andar, popup: alvo, alvos: [],
+      andar: $('ifm-edit-popup-floor').value || popupEmEdicao.andar, popup: alvo, alvos: [],
       descricao: 'conteúdo interno — escala aplicada em conjunto',
       proporcao: [largura, altura], maxLargura: larguraPreview, maxAltura: alturaPreview,
       escalaConteudo: [
@@ -1217,10 +1217,12 @@
     }
   });
   $('ifm-edit-popup-shape').addEventListener('change', () => {
-    const presets = { quadrado:[320,320], horizontal:[440,250], vertical:[250,420] };
-    if (presets[$('ifm-edit-popup-shape').value]) {
-      $('ifm-edit-popup-width').value = presets[$('ifm-edit-popup-shape').value][0];
-      $('ifm-edit-popup-height').value = presets[$('ifm-edit-popup-shape').value][1];
+    const presets = { quadrado:[8,8], horizontal:[12,6], vertical:[6,12] };
+    const preset = presets[$('ifm-edit-popup-shape').value];
+    if (preset) {
+      $('ifm-edit-popup-trigger-width').value = preset[0];
+      $('ifm-edit-popup-trigger-height').value = preset[1];
+      atualizarPreviaEdicaoPopup();
     }
   });
   ['ifm-edit-popup-x','ifm-edit-popup-y','ifm-edit-popup-trigger-width','ifm-edit-popup-trigger-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaEdicaoPopup));
