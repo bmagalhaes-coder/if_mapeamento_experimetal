@@ -1113,7 +1113,12 @@
     const custom = (lerElementosSalvos().popup || []).filter(p => p && p.id && !p._deleted).map(p => ({
       ...p, original: false, botaoLargura: Number(p.botaoLargura) || 8, botaoAltura: Number(p.botaoAltura) || 6
     }));
-    return popupOriginals().concat(custom);
+    // IDs repetidos podem surgir de caches antigos ou de carregamentos concorrentes.
+    // Mantém apenas uma entrada por ID, priorizando o registro personalizado mais recente.
+    const unicos = new Map();
+    popupOriginals().forEach(p => { if (p && p.id) unicos.set(String(p.id), p); });
+    custom.forEach(p => { if (p && p.id) unicos.set(String(p.id), p); });
+    return Array.from(unicos.values());
   }
   function listarPopupsEditaveis() {
     const ul = $('ifm-popup-list'); ul.innerHTML = '';
