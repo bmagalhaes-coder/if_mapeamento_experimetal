@@ -680,7 +680,6 @@
   }
 
   const registroPopup = id => (lerElementosSalvos().popup || []).find(p => p && p.id === id && !p._deleted) || null;
-  const andarDoPopup = id => { const p = registroPopup(id); if (p) return p.andar === 'primeiro' ? 'primeiro' : 'terreo'; return 'terreo'; };
   const popupsDisponiveis = () => {
     // Releia o estado salvo a cada abertura do formulário: o editor pode ter
     // sido carregado antes da criação/sincronização de um pop-up personalizado.
@@ -1447,7 +1446,7 @@
   // Filtros da lista (guardados enquanto o editor está aberto, para não zerarem ao voltar do formulário).
   let elFiltro = { local: '', popup: '', q: '' };
   // Onde o elemento fica: térreo (mapa geral), 1º andar ou um recorte/pop-up do térreo.
-  const andarDoPopup = id => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === id); return p ? p.andar : 'terreo'; };
+  const andarDoPopup = id => { const p = registroPopup(id); return p ? p.andar : 'terreo'; };
   const localDoElemento = it => it.popup ? { k: 'popup', rot: 'Pop-up · ' + popupRotulo(it.popup), andar: andarDoPopup(it.popup) }
     : it.andar === 'primeiro' ? { k: 'primeiro', rot: '1º andar', andar: 'primeiro' } : { k: 'terreo', rot: 'Térreo', andar: 'terreo' };
 
@@ -1977,7 +1976,7 @@
       const s = document.createElement('span'); s.textContent = 'Pop-up';
       const sel = document.createElement('select');
       const andarPopup = (cat === 'popupPrimeiroSq' || cat === 'popupPrimeiroBtn') ? 'primeiro' : 'terreo';
-      const ks = popupsDisponiveis().filter(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); return p ? p.andar === andarPopup : andarPopup === 'terreo'; }); if (it.popup && !ks.includes(it.popup)) ks.push(it.popup);
+      const ks = popupsDisponiveis().filter(k => andarDoPopup(k) === andarPopup); if (it.popup && !ks.includes(it.popup)) ks.push(it.popup);
       ks.forEach(k => { const op = document.createElement('option'); op.value = k; op.textContent = popupRotulo(k); sel.appendChild(op); });
       sel.value = it.popup;
       sel.addEventListener('change', () => { it.popup = sel.value; redesenhar(); });
