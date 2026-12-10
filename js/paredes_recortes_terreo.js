@@ -125,7 +125,7 @@ function ligarParedesPopupsTerreo() {
         // vez seguida.
         if (btn.dataset.paredesLigado === "1") return;
 
-        const info = botoesparaverpopup[i];
+        const info = botoesparaverpopup.find(item => item && item.imagem === btn.dataset.popupImage);
         if (!info) return;
 
         btn.addEventListener("click", () => {
