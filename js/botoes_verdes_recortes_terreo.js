@@ -588,7 +588,9 @@ function inicializarBotoesRecortesTerreo() {
                     popupImagemWrapper.appendChild(camada);
                 }
                 const salasLayer = popupImagemWrapper.querySelector('.camada-salas-popup');
+                const paredesLayer = popupImagemWrapper.querySelector('.camada-paredes-popup');
                 if (salasLayer) camada.appendChild(salasLayer);
+                if (paredesLayer) camada.appendChild(paredesLayer);
                 popupImagemWrapper.querySelectorAll('.botao-popup').forEach(el => { el.style.pointerEvents = 'auto'; camada.appendChild(el); });
                 camada.style.transform = `scale(${escalaFinalX}, ${escalaFinalY})`;
                 camada.style.transformOrigin = origemPopup;
