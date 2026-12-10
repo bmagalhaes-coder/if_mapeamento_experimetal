@@ -124,6 +124,12 @@
           element.style.top = Number(g.y || 0) + '%';
           element.style.width = Number(g.w || 0) + '%';
           element.style.height = Number(g.h || 0) + '%';
+          if (isButton) {
+            // Nos botões originais, X/Y marcam o centro e a fonte usa a
+            // mesma referência de 300 px da foto dos pop-ups antigos.
+            element.style.transform = 'translate(-50%,-50%)';
+            if (Number(g.fs) > 0) element.style.fontSize = (Number(g.fs) / 300 * 100) + 'cqw';
+          }
           element.textContent = isButton ? (room.nomeBotao || room.nome || '') : '';
           element.title = room.nome || room.nomeBotao || '';
           element.addEventListener('click', event => {
