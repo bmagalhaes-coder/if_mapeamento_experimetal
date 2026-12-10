@@ -1,456 +1,308 @@
+# IF Mapeamento — IFMA Campus Timon
 
-Site estático (HTML/CSS/JS puro) que mostra o mapa do campus em duas plantas, o **Térreo** (`index.html`) e o **1º Andar**
-(`primeiro_andar.html`), com busca de salas, destaque de sala no mapa,
-modo escuro, suporte a leitor de tela feito para pessoas com deficiência visual e uma
-**área administrativa** (botão ⋮ no canto superior esquerdo) para editar salas, corredores e paredes
-sem mexer no código — veja a seção 8.
+O **IF Mapeamento** é um mapa interativo do IFMA — Campus Timon. Ele permite localizar salas, laboratórios, blocos e setores do térreo e do 1º andar, pesquisar por nome de sala, curso ou setor e consultar informações como localização, descrição, equipamentos e horários.
 
----
+O projeto tem uma interface pública que pode ser acessada sem login. A área administrativa é protegida por autenticação Google e autorização no Supabase. As alterações administrativas são armazenadas no banco de dados e podem ser sincronizadas entre dispositivos; portanto, o projeto não é mais apenas um conjunto de páginas estáticas com dados guardados no navegador.
 
-## 1. Como o mapa é montado
-
-`index.html` e `primeiro_andar.html` se linkam um ao outro pelo botão
-"1º andar / Térreo", no canto inferior direito do mapa. Há também uma
-terceira página, `pesquisa.html`, que mostra só a busca de salas, sem
-mapa nenhum.
-
-Cada mapa é montado em **camadas**, uma em cima da outra, dentro de uma
-`<div class="mapa-wrapper">`:
-
-1. **Fundo do mapa** — só a área em branco, com o tamanho e a proporção
-   corretos.
-2. **Quadradinhos** (`.camada-salas`) — quadrados que marcam onde fica
-   cada sala e corredor. São usados para o clique e para o destaque
-   (pintar de roxo) quando você busca uma sala.
-3. **Paredes** (`.camada-paredes`) — traços pretos finos por cima dos
-   quadradinhos, que dão o contorno visual do mapa.
-4. **Botões verdes** (`.ponto-mapa`) — os botões clicáveis. Ao clicar,
-   chamam `mostrarInfoSala()`, que abre o modal com os detalhes da sala.
-
-O **1º Andar** é simples: os botões verdes já aparecem visíveis, com o
-nome da sala escrito, e clicar neles abre o modal de detalhes na hora.
-
-O **Térreo** tem um passo a mais. Lá, os botões verdes (mesma classe
-`.ponto-mapa`, mais a classe `.ponto-mapa-terreo`) ficam **invisíveis**
-e cobrem partes específicas do mapa (biblioteca, hall, blocos A/B etc.), em
-vez de uma sala só. Clicar num desses não abre o modal direto, abre um **pop-up de recorte** que é o "zoom" daquele bloco, é dentro desse pop-up que aparecem os botões verdes visíveis (classe `.botao-popup`), um para cada sala dessa parte do mapa,
-e são esses que abrem o modal.
-
-Por isso, em várias pastas do projeto, você vai ver dois tipos de arquivo do térreo: um "normal" (ex. `quadradinhos_terreo.js`) para o mapa principal e um "_recortes_terreo" (ex.
-`quadradinhos_recortes_terreo.js`) para o mapa ampliado dentro do pop-up.
+**Endereço publicado:** https://bmagalhaes-coder.github.io/if_mapeamento_experimetal/
 
 ---
 
-## 2. O que cada arquivo CSS estiliza
+## 1. Páginas HTML
 
-| Arquivo | Para que serve | Usado em |
-|---|---|---|
-| `elementos_comuns_mapas.css` | Reset geral (tira margem/espaçamento padrão do navegador), estilo do botão verde do mapa (`.ponto-mapa`), dos botões "1º andar/Térreo" e da barra fixa "Pesquisar sala" no rodapé. Qualquer ajuste aqui vale para as duas páginas de mapa de uma vez. Modo escuro não entra aqui de propósito. | `index.html`, `primeiro_andar.html` |
-| `tamanho_mapa_terreo.css` | Tamanho, proporção e centralização do mapa do **Térreo** na tela, incluindo o limite de zoom (78vh) em telas maiores. | `index.html` |
-| `tamanho_mapa_primeiro_andar.css` | Tamanho, proporção e centralização do mapa do **1º Andar**, incluindo o giro do mapa (-90°) em telas a partir de 780px de largura. | `primeiro_andar.html` |
-| `quadradinhos.css` | Aparência dos "quadradinhos" — cor de sala, cor de corredor e o desenho da escada. As **posições** de cada quadradinho ficam nos `.js`; aqui é só a aparência visual, compartilhada pelas duas plantas. | `index.html`, `primeiro_andar.html` |
-| `paredes_mapas.css` | Estilo dos traços pretos finos ("paredes") desenhados por cima do mapa: cor, espessura e se a linha é horizontal ou vertical. | `index.html`, `primeiro_andar.html` |
-| `botoes_verdes_recortes_terreo.css` | Estilo dos botões verdes invisíveis **do Térreo** e de tudo que aparece no pop-up de recorte que abre ao clicar neles: o fundo escurecido, a caixa da foto ampliada e o botão "×" de fechar. | `index.html` |
-| `botoes_verdes_primeiro_andar.css` | Estilo dos botões verdes visíveis **do 1º Andar**, incluindo o giro do texto do botão quando o mapa gira em telas grandes. Define `.mapa-wrapper` de um jeito um pouco diferente do arquivo do térreo (ver seção 3.1). | `primeiro_andar.html` |
-| `destaque_quadradinho_sala.css` | Cor do quadradinho quando uma sala está "destacada" (roxo) depois de uma busca, e o estilo do botão "Voltar ao normal" que aparece junto. | `index.html`, `primeiro_andar.html`, `pesquisa.html` |
-| `logo_da_primeira_tela_do_site.css` | Tela de abertura (logo) em tela cheia que cobre o mapa por alguns segundos ao entrar no site, e trava a rolagem da página enquanto ela está visível. | `index.html` |
-| `pesquisa.css` | Estilo da barra de busca, da lista de resultados e do modal (janela) que mostra local, horário, descrição e equipamentos de uma sala. Também estiliza a página `pesquisa.html` inteira. | `index.html`, `primeiro_andar.html`, `pesquisa.html` |
-| `modo_escuro.css` | **Única** fonte de estilo do modo escuro: o botão de liga/desliga (com ícone de sol/lua) e o tema escuro inteiro, que é uma paleta própria definida em variáveis (`--e-fundo`, `--e-mapa-sala` etc., ver seção 9). Não deve ter nada de modo escuro em outro CSS (a única exceção é a área administrativa, que injeta o próprio CSS — seção 8). | Todas as páginas |
-
----
-
-## 3. O que cada arquivo JS faz
-
-| Arquivo | Para que serve |
+| Arquivo | Função |
 |---|---|
-| `pesquisa.js` | Guarda a lista de todas as salas (array `salas`) e os detalhes de cada uma (objeto `dadosSalas`: local, horário, descrição, equipamentos). Também tem toda a lógica da barra de busca, normaliza o texto digitado, monta a lista de resultados e abre o modal de detalhes. **É o "banco de dados" de texto das salas.** Também aplica, ao carregar, o que a área administrativa salvou no navegador: renomeações (`ifmRenomeios`, `ifmAplicarRenomeios`), salas novas na lista de busca e posições de salas (`ifmAplicarPosicoes`, seção 8). |
-| `quadradinhos_terreo.js` | Posição, tamanho e tipo (`cor: "clara"` = sala, `"escura"` = corredor) de cada quadradinho do mapa do **Térreo**. Um quadradinho pode ter `semBorda: ["cima", "direita", "baixo", "esquerda"]` para esconder lados da borda (é assim que se faz sala que não é retangular). Também desenha os corredores criados na área administrativa. |
-| `quadradinhos_primeiro_andar.js` | Mesma coisa, para o mapa do **1º Andar** (inclusive `cor: "escada"`). |
-| `quadradinhos_recortes_terreo.js` | Posição, tamanho e tipo dos quadradinhos dentro dos pop-ups de recorte do térreo (biblioteca, quadra, cantina etc). |
-| `botoes_verdes_recortes_terreo.js` | Cria os botões invisíveis em cima dos blocos do **Térreo** e controla a abertura/fechamento do pop-up de recorte: calcula o tamanho da foto ampliada, cria os botões verdes visíveis das salas dentro do pop-up e o botão "×" de fechar. |
-| `botoes_verdes_primeiro_andar.js` | Posição e texto dos botões verdes visíveis em cima do mapa do **1º Andar**, incluindo girar o texto de volta quando o mapa gira em telas grandes. |
-| `paredes_terreo.js` | Posição de cada traço de "parede" (horizontal ou vertical) desenhado no mapa do **Térreo**, mais as paredes criadas na área administrativa (mesma classe `.parede-mapa`, então ficam com a mesma espessura). |
-| `paredes_primeiro_andar.js` | Mesma coisa, para o mapa do **1º Andar**. |
-| `paredes_recortes_terreo.js` | Posição dos traços de "parede" dentro dos pop-ups de recorte do térreo. |
-| `destaque_quadradinho_sala.js` | Lógica de "destacar sala": quando você busca uma sala e clica nela, esse script pinta o(s) quadradinho(s) dela de roxo — inclusive quando a sala é feita de vários quadradinhos, como a Biblioteca e suas salas "filhas" — guarda isso no `localStorage` (pra sobreviver a troca de página, ex. ir do 1º andar pro térreo), e também cuida do botão "voltar" e do anúncio pro leitor de tela. |
-| `modo_escuro.js` | **Arquivo único** que controla o modo escuro: cria o botão, aplica/tira a classe `modo-escuro` do `<body>` e lembra a preferência no `localStorage` para a próxima visita. Não define cores — elas ficam em `css/modo_escuro.css`. |
-| `area_administrativa.js` | Editor de salas, corredores e paredes (seção 8). Autossuficiente: injeta o próprio CSS e HTML. |
-| `temporizador_logo_da_primeira_tela_do_site.js` | Controla quanto tempo a tela de logo de abertura fica visível antes de sumir (só na `index.html`), com um cuidado extra para não começar a contagem cedo demais quando o navegador pré-carrega a página em segundo plano (ex. resultado de busca do Google). |
-| `acessibilidade_sr_only.js` | **Arquivo único** para tudo que é lido por leitor de tela: dá rótulo aos botões invisíveis do mapa, marca pop-ups e modais como "diálogo" (levando o foco pra dentro deles ao abrir e fechando com Esc), e continua funcionando mesmo para conteúdo criado depois da página carregar, porque observa a página o tempo todo (`MutationObserver`). Basta incluir esse script numa página nova — ele mesmo injeta o CSS que precisa. |
+| \`index.html\` | Página principal do **Térreo**. Monta o mapa, carrega os quadradinhos, paredes, botões e recortes do térreo, a busca, o modo escuro, a acessibilidade, a integração Supabase e a área administrativa. Também exibe a tela inicial com a logo. |
+| \`primeiro_andar.html\` | Página do **1º Andar**. Monta a planta do andar, seus quadradinhos, paredes e botões verdes. Também carrega os recortes do térreo para permitir que elementos vinculados a esses recortes continuem disponíveis no editor. Inclui busca, modo escuro, acessibilidade, Supabase e área administrativa. |
+| \`pesquisa.html\` | Página independente de pesquisa. Exibe a lista de salas, cursos e setores, sem desenhar o mapa. Ao selecionar um resultado, pode direcionar o visitante ao andar correspondente e destacar a localização. Não carrega o painel administrativo nem inicializa diretamente o cliente Supabase. |
 
-### 3.1 Segunda chance dos scripts e proteção contra duplicação
-
-Às vezes um `<script src="...">` falha ao baixar devido a conexão ruim,
-bloqueador de conteúdo, etc. Se isso acontecer com um dos scripts que
-desenham o mapa (quadradinhos, paredes, botões verdes ou, no térreo, os
-pop-ups de recorte), aquela parte do mapa simplesmente não aparece.
-
-Para evitar isso, `index.html` e `primeiro_andar.html` têm, cada um, uma
-cópia idêntica de um bloco `<script>` com a função
-`tentarNovamenteSeFalhou(nomeFuncaoEsperada, src, aoRecarregarComSucesso)`.
-Depois que a página termina de carregar (`window.load`), ela espera 1,5s
-e confere se o script já criou a função que deveria criar (ex.
-`desenharSalasTerreo`, criada por `quadradinhos_terreo.js`). Se a função
-não existe, ela baixa o arquivo de novo (com `?retry=1` na URL, só pra
-não pegar do cache) e chama a função na mão quando o download der certo.
-
-**Se for adicionar um script novo e essencial pro mapa**, siga o mesmo
-padrão: adicione o `<script src="...">` e, logo depois, chame
-`tentarNovamenteSeFalhou('nomeDaFuncaoQueEleDeveCriar', 'caminho/do/arquivo.js', callback)`.
-
-**Quem tem segunda chance e quem não tem**
-
-O **1º Andar** tem essa segunda chance pra 3 scripts:
-- `botoes_verdes_primeiro_andar.js` → função `renderBotoes`;
-- `quadradinhos_primeiro_andar.js` → função `desenharSalasPrimeiroAndar`;
-- `paredes_primeiro_andar.js` → função `desenharParedesPrimeiroAndar`.
-
-O **Térreo** tem exatamente a mesma proteção para os equivalentes dele e mais duas, por causa do pop-up de recorte (zoom). Ao todo são 5 scripts com segunda chance:
-- `quadradinhos_terreo.js` → função `desenharSalasTerreo`;
-- `paredes_terreo.js` → função `desenharParedesTerreo`;
-- `botoes_verdes_recortes_terreo.js` → função `inicializarBotoesRecortesTerreo`;
-- `quadradinhos_recortes_terreo.js` → função `ligarQuadradinhosPopupsTerreo`
-  (liga o clique de cada botão invisível do térreo ao desenho dos
-  quadradinhos de dentro do pop-up correspondente);
-- `paredes_recortes_terreo.js` → função `ligarParedesPopupsTerreo`
-  (mesma ideia, para as paredes de dentro do pop-up).
-
-O retry de `botoes_verdes_recortes_terreo.js` tem um detalhe a mais que
-os outros: sem os botões invisíveis sobre os blocos do mapa, os
-pop-ups não têm em que clicar, então `quadradinhos_recortes_terreo.js` e
-`paredes_recortes_terreo.js` podem já ter rodado antes desse retry,
-sem encontrar nenhum botão `.ponto-mapa-terreo` para ligar o clique
-(porque esses botões só acabaram de ser criados agora, pelo retry). Por
-isso, o callback desse retry específico chama `ligarQuadradinhosPopupsTerreo()`
-e `ligarParedesPopupsTerreo()` de novo, se elas existirem, além de
-`inicializarBotoesRecortesTerreo()`.
-
-### 3.2 `obterOuCriarMapaWrapperTerreo()` duplicada de propósito
-
-`quadradinhos_terreo.js` e `paredes_terreo.js` têm, cada um, sua própria
-cópia idêntica da função `obterOuCriarMapaWrapperTerreo()` (que reaproveita
-`.mapa-wrapper` se ele já existir, ou cria na hora). A mesma lógica também
-aparece, inline, em `botoes_verdes_recortes_terreo.js`, que normalmente é
-quem cria esse elemento primeiro.
-
-**Isso é proposital, não esquecimento.** Se `botoes_verdes_recortes_terreo.js`
-falhar ao carregar, os outros dois scripts ainda conseguem criar o wrapper
-sozinhos e continuam desenhando sua parte do mapa. Se essa função virar um
-arquivo `.js` único e compartilhado, os três passam a depender do
-carregamento desse arquivo — e se ele falhar, os três quebram juntos, que é
-exatamente o problema que essa duplicação evita.
-
-**Se for mexer nessa função**, edite as duas (ou três) cópias juntas e
-mantenha o texto idêntico. Não junte numa função só sem antes garantir
-alguma forma de fallback equivalente.
-
-### 3.3 Normalização de nome de sala duplicada de propósito
-
-`js/pesquisa.js` (função `normalizar`) e `js/destaque_quadradinho_sala.js`
-(função `normalizarNome`) têm cada um sua própria cópia da mesma lógica de
-normalização (minúsculas, sem acento, `/` e quebra de linha viram espaço).
-Existe assim porque são scripts carregados em momentos diferentes, e cada
-um precisa funcionar de forma independente ao comparar nomes de sala.
-
-**Não confundir com `normalizarTexto()`**, em `acessibilidade_sr_only.js` —
-apesar do nome parecido, essa função faz outra coisa: só troca quebra de
-linha por espaço, sem mexer em acento/maiúsculas, porque serve pra montar o
-texto lido pelo leitor de tela (que precisa manter acento e capitalização).
-Não é uma terceira cópia da mesma normalização.
-
-**Quebra de linha no nome do botão.** Dá para escrever o nome de uma sala com
-quebra de linha (`"Sala de Vivência\ndos Servidores"`) para o texto caber no
-botão verde. Fora do botão (lista de busca, título do pop-up, leitor de tela)
-o nome precisa voltar a ser uma linha só, e a regra é: a quebra vira **espaço**,
-exceto logo depois de `/` ou `-` colados na palavra anterior, onde simplesmente
-some (`"AEE/\nNAPNE"` → `AEE/NAPNE`, e não `AEE/ NAPNE`). Essa regra existe em
-três cópias, que devem ser mantidas iguais: `ifmNomeEmUmaLinha()` em
-`pesquisa.js`, `limpa()` em `area_administrativa.js` e `normalizarTexto()` em
-`acessibilidade_sr_only.js`. (A comparação de nomes acima não é afetada, porque
-já trata `/` e quebra de linha como espaço.)
-
-**Se mudar como um nome de sala é comparado** (ex.: passar a ignorar
-números, tratar hífen como espaço, etc.), atualize `normalizar()` e
-`normalizarNome()` juntas, mantendo o comportamento idêntico.
+As páginas de mapa usam uma estrutura de camadas: quadradinhos representam salas e corredores, paredes desenham os contornos e botões verdes ou áreas invisíveis recebem os cliques. No térreo, algumas áreas abrem recortes ampliados; dentro deles ficam os botões das salas.
 
 ---
 
-## 4. Cuidados ao renomear salas
+## 2. Arquivos CSS
 
-A área administrativa permite renomear salas sem editar manualmente todos os arquivos do mapa. Ao salvar, os dados do override são sincronizados pelo Supabase e o site mantém um identificador interno estável (`_id`) para reconhecer que a sala continua sendo a mesma, mesmo quando a chave/nome muda.
+Os arquivos CSS controlam a aparência. As posições e os dados dos elementos do mapa ficam principalmente nos arquivos JavaScript, não nas folhas de estilo.
 
-**Uma renomeação não é uma exclusão.** O histórico deve registrar o nome anterior → nome novo e não deve oferecer “Recuperar sala” para essa operação. A exclusão real remove a sala do conjunto de overrides e gera um snapshot recuperável, disponível enquanto o evento estiver entre as 100 atualizações mais recentes.
-
-Para alterar os dados-base do projeto (os arquivos originais que definem as salas antes de qualquer override), ainda é necessário editar todos os pontos correspondentes:
-1. `js/pesquisa.js`: array `salas` e objeto `dadosSalas`.
-2. Arquivo de quadradinhos: `js/quadradinhos_primeiro_andar.js` para o 1º andar; `js/quadradinhos_terreo.js` e `js/quadradinhos_recortes_terreo.js` para salas do térreo.
-3. Arquivo de botões verdes: `js/botoes_verdes_primeiro_andar.js` ou `js/botoes_verdes_recortes_terreo.js`.
-
-Use o mesmo nome em todos os pontos. O leitor de tela obtém os nomes dos botões verdes; por isso, ao alterar o nome-base no código, confira também o rótulo que será lido. Para mudanças administrativas normais, prefira o editor: ele mantém a sincronização e registra a alteração no histórico.
-
----
-
-## 5. Fluxo típico de manutenção
-
-**Editar nome, local, descrição, equipamentos ou horários de uma sala**
-→ área administrativa → **Editar sala existente**. O Supabase sincroniza a alteração entre os dispositivos autorizados.
-
-**Adicionar uma sala que ainda não existe**
-→ área administrativa → **Criar uma nova sala**. Informe os dados e posicione os quadradinhos/botões no mapa; depois recarregue a página para redesenhar os elementos.
-
-**Criar uma janela independente no mapa**
-→ área administrativa → **Criar pop-up**. Escolha o térreo ou o 1º andar e use a miniatura real do mapa para posicionar e dimensionar a área clicável invisível (X, Y, largura e altura). Em uma seção separada, defina largura e altura da janela que será aberta.
-
-**Editar uma janela existente**
-→ área administrativa → **Editar pop-up**. Escolha um pop-up na lista e edite o botão invisível e as dimensões da janela. A miniatura interna mostra as salas, botões, corredores e paredes daquele pop-up. A escala horizontal/vertical altera os elementos internos em conjunto, com ancoragem central ou em um dos quatro cantos.
-
-**Consultar ou corrigir uma alteração**
-→ área administrativa → **Histórico de atualizações**. Os detalhes ficam recolhidos para facilitar a leitura; abra “Ver detalhes” para consultar valores anteriores e novos. Uma sala excluída pode ser recuperada enquanto seu snapshot estiver disponível.
-
-**Alterar os arquivos-base do mapa**
-→ edite os arquivos descritos nas seções 2, 3 e 4. Essa manutenção é diferente de um override administrativo salvo no Supabase.
-
-**Mudar o tamanho/posição do mapa na tela**
-→ `css/tamanho_mapa_terreo.css` ou `css/tamanho_mapa_primeiro_andar.css`.
-
-**Mudar a cor/aparência dos quadradinhos**
-→ `css/quadradinhos.css` (vale para as duas plantas).
-
-**Mudar algo do modo escuro**
-→ só `css/modo_escuro.css` (cores nas variáveis do começo do tema, seção 9) e, se for o botão ou a lógica, `js/modo_escuro.js`.
-
-**Mudar um rótulo de leitor de tela**
-→ só `js/acessibilidade_sr_only.js`.
-
----
-
-## 6. Instalação do site (PWA) e ícone de atalho
-
-O site pode ser "instalado" (botão **Instalar**, no menu do navegador)
-ou adicionado à tela inicial (**Criar atalho**), mostrando
-`IF_imagem_resultados_pesquisa.png` como ícone. Isso é feito por dois
-mecanismos, presentes nas três páginas html:
-
-- **`manifest.json`** (na raiz do projeto) — é o que faz o navegador
-  reconhecer o site como instalável e mostrar a opção **Instalar**
-  (Chrome/Brave/Edge, principalmente Android). Declara nome, cor de
-  tema/fundo, modo de exibição (`standalone`) e o ícone, apontando para `imagens/IF_imagem_resultados_pesquisa.png` é referenciado no `<head>` de cada
-  página por `<link rel="manifest" href="/manifest.json">` e `<link rel="apple-touch-icon">`, a mesma imagem, é o que faz
-  "Criar atalho"/"Adicionar à tela inicial" usar um ícone em vez de um print da
-  página.
-
-As páginas também têm `<meta name="theme-color">` (cor da barra do
-navegador) e as meta tags `mobile-web-app-capable` /
-`apple-mobile-web-app-capable` / `apple-mobile-web-app-title`, que
-completam o comportamento de app instalado (nome curto exibido e tela
-sem a barra de endereço).
-
-**Se trocar o ícone**, troque só o arquivo
-`imagens/IF_imagem_resultados_pesquisa.png` (mantendo o nome) ou, se
-mudar de nome/dimensões, atualize também o campo `sizes` e o caminho
-`src` dentro de `manifest.json`, além dos três `<link rel="icon">` e
-`<link rel="apple-touch-icon">`.
-
-**Se mudar nome do site ou cores**, edite só `manifest.json` — as três
-páginas não precisam ser tocadas, exceto o `theme-color` de cada
-`<head>`, que é independente do manifest (serve pra antes do manifest
-carregar) e deve ser mantido igual ao `background_color`/`theme_color`
-de lá.
-
----
-
-## 7. Pasta `imagens/`
-
-- `if.png` — logo do IF que aparece do lado da barra de pesquisa, na
-  página `pesquisa.html` (`<img class="if-logo">`).
-- `IF_imagem_resultados_pesquisa.png` — favicon do site
-  (`<link rel="icon">` no `<head>` das três páginas). É o ícone que
-  aparece nos resultados de busca, na lista de sites favoritos e é usada como
-  ícone de instalação/atalho (`apple-touch-icon` e `manifest.json`).
-- `imagem-de-compartilhamento.png` é a imagem que aparece quando alguém compartilhao o site em redes sociais como whatsapp e Instagram.
-- `escada.png` — desenho da escada, usado como `background-image` no
-  quadradinho de tipo "escada" (classe `.sala-escada` em
-  `css/quadradinhos.css`), representando a escada que liga o hall ao
-  1º andar.
-- `logo.png` — a logo mostrada na tela de abertura do site
-  (`css/logo_da_primeira_tela_do_site.css`).
-
-Os pop-ups de recorte do térreo (biblioteca, quadra, cantina, hall,
-cine teatro etc.) não carregam nenhuma foto real — são só caixas vazias
-redimensionadas via JS (`aplicarTamanhoPopup`). Caminhos do tipo
-`"imagens/biblioteca.png"`, que você vai ver em
-`botoes_verdes_recortes_terreo.js`, `quadradinhos_recortes_terreo.js`
-e `paredes_recortes_terreo.js`, não apontam para imagens reais — servem
-só como texto/chave para ligar a configuração de proporção
-(`proporcaoRecortes`), botões (`botoesDosPopups`) e paredes
-(`paredesDosPopups`) de cada recorte. A antiga programadora do site
-usava fotos das plantas do térreo, do 1º andar e dos recortes como
-molde de referência, para calcular a posição (x, y, w, h) de cada
-elemento. Essas fotos foram descartadas depois, e o código não depende
-mais delas.
-
----
-
-## 8. Área administrativa — `js/area_administrativa.js`
-
-Botão **⋮** no canto superior esquerdo das duas páginas de mapa (some enquanto uma
-sala está destacada). Abre uma janela com o menu:
-
-| Opção | O que faz |
-|---|---|
-| **Editar sala existente** / **Criar nova sala** | Nome, local, descrição, equipamentos, observação, horários (simples ou por curso/turma) e **posição no mapa** (quadradinhos e botões verdes, no térreo, nos recortes e no 1º andar), com miniatura do mapa. É possível adicionar vários quadradinhos e botões à mesma sala. |
-| **Criar pop-up** | Cria uma janela independente de imagens e um botão de abertura no andar escolhido. Permite definir formato, largura, altura e posição do botão; mostra prévias da janela e do botão no mapa. |
-| **Editar pop-up** | Lista pop-ups originais e criados pelo editor. Permite alterar a área clicável invisível (X, Y, largura e altura), as dimensões da janela e a escala dos elementos internos. A escala é centralizada ou ancorada em um dos quatro cantos. |
-| **Histórico de atualizações** | Mostra data, conta, resumo e detalhes das alterações. Renomeações são registradas como nome anterior → nome novo; exclusões reais podem oferecer **Recuperar sala** enquanto o snapshot estiver dentro das 100 atualizações mais recentes. |
-| **Gerenciar e-mails autorizados** | Administradores autorizam ou revogam e-mails Google e definem os papéis `admin` e `editor`. |
-| **Editar / Criar corredor** | X, Y, comprimento, espessura e direção de corredores (inclusive dentro de um recorte do térreo). A lista tem busca por nome, filtro Térreo / 1º andar / Recortes e um seletor de recorte específico. |
-| **Editar / Criar parede** | X, Y, comprimento e direção de paredes (inclusive dentro de um recorte do térreo). A lista tem busca por nome, filtro Térreo / 1º andar / Recortes e um seletor de recorte específico. |
-| **Restaurar configurações de fábrica** | Apenas administradores. Descarta os overrides administrativos compartilhados e volta à configuração-base; exige confirmação reforçada. |
-
-### 8.1 Onde os dados ficam (leia isto antes de usar)
-
-O botão ⋮ continua visível para todos, mas a janela administrativa exige login com
-Google e validação do e-mail na tabela `authorized_users` do Supabase. Sem configurar
-o Supabase, o editor permanece bloqueado. Com a integração configurada, os dados
-administrativos são carregados e sincronizados pela tabela `site_state`; o
-`localStorage` funciona apenas como cache de compatibilidade para os scripts atuais
-do mapa. As políticas RLS também protegem as operações diretamente no banco. Consulte
-`SUPABASE-E-LOGIN.md` antes de publicar.
-
-| Chave do `localStorage` | Conteúdo | Quem lê |
+| Arquivo | Responsabilidade | Páginas |
 |---|---|---|
-| `ifm-admin-room-overrides` | Cache local dos overrides de sala: textos, horários, nome e posições. A fonte compartilhada é `site_state` no Supabase. | `pesquisa.js` (lista, textos e renomeações) e `ifmAplicarPosicoes()` (posições). |
-| `ifm-admin-map-elements` | Cache local dos corredores, paredes e pop-ups dinâmicos; a fonte compartilhada é `site_state` no Supabase. | Scripts do mapa, editores de corredores/paredes e `popups-dinamicos.js`. |
-| `ifm-admin-popup-scales` | Escala horizontal/vertical, ancoragem e dimensões da janela de cada pop-up; sincronizada pelo Supabase. | `area_administrativa.js`, `botoes_verdes_recortes_terreo.js` e `popups-dinamicos.js`. |
-| `ifm-admin-popup-triggers` | Posição e dimensões da área clicável invisível dos pop-ups originais. | `area_administrativa.js` e `botoes_verdes_recortes_terreo.js`. |
-| `modoEscuro` | Preferência do tema (não é da área administrativa). | `modo_escuro.js` |
+| \`css/elementos_comuns_mapas.css\` | Estilos compartilhados pelas plantas: estrutura geral, botões de navegação entre andares e barra inferior de pesquisa. | Térreo e 1º Andar |
+| \`css/tamanho_mapa_terreo.css\` | Proporção, tamanho, centralização e adaptação do mapa do térreo à tela. | Térreo |
+| \`css/tamanho_mapa_primeiro_andar.css\` | Proporção, tamanho, centralização e comportamento do mapa do 1º andar, inclusive sua rotação em telas maiores. | 1º Andar |
+| \`css/botoes_verdes_recortes_terreo.css\` | Áreas clicáveis do térreo e aparência dos pop-ups de recorte: sobreposição, janela, fundo e botão de fechar. Também é carregado na página do 1º andar para manter os estilos desses recortes disponíveis. | Térreo e 1º Andar |
+| \`css/botoes_verdes_primeiro_andar.css\` | Aparência e posicionamento visual dos botões verdes do 1º andar, incluindo ajustes relacionados à rotação do mapa. | 1º Andar |
+| \`css/quadradinhos.css\` | Aparência dos quadradinhos de salas, corredores e escada. Não define as coordenadas de cada elemento. | Térreo e 1º Andar |
+| \`css/paredes_mapas.css\` | Aparência das linhas que representam as paredes nos mapas e nos recortes. | Térreo e 1º Andar |
+| \`css/pesquisa.css\` | Campo de busca, lista de resultados, cartões e janela de informações da sala. | Todas as páginas |
+| \`css/destaque_quadradinho_sala.css\` | Destaque visual da sala selecionada no mapa e controles relacionados ao retorno ao mapa normal. | Todas as páginas |
+| \`css/modo_escuro.css\` | Botão e paleta completa do tema escuro, incluindo cores específicas para salas, corredores, paredes, destaques e componentes da interface. | Todas as páginas |
+| \`css/logo_da_primeira_tela_do_site.css\` | Aparência da tela de abertura com a logo. | Térreo |
 
-Como as mudanças chegam ao mapa:
-
-- **Salas:** `posicoes` tem cinco categorias, iguais às do formulário: `terreoSq`
-  (quadradinho no mapa do térreo), `popupSq` e `popupBtn` (quadradinho e botão dentro de
-  um recorte), `primSq` e `primBtn` (quadradinho e botão no 1º andar). No fim de cada
-  arquivo de quadradinhos/botões há uma chamada `ifmAplicarPosicoes(<array>, "<categoria>")`
-  (definida em `pesquisa.js`), que ajusta no lugar os itens do arquivo-fonte com o mesmo
-  nome (mantendo escada, `grupo` etc.), acrescenta os que sobram e deixa de desenhar os
-  que o editor removeu. **Depois de salvar uma sala, recarregue a página para vê-la no mapa.**
-- **Corredores e paredes** são redesenhados na hora ao salvar. Os criados no editor usam
-  as **mesmas classes** dos originais (`.sala-mapa.sala-escura` e `.parede-mapa`), então têm
-  a mesma aparência e espessura; não existe camada especial para eles.
-- **Corredores dentro dos recortes** (os `cor: "escura"` de `quadradinhos_recortes_terreo.js`) também são editáveis. O id é `corredor-original-popup-<imagem>-<posição>`, e a posição conta **todos** os itens do recorte (salas incluídas). Como `ifmAplicarPosicoes()` pode inserir/remover itens em tempo de execução, o arquivo grava a posição original em `_ifmIdx` logo depois de declarar o objeto, e é essa marca que o desenho do pop-up usa. Corredores criados para um recorte aparecem por baixo das salas. O recorte de um corredor/parede **original** não pode ser trocado na edição (crie um novo no outro recorte).
-- Os elementos originais ganham um id pela posição no array (`corredor-original-terreo-3`,
-  `parede-original-popup-<recorte>-0`…). **Se você inserir/remover/reordenar itens nesses
-  arrays do código, as edições locais passam a apontar para o item errado** — limpe os
-  dados locais do site depois de mexer na ordem.
-- Deletar um original não apaga do arquivo: o item recebe `_deleted` e o mapa só deixa de
-  desenhá-lo. Deletar uma sala remove apenas o registro local.
-- Antes de remover um quadradinho, botão verde, linha de horário ou curso/turma, o editor
-  pede confirmação. Corredores, paredes, salas, revogação de acesso e restauração da
-  configuração também possuem confirmações próprias. Se a pessoa cancelar, a remoção não
-  é executada.
-
-### 8.2 Vários quadradinhos e botões verdes na mesma sala
-
-- **Quadradinhos:** use **"+ Adicionar outro quadradinho"** para acrescentar outra área
-  clicável/destacável à mesma sala. Em cada quadradinho há **"Bordas pretas a retirar"**
-  (cima, direita, baixo, esquerda). Junte os pedaços e retire a borda onde eles se encostam
-  para formar L, T etc. É o recurso `semBorda` que o código já usava (ex.: Camarim).
-- **Botões verdes:** use **"+ Adicionar outro botão"** para acrescentar outro botão verde
-  vinculado à mesma sala. Isso permite que uma sala tenha mais de uma área de clique ou
-  mais de um botão visível, conforme o tipo de mapa/recorte.
-- Depois de adicionar um elemento, selecione-o no seletor que aparece quando há mais de
-  um e ajuste suas coordenadas, largura e altura na miniatura. A miniatura ajuda a conferir
-  a posição antes de salvar.
-
-### 8.3 Confirmação antes de remover
-
-O editor pede confirmação antes de remover quadradinhos, botões verdes, linhas de horários
-ou cursos/turmas. Também há confirmações nas operações de exclusão de salas, corredores e
-paredes, na revogação do acesso de uma pessoa e na restauração da configuração-base.
-Leia a mensagem antes de confirmar: algumas ações podem remover dados ou deixar de exibir
-elementos no mapa. Se escolher cancelar, o item permanece.
-
-
-
-### 8.4 Como o editor lê os dados
-
-- O arquivo é autossuficiente (injeta o próprio CSS/HTML e tem o próprio modo escuro, em
-  `body.modo-escuro #ifm-admin-panel`). Para usar numa página nova, basta incluir o `<script>`.
-- Os dados vêm dos mesmos arrays do site. Como cada página só carrega os `.js` do próprio
-  andar, o editor **baixa os que faltam como texto** (função `extrairLiteral`, sem executá-los)
-  — por isso o site precisa ser aberto por `http(s)`, não por `file://`. Se parte dos dados
-  não puder ser lida, o editor avisa, e salvar nesse estado pode gravar posições vazias.
-- Uma sala é identificada pelo nome normalizado (igual a `normalizar()` do `pesquisa.js`,
-  mais "Lab." = "Laboratório"), usando o campo `pesquisa` dos botões quando existir.
-  Corredores (`cor: "escura"`) não aparecem na lista de salas (têm editor próprio).
-- Uma sala pode ter vários quadradinhos/botões (ex.: Laboratório de Informática); quando houver
-  mais de um, aparece um seletor para escolher qual editar.
-- Nome com quebra de linha (Enter) vale só para o botão verde; no resto do site vira uma
-  linha só (regra na seção 3.3).
-
-
-### 8.5 Histórico de atualizações e recuperação
-
-O histórico é gravado automaticamente pelo trigger do Supabase quando o estado compartilhado muda. Cada registro identifica a conta, a data, o resumo e os campos alterados. Os detalhes são apresentados sob **“Ver detalhes”** para que listas extensas de coordenadas não deixem a tela confusa.
-
-- Alterar o nome de uma sala preserva o identificador interno \`_id\`; o banco compara esse identificador e registra uma **renomeação**, não uma exclusão.
-- Excluir uma sala salva um snapshot dos dados anteriores. O botão **“Recuperar sala”** aparece somente quando há snapshot disponível.
-- Os snapshots de recuperação são mantidos nas 100 atualizações mais recentes. Depois desse limite, o histórico continua como auditoria, mas o snapshot antigo é descartado.
-- Registros criados antes da auditoria detalhada podem não conter os campos anteriores/novos nem um snapshot recuperável.
-
-### 8.6 Criação e edição de pop-ups
-
-Os pop-ups criados pela área administrativa ficam em ifm-admin-map-elements e são sincronizados pelo Supabase. A criação e a edição usam a mesma miniatura de mapa dos formulários de salas, corredores e paredes: o andar inteiro aparece ao fundo e a área clicável invisível fica destacada em verde translúcido.
-
-- **Botão invisível:** X e Y indicam o centro da área clicável; largura e altura são percentuais do mapa. O botão não aparece visualmente para visitantes, mas recebe os cliques.
-- **Janela:** largura e altura em pixels são configuradas separadamente da área clicável.
-- **Editar pop-up:** a lista inclui os recortes originais e os pop-ups criados pelo editor. Ao escolher um, a prévia interna mostra os elementos que estão dentro dele.
-- **Escala dos elementos internos:** os controles horizontais e verticais reduzem/ampliam salas, botões, corredores e paredes em conjunto. 100% mantém o tamanho; valores menores liberam espaço para inserir novos elementos.
-- **Ancoragem:** o redimensionamento pode permanecer centralizado ou fixo no canto superior esquerdo, superior direito, inferior esquerdo ou inferior direito.
-- As chaves ifm-admin-popup-scales e ifm-admin-popup-triggers guardam, respectivamente, escala/ancoragem/dimensões e posição/tamanho dos botões invisíveis dos pop-ups originais. Ambas são sincronizadas pelo Supabase.
+A área administrativa injeta parte de sua própria estrutura HTML e CSS por meio de \`js/area_administrativa.js\`; por isso, não existe uma folha CSS separada para todo o painel.
 
 ---
 
-## 9. Modo escuro
+## 3. Arquivos JavaScript
 
-O tema escuro é uma paleta própria ("noite azulada"), não um simples fundo preto. Tudo está
-em `css/modo_escuro.css`, na classe `body.modo-escuro`, e as cores ficam em variáveis no
-começo do bloco — para ajustar o visual, mude só elas:
+Os scripts abaixo formam a lógica do mapa, da pesquisa, da acessibilidade, do editor e da sincronização.
 
-- **Interface:** `--e-fundo`, `--e-superficie`, `--e-superficie-2`, `--e-borda`, `--e-texto`,
-  `--e-texto-suave`. Texto off-white (não `#fff` puro) sobre azul-ardósia escuro.
-- **Marca:** `--e-verde` (botões, com texto branco), `--e-verde-hover`, `--e-verde-texto`
-  (títulos verdes sobre fundo escuro) e `--e-coral`/`--e-coral-texto` no lugar do vermelho
-  vivo (andar atual, "hoje" nos horários, botão de limpar a busca).
-- **Mapas:** `--e-mapa-sala`, `--e-mapa-corredor`, `--e-mapa-linha` (paredes e bordas, que
-  no claro são pretas e sumiriam), `--e-mapa-destaque` e `--e-mapa-destaque-linha` (sala
-  destacada pela busca). A escada (`escada.png`, desenho preto sobre transparente) é clareada
-  por um pseudo-elemento `::after`.
+| Arquivo | Responsabilidade |
+|---|---|
+| \`js/pesquisa.js\` | Mantém os dados-base das salas e seus detalhes (local, descrição, equipamentos e horários). Implementa a busca, normalização de nomes, lista de resultados, modal de informações e aplicação dos dados administrativos de salas. |
+| \`js/quadradinhos_terreo.js\` | Coordenadas, dimensões e tipos dos quadradinhos do mapa principal do térreo. Também aplica as alterações administrativas correspondentes. |
+| \`js/quadradinhos_primeiro_andar.js\` | Coordenadas, dimensões e tipos dos quadradinhos do 1º andar, incluindo elementos do tipo escada. |
+| \`js/quadradinhos_recortes_terreo.js\` | Quadradinhos desenhados dentro dos recortes ampliados do térreo. |
+| \`js/botoes_verdes_recortes_terreo.js\` | Cria as áreas clicáveis do térreo, abre e fecha os recortes e monta os botões verdes das salas dentro de cada recorte. |
+| \`js/botoes_verdes_primeiro_andar.js\` | Cria e posiciona os botões verdes visíveis do 1º andar. |
+| \`js/paredes_terreo.js\` | Coordenadas e desenho das paredes do mapa principal do térreo. Também aplica paredes administrativas. |
+| \`js/paredes_primeiro_andar.js\` | Coordenadas e desenho das paredes do 1º andar. |
+| \`js/paredes_recortes_terreo.js\` | Coordenadas e desenho das paredes dentro dos recortes ampliados do térreo. |
+| \`js/destaque_quadradinho_sala.js\` | Destaca no mapa a sala escolhida na pesquisa, inclusive quando ela ocupa mais de um quadradinho, e controla o retorno ao estado normal. |
+| \`js/modo_escuro.js\` | Ativa e desativa o tema escuro e guarda a preferência do visitante no armazenamento local do navegador. |
+| \`js/acessibilidade_sr_only.js\` | Complementos de acessibilidade para leitores de tela: rótulos de controles, identificação de diálogos, gerenciamento de foco e suporte a elementos criados dinamicamente. |
+| \`js/temporizador_logo_da_primeira_tela_do_site.js\` | Controla a duração da tela inicial com a logo e permite avançar para o mapa. É usado somente no térreo. |
+| \`js/area_administrativa.js\` | Implementa o menu administrativo, autenticação/autorização da interface e formulários para criar e editar salas, corredores, paredes e pop-ups. Também contém gerenciamento de e-mails autorizados, histórico, recuperação de itens e restauração da configuração-base. |
+| \`js/popups-dinamicos.js\` | Desenha os pop-ups personalizados criados pelo editor, seus botões invisíveis, conteúdo interno e elementos associados. |
+| \`js/supabase-config.js\` | Configuração pública do projeto Supabase: URL e chave publicável/anon usada pelo navegador. Não deve conter uma chave \`service_role\`. |
+| \`js/supabase-sync.js\` | Inicializa o cliente Supabase, recupera a sessão Google, verifica a autorização, carrega o estado compartilhado, mantém o cache local compatível com os scripts antigos e sincroniza as alterações com o banco. Também inicia a atualização em tempo real quando configurada. |
 
-Detalhes que já causaram confusão:
+### Observações importantes sobre os scripts
 
-- As regras de cor das salas usam `!important` porque os quadradinhos dos recortes recebem
-  cor e borda **inline** via JS; a regra do destaque roxo vem depois, para continuar valendo.
-- `modo_escuro.js` não pinta nada (nem a barra "Pesquisar sala"): estilo inline venceria o CSS.
-- Ao criar um elemento novo na interface, coloque a versão escura dele em `modo_escuro.css`
-  usando as variáveis, em vez de cores soltas.
+- Os arquivos de quadradinhos, paredes e botões verdes contêm dados-base e funções de desenho. Não os apague pensando que são apenas arquivos antigos de aparência.
+- Os scripts de recortes do térreo também são carregados na página do 1º andar porque o editor precisa conhecer os elementos desses recortes independentemente da página em que foi aberto.
+- As páginas de mapa possuem uma rotina de segunda tentativa para alguns scripts essenciais. Se um arquivo falhar ao carregar, a página tenta baixá-lo novamente.
+- Algumas funções auxiliares aparecem repetidas em mais de um script de propósito: isso permite que partes do mapa continuem funcionando mesmo se outro script essencial falhar ao carregar. Não una nem remova essas cópias sem revisar os mecanismos de fallback.
 
+---
 
-## Login Google e Supabase (nova integração)
+## 4. Imagens
 
-Consulte [`SUPABASE-E-LOGIN.md`](SUPABASE-E-LOGIN.md) para configurar o login Google, cadastrar administradoras/servidores, ativar sincronização entre celulares e usar a restauração da configuração-base IFMA 2025. Antes da configuração, o painel administrativo permanece bloqueado e o login não funciona.
+A pasta \`imagens/\` contém os recursos visuais do projeto. Os cinco arquivos atualmente presentes têm finalidade no site:
 
+| Arquivo | Uso |
+|---|---|
+| \`imagens/if.png\` | Logo do IF ao lado da pesquisa em \`pesquisa.html\` e imagem usada na interface de acesso administrativo. |
+| \`imagens/IF_imagem_resultados_pesquisa.png\` | Ícone do site (favicon), ícone para atalho/tela inicial e ícone declarado no \`manifest.json\`. |
+| \`imagens/imagem-de-compartilhamento.png\` | Imagem indicada nas metatags de compartilhamento social (\`og:image\`). |
+| \`imagens/escada.png\` | Desenho usado nos quadradinhos que representam a escada, por meio de \`css/quadradinhos.css\`. |
+| \`imagens/logo.png\` | Logo exibida na tela de abertura do térreo, estilizada por \`css/logo_da_primeira_tela_do_site.css\`. |
 
-## 10. Verificações antes de publicar
+**Não há indicação de que essas imagens possam ser apagadas sem efeito.** Os caminhos como \`imagens/biblioteca.png\`, \`imagens/quadra.png\` ou \`imagens/refeitorio.png\` encontrados em alguns scripts podem funcionar como identificadores/chaves de recortes e configurações, e não significam necessariamente que exista um arquivo de imagem com esse nome. Os recortes atuais são montados pelo código.
 
-O projeto é estático e não possui etapa de build. Antes de mesclar uma alteração, confira:
+---
 
-1. Sintaxe de todos os scripts: execute \`node --check\` em cada arquivo de \`js/\`.
-2. Referências locais de CSS, JavaScript e imagens nas páginas \`index.html\`, \`primeiro_andar.html\` e \`pesquisa.html\`.
-3. Térreo: busca, destaque de sala, abertura/fechamento dos recortes, modal de detalhes e modo escuro.
-4. 1º andar: busca, destaque, botões verdes, modal e alternância entre andares.
-5. Área administrativa com conta autorizada: editar/criar sala, corredores, paredes, criar pop-up, editar pop-up, histórico, recuperação e sincronização entre dispositivos.
-6. Acesso com conta Google não autorizada: a área administrativa deve permanecer bloqueada; as páginas públicas continuam acessíveis sem login.
-7. Teste em tela estreita (celular) e em tela larga, incluindo orientação vertical/horizontal.
+## 5. Como usar a área administrativa
 
-Os testes de interface que dependem de uma sessão Google real e de interação no navegador devem ser feitos com uma conta de teste autorizada e outra não autorizada. Não execute o recurso de restauração de fábrica como teste em produção.
+### 5.1 Acesso e segurança
+
+O botão de menu **⋮** fica no canto superior esquerdo das páginas de mapa. O mapa público continua acessível sem login. Ao escolher uma ferramenta administrativa, é necessário entrar com uma conta Google autorizada.
+
+A autorização não depende apenas de o usuário conseguir fazer login no Google: o e-mail também precisa estar cadastrado em \`public.authorized_users\`, no Supabase. O banco aplica as permissões por meio das políticas de segurança (RLS).
+
+| Papel | Permissões |
+|---|---|
+| \`admin\` | Editar os dados do mapa, gerenciar e-mails autorizados e executar operações reservadas à administração, como restaurar a configuração-base. |
+| \`editor\` | Editar os dados do mapa, sem administrar a lista de usuários autorizados. |
+| Visitante / conta não autorizada | Consultar o mapa público; não pode gravar alterações administrativas. |
+
+A conta Google precisa ser a mesma cujo endereço foi cadastrado. A coordenadora e outros servidores devem ser autorizados por uma administradora antes de usar o painel.
+
+### 5.2 Ferramentas disponíveis
+
+| Ferramenta | Como funciona |
+|---|---|
+| **Editar sala existente** | Localiza uma sala e permite alterar nome, local, descrição, equipamentos, observações, horários e posições no mapa. |
+| **Criar nova sala** | Cadastra uma sala que ainda não existe nos dados administrativos e permite posicionar seus quadradinhos e botões. |
+| **Editar / criar corredor** | Permite ajustar ou criar corredores, informando posição, comprimento, espessura, direção e, quando aplicável, o andar ou recorte a que pertencem. |
+| **Editar / criar parede** | Permite ajustar ou criar paredes, com coordenadas, comprimento, direção e contexto do mapa. |
+| **Criar pop-up** | Cria uma janela personalizada vinculada a uma área clicável invisível. É possível escolher o andar, o formato e as dimensões da janela, além da posição e do tamanho do botão invisível. |
+| **Editar pop-up** | Permite editar pop-ups existentes e personalizados, ajustar a área clicável e as dimensões da janela e redimensionar os elementos internos. A prévia ajuda a visualizar a janela e os elementos que estão dentro dela. |
+| **Histórico de atualizações** | Registra alterações administrativas, com data, conta e detalhes dos valores modificados. Renomeações são identificadas como alteração de nome, e não como exclusão. |
+| **Recuperar sala ou pop-up excluído** | Quando há snapshot de recuperação disponível, o histórico apresenta a ação de recuperação correspondente. Os snapshots são limitados às 100 atualizações mais recentes; o histórico de auditoria pode continuar existindo mesmo depois que um snapshot antigo deixa de estar disponível. |
+| **Gerenciar e-mails autorizados** | Administradoras podem adicionar, alterar o papel ou revogar o acesso de contas Google. |
+| **Restaurar configurações de fábrica** | Operação reservada a administradoras. Descarta as alterações administrativas compartilhadas e retorna aos dados-base do projeto. Exige confirmação reforçada. |
+
+### 5.3 Andares, recortes e posições
+
+- Ao criar ou editar uma sala, selecione o andar correspondente antes de escolher o pop-up/recorte. As listas de pop-ups são filtradas pelo andar selecionado.
+- Uma sala pode ter vários quadradinhos e vários botões verdes. Isso permite representar salas com formatos compostos ou mais de uma área clicável.
+- Os recortes do térreo (por exemplo, blocos e ambientes ampliados) têm seus próprios quadradinhos, botões e paredes.
+- Ao editar um pop-up, a prévia interna mostra os elementos que pertencem àquela janela. Os controles de escala horizontal e vertical redimensionam os elementos internos em conjunto; a ancoragem define a referência do redimensionamento.
+- Depois de salvar uma alteração de sala, recarregue a página se o mapa ainda não tiver redesenhado os elementos. Corredores, paredes e pop-ups podem ter atualização visual própria conforme a ferramenta.
+
+### 5.4 Histórico, exclusões e recuperação
+
+O histórico é alimentado no banco quando o estado compartilhado muda. Ele serve tanto para auditoria quanto para recuperação de determinados itens.
+
+- Uma renomeação mantém a identidade interna da sala e deve aparecer como nome anterior → nome novo.
+- Uma exclusão pode gerar um snapshot com os dados necessários para recuperar o item.
+- A recuperação depende de o snapshot ainda estar retido. Os snapshots são mantidos nas 100 atualizações mais recentes; não conte com recuperação ilimitada.
+- Antes de excluir elementos, revogar acessos ou restaurar a configuração-base, leia a confirmação apresentada pelo painel.
+
+### 5.5 Restauração da configuração-base
+
+A restauração não é uma simples atualização visual: ela substitui o estado administrativo compartilhado pelo estado-base incluído no código do projeto. As alterações administrativas feitas depois dessa base podem ser perdidas para todos os dispositivos.
+
+**Faça backup do estado do Supabase antes de restaurar.** Não use a opção como teste em produção.
+
+---
+
+## 6. Onde os dados são armazenados e como a sincronização funciona
+
+O projeto combina arquivos-base no repositório com dados administrativos compartilhados no Supabase.
+
+| Local | O que guarda |
+|---|---|
+| Arquivos JavaScript do repositório | Dados-base das salas, coordenadas originais de quadradinhos, botões e paredes e regras de desenho. |
+| \`public.site_state\` no Supabase | Estado administrativo compartilhado em JSONB. É a fonte comum das alterações feitas pelo painel. |
+| \`public.authorized_users\` no Supabase | E-mails autorizados e seus papéis (\`admin\` ou \`editor\`). |
+| \`public.site_state_history\` no Supabase | Histórico das alterações e snapshots de recuperação quando aplicáveis. |
+| \`localStorage\` do navegador | Cache de compatibilidade usado pelos scripts do mapa e preferências locais, como o tema escuro. Não é a fonte compartilhada oficial das alterações administrativas. |
+
+O estado compartilhado utiliza estas chaves:
+
+| Chave | Conteúdo |
+|---|---|
+| \`ifm-admin-room-overrides\` | Alterações administrativas de salas: dados, horários e posições. |
+| \`ifm-admin-map-elements\` | Elementos administrativos do mapa, como corredores, paredes e pop-ups personalizados. |
+| \`ifm-admin-popup-scales\` | Escalas, ancoragens e dimensões de janelas de pop-ups. |
+| \`ifm-admin-popup-triggers\` | Posições e dimensões das áreas clicáveis invisíveis dos pop-ups originais. |
+| \`ifm-admin-popup-deleted\` | Marcações e informações relacionadas a pop-ups originais excluídos. |
+
+### Fluxo resumido
+
+1. O visitante abre uma das páginas de mapa. O navegador carrega os arquivos HTML, CSS e JavaScript publicados.
+2. A integração do Supabase é inicializada nas páginas de mapa e carrega o estado compartilhado permitido para leitura pública.
+3. O estado remoto é copiado para o cache local para que os scripts atuais do mapa consigam aplicar as alterações.
+4. Para editar, a pessoa precisa autenticar-se com Google e ter o e-mail autorizado no banco.
+5. Ao salvar, o painel envia o novo estado ao Supabase. O banco valida a autorização e o formato dos dados antes de aceitar a gravação.
+6. O histórico registra as mudanças e o Realtime pode avisar as outras sessões sobre uma atualização.
+
+**Atenção à página de pesquisa:** \`pesquisa.html\` não carrega diretamente \`supabase-sync.js\`. A inicialização da sincronização ocorre nas páginas de mapa; a página de pesquisa usa os scripts de pesquisa e os dados disponíveis no navegador. Ao alterar a arquitetura de sincronização, confira também esse comportamento.
+
+---
+
+## 7. Tecnologias utilizadas
+
+| Tecnologia / serviço | Uso no projeto |
+|---|---|
+| **HTML5** | Estrutura das páginas, mapas, pesquisa, modais e metadados. |
+| **CSS3** | Layout responsivo, camadas do mapa, animações, tema claro/escuro e interface administrativa. |
+| **JavaScript (Vanilla JS)** | Pesquisa, desenho dos mapas, interação, acessibilidade e ferramentas administrativas. Não há framework de frontend ou etapa de compilação no fluxo atual. |
+| **Supabase** | Backend: PostgreSQL, autenticação, autorização, persistência do estado, funções SQL/RPC, políticas RLS e histórico. |
+| **Supabase Auth + Google OAuth** | Login de administradores e editores usando contas Google. |
+| **Supabase Realtime** | Notificação de mudanças no estado compartilhado para as sessões conectadas, quando a tabela está habilitada na publicação Realtime. |
+| **Git e GitHub** | Versionamento do código, branches, pull requests e revisão das alterações. |
+| **GitHub Pages** | Hospedagem das páginas públicas do projeto. |
+| **jsDelivr** | Entrega da biblioteca \`@supabase/supabase-js\` usada no navegador. |
+| **Web App Manifest (PWA)** | Nome, ícone, cores e comportamento de instalação/atalho do site em dispositivos compatíveis. |
+
+O frontend continua sendo servido como arquivos estáticos pelo GitHub Pages, mas **o sistema como um todo não é apenas estático**: a área administrativa depende do Supabase para autenticação, autorização, armazenamento e sincronização dos dados.
+
+---
+
+## 8. Mapa do código (estrutura do repositório)
+
+Este é o mapa de onde cada arquivo fica no repositório — não é a planta física do campus.
+
+\`\`\`text
+if_mapeamento_experimetal/
+│
+├── index.html                         # Página do térreo
+├── primeiro_andar.html                # Página do 1º andar
+├── pesquisa.html                      # Página de pesquisa
+├── manifest.json                      # Configuração de instalação/PWA
+├── README.md                          # Documentação geral do projeto
+├── SUPABASE-E-LOGIN.md                # Guia de configuração do Supabase e Google
+│
+├── css/
+│   ├── botoes_verdes_primeiro_andar.css
+│   ├── botoes_verdes_recortes_terreo.css
+│   ├── destaque_quadradinho_sala.css
+│   ├── elementos_comuns_mapas.css
+│   ├── logo_da_primeira_tela_do_site.css
+│   ├── modo_escuro.css
+│   ├── paredes_mapas.css
+│   ├── pesquisa.css
+│   ├── quadradinhos.css
+│   ├── tamanho_mapa_primeiro_andar.css
+│   └── tamanho_mapa_terreo.css
+│
+├── imagens/
+│   ├── IF_imagem_resultados_pesquisa.png
+│   ├── escada.png
+│   ├── if.png
+│   ├── imagem-de-compartilhamento.png
+│   └── logo.png
+│
+├── js/
+│   ├── acessibilidade_sr_only.js
+│   ├── area_administrativa.js
+│   ├── botoes_verdes_primeiro_andar.js
+│   ├── botoes_verdes_recortes_terreo.js
+│   ├── destaque_quadradinho_sala.js
+│   ├── modo_escuro.js
+│   ├── paredes_primeiro_andar.js
+│   ├── paredes_recortes_terreo.js
+│   ├── paredes_terreo.js
+│   ├── pesquisa.js
+│   ├── popups-dinamicos.js
+│   ├── quadradinhos_primeiro_andar.js
+│   ├── quadradinhos_recortes_terreo.js
+│   ├── quadradinhos_terreo.js
+│   ├── supabase-config.js
+│   ├── supabase-sync.js
+│   └── temporizador_logo_da_primeira_tela_do_site.js
+│
+└── supabase/
+    ├── allow_dynamic_popups.sql
+    ├── fix_popup_state_validation.sql
+    ├── fix_room_rename_history.sql
+    ├── popup_dimensions_validation.sql
+    ├── restore_deleted_popups.sql
+    ├── schema.sql
+    └── security_hardening.sql
+\`\`\`
+
+### 8.1 Arquivos SQL da pasta \`supabase/\`
+
+Esses arquivos não são carregados pelo navegador. São scripts de configuração, migração ou correção do banco e devem ser executados no SQL Editor somente quando a instrução correspondente exigir.
+
+| Arquivo | Finalidade |
+|---|---|
+| \`supabase/schema.sql\` | Estrutura inicial das tabelas e funções básicas do projeto. |
+| \`supabase/security_hardening.sql\` | Políticas de segurança, funções auxiliares e permissões de leitura/gravação. |
+| \`supabase/allow_dynamic_popups.sql\` | Versão anterior de validação para suportar pop-ups dinâmicos. Mantido como histórico de evolução. |
+| \`supabase/fix_popup_state_validation.sql\` | Correção anterior do formato do estado enviado pelo sincronizador. Mantido como histórico de correção. |
+| \`supabase/popup_dimensions_validation.sql\` | Validação atual do estado compartilhado e dos formatos de pop-ups, escalas, gatilhos e exclusões. |
+| \`supabase/fix_room_rename_history.sql\` | Correção anterior para que renomear uma sala não seja registrado como exclusão. |
+| \`supabase/restore_deleted_popups.sql\` | Histórico e recuperação de pop-ups excluídos, incluindo snapshots dos elementos internos. |
+
+**Não execute todos os SQL em sequência por conta própria.** Alguns arquivos são versões anteriores de funções que foram posteriormente corrigidas. Siga a instrução da alteração/PR correspondente e faça backup antes de aplicar mudanças no banco. O banco já configurado não precisa ser recriado para atualizar apenas o README ou os arquivos do frontend.
+
+---
+
+## 9. Manutenção e publicação
+
+Antes de publicar mudanças no código:
+
+1. Confira a sintaxe dos arquivos JavaScript alterados (por exemplo, com \`node --check\`).
+2. Confira se os caminhos de CSS, JavaScript e imagens continuam corretos nas três páginas HTML.
+3. Teste a pesquisa, a abertura de salas, o destaque no mapa e a alternância de andares.
+4. Teste os recortes do térreo e os pop-ups personalizados.
+5. Teste o modo claro e escuro, em celular e computador.
+6. Com uma conta autorizada, teste criação e edição de salas, corredores, paredes e pop-ups, histórico, recuperação e sincronização entre dispositivos.
+7. Com uma conta não autorizada, confirme que o mapa público continua acessível, mas as ferramentas administrativas não permitem gravar alterações.
+8. Nunca teste a restauração da configuração-base em produção sem backup e sem necessidade real.
+
+O projeto não utiliza um processo de build no estado atual. As páginas são publicadas diretamente pelo GitHub Pages; as alterações de dados administrativos são persistidas separadamente no Supabase.
+
+---
+
+## 10. Arquivos que podem ser apagados
+
+**No estado atual do repositório, não identifiquei nenhum arquivo de HTML, CSS, JavaScript ou imagem que seja seguramente dispensável.** Os arquivos dessas pastas participam das páginas, do desenho dos mapas, da pesquisa, da acessibilidade, da área administrativa ou da integração com o Supabase.
+
+Os arquivos SQL antigos também não são executados pelo site em tempo de navegação, mas isso não significa que sejam inúteis: documentam etapas de configuração e correções anteriores do banco. Mantê-los ajuda a entender como o Supabase foi evoluindo e evita perder referências de migração.
+
+Portanto, a recomendação segura é **não apagar nenhum arquivo neste momento**. Se a intenção for deixar o repositório mais limpo, uma melhoria futura seria mover scripts SQL antigos para uma pasta de histórico/migrações documentadas, depois de confirmar quais funções estão atualmente instaladas no Supabase — em vez de simplesmente excluí-los.
