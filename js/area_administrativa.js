@@ -89,6 +89,8 @@
   #ifm-admin-panel .ifm-tela-aviso.atencao{border-color:#b68a35;background:var(--aviso);color:var(--aviso-texto)}
   #ifm-admin-panel .ifm-tela-aviso.erro{border-color:var(--perigo);background:var(--perigo-claro);color:var(--perigo)}
   #ifm-admin-panel .ifm-popup-preview-mapa{width:190px;height:116px;border:2px solid var(--verde);border-radius:8px;background:linear-gradient(135deg,var(--verde-claro),var(--papel));display:flex;align-items:center;justify-content:center;color:var(--texto);font-size:12px;font-weight:700;transform-origin:center;transition:transform .12s}
+  #ifm-admin-panel .ifm-popup-window-preview-wrap{min-height:142px;display:flex;align-items:center;justify-content:center;margin:10px 0 14px;padding:10px;border:1px dashed var(--linha);border-radius:10px;background:var(--superficie)}
+  #ifm-admin-panel .ifm-popup-window-preview{width:100px;height:100px;max-width:100%;border:2px solid var(--verde);border-radius:13px;background:linear-gradient(145deg,var(--verde-claro),var(--papel));box-shadow:0 5px 16px #0002;transition:width .12s,height .12s}
   #ifm-admin-panel .ifm-popup-dimensoes{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   #ifm-admin-panel .ifm-popup-dimensoes input{margin-top:8px}
   #ifm-admin-panel .ifm-history-details{margin-top:8px;font-size:12.5px}
@@ -109,6 +111,7 @@
   #ifm-admin-panel .ifm-chip-primeiro[aria-pressed=true]{background:#0b6bcb;border-color:#0b6bcb;color:#fff}
   #ifm-admin-panel .ifm-popup-content-preview{width:100%;min-height:180px;max-height:330px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px dashed var(--linha);border-radius:10px;background:var(--superficie);padding:10px}
   #ifm-admin-panel #ifm-popup-content-map-preview{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:none;max-width:100%;max-height:300px;overflow:hidden;border:1px solid var(--linha);border-radius:4px;background:#fff}
+  #ifm-admin-panel #ifm-popup-content-map-preview .ifm-mm{box-sizing:border-box}
   #ifm-admin-panel #ifm-popup-content-map-preview .ifm-mm{flex:none;border:0;border-radius:0}
   #ifm-admin-panel .ifm-mm-conteudo{position:absolute;inset:0;transform-origin:center center}
   #ifm-admin-panel #ifm-new-popup-map-preview,#ifm-admin-panel #ifm-edit-popup-map-preview{width:100%;max-height:420px;overflow:auto;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:10px;background:var(--superficie);border:1px solid var(--linha);border-radius:10px}
@@ -288,7 +291,6 @@
               <label class="ifm-campo"><span>Nome do pop-up</span><input id="ifm-new-popup-name" type="text" maxlength="70" required placeholder="Ex.: Laboratório novo"></label>
               <div class="ifm-grade" style="margin-top:12px">
                 <label class="ifm-campo"><span>Andar</span><select id="ifm-new-popup-floor"><option value="terreo">Térreo</option><option value="primeiro">1º andar</option></select></label>
-                <label class="ifm-campo"><span>Formato da janela</span><select id="ifm-new-popup-shape"><option value="quadrado">Quadrado</option><option value="horizontal">Retângulo horizontal</option><option value="vertical">Retângulo vertical</option><option value="personalizado">Dimensões personalizadas</option></select></label>
               </div>
             </fieldset>
             <fieldset class="ifm-bloco">
@@ -303,8 +305,12 @@
               </div>
             </fieldset>
             <fieldset class="ifm-bloco">
-              <legend>Dimensões da janela do pop-up</legend>
+              <legend>Dimensões e formato da janela</legend>
               <p class="ifm-dica">Estas medidas definem a janela que será aberta depois do clique, não a área clicável no mapa.</p>
+              <label class="ifm-campo"><span>Formato da janela</span><select id="ifm-new-popup-shape"><option value="quadrado">Quadrado</option><option value="horizontal">Retângulo horizontal</option><option value="vertical">Retângulo vertical</option><option value="personalizado">Dimensões personalizadas</option></select></label>
+              <div class="ifm-popup-window-preview-wrap" aria-label="Prévia da proporção da janela">
+                <div id="ifm-new-popup-window-preview" class="ifm-popup-window-preview"></div>
+              </div>
               <div class="ifm-popup-dimensoes">
                 <label class="ifm-campo"><span>Largura (px)</span><input id="ifm-new-popup-width" type="number" min="160" max="900" value="320" required></label>
                 <label class="ifm-campo"><span>Altura (px)</span><input id="ifm-new-popup-height" type="number" min="140" max="900" value="320" required></label>
@@ -1003,6 +1009,14 @@
       descricao: 'área clicável invisível — centro X ' + x + '%, Y ' + y + '%; largura ' + w + '%, altura ' + h + '%'
     });
   }
+  function atualizarPreviaFormatoNovoPopup() {
+    const largura = Math.max(1, Number($('ifm-new-popup-width').value) || 320);
+    const altura = Math.max(1, Number($('ifm-new-popup-height').value) || 320);
+    const fator = Math.min(180 / largura, 112 / altura);
+    const previa = $('ifm-new-popup-window-preview');
+    previa.style.width = Math.max(24, Math.round(largura * fator)) + 'px';
+    previa.style.height = Math.max(24, Math.round(altura * fator)) + 'px';
+  }
   function atualizarPreviaNovoPopup() {
     const andar = $('ifm-new-popup-floor').value;
     const x = Number($('ifm-new-popup-x').value) || 0;
@@ -1024,8 +1038,10 @@
     if (!popupEmEdicao) return;
     const alvo = popupEmEdicao.id;
     const caixa = $('ifm-popup-content-map-preview');
-    const largura = Math.max(1, Number($('ifm-edit-popup-width').value) || popupEmEdicao.largura || 320);
-    const altura = Math.max(1, Number($('ifm-edit-popup-height').value) || popupEmEdicao.altura || 320);
+    // A janela real usa padding interno de 14 px em cada lado. A prévia
+    // representa a área útil interna, mantendo exatamente a proporção do canvas.
+    const largura = Math.max(1, (Number($('ifm-edit-popup-width').value) || popupEmEdicao.largura || 320) - 28);
+    const altura = Math.max(1, (Number($('ifm-edit-popup-height').value) || popupEmEdicao.altura || 320) - 28);
     const fator = Math.min(280 / largura, 300 / altura);
     const larguraPreview = Math.max(1, Math.round(largura * fator));
     const alturaPreview = Math.max(1, Math.round(altura * fator));
@@ -1123,18 +1139,21 @@
   popupShape.addEventListener('change', () => {
     const presets = { quadrado:[320,320], horizontal:[440,250], vertical:[250,420] };
     if (presets[popupShape.value]) { $('ifm-new-popup-width').value = presets[popupShape.value][0]; $('ifm-new-popup-height').value = presets[popupShape.value][1]; }
+    atualizarPreviaFormatoNovoPopup();
   });
   $('ifm-create-popup').addEventListener('click', async () => {
     $('ifm-popup-create-form').reset();
     $('ifm-new-popup-width').value = 320; $('ifm-new-popup-height').value = 320;
     $('ifm-new-popup-trigger-width').value = 8; $('ifm-new-popup-trigger-height').value = 6;
     popupShape.value = 'quadrado';
+    atualizarPreviaFormatoNovoPopup();
     $('ifm-new-popup-floor').value = location.pathname.includes('primeiro_andar') ? 'primeiro' : 'terreo';
     mensagemPopupNova('');
     try { await prepararDadosMiniMapa(); atualizarPreviaNovoPopup(); }
     catch (e) { mensagemPopupNova('Não foi possível carregar os dados do mapa para a prévia: ' + e.message, true); }
     mostrar('ifm-popup-create-screen');
   });
+  ['ifm-new-popup-width','ifm-new-popup-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaFormatoNovoPopup));
   ['ifm-new-popup-floor','ifm-new-popup-x','ifm-new-popup-y','ifm-new-popup-trigger-width','ifm-new-popup-trigger-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaNovoPopup));
   $('ifm-new-popup-cancel').addEventListener('click', () => mostrar('ifm-admin-menu'));
   $('ifm-popup-create-form').addEventListener('submit', async e => {
