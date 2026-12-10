@@ -347,11 +347,13 @@ function aplicarTamanhoPopup(elemento, wrapperElemento, proporcao, escalaX, esca
         .split('/')
         .map(parte => parseFloat(parte.trim()));
 
-    // A largura e a altura são calculadas separadamente para permitir
-    // formatos mais largos ou mais altos sem ultrapassar a tela.
+    // O limite da tela é aplicado sem alterar a proporção original do pop-up.
     const folga = 2 * (20 + 14);
-    const larguraDisponivel = (window.innerWidth - folga) / escalaX;
-    const alturaDisponivel = (window.innerHeight - folga) / escalaY;
+    // Coincide com o limite CSS de .popup-imagem-wrapper:
+    // max-width/height: calc(95vw/95vh - 68px). Usar 100vw aqui fazia
+    // o CSS cortar só a largura no celular, mantendo a altura antiga.
+    const larguraDisponivel = Math.max(1, (window.innerWidth * 0.95 - folga) / escalaX);
+    const alturaDisponivel = Math.max(1, (window.innerHeight * 0.95 - folga) / escalaY);
     const larguraMaxima = Math.min(dimensoesBase && Number(dimensoesBase.width) > 0 ? 900 : 420, larguraDisponivel);
     const alturaMaxima = Math.min((window.innerHeight * 0.85) / escalaY, alturaDisponivel);
 
@@ -362,8 +364,15 @@ function aplicarTamanhoPopup(elemento, wrapperElemento, proporcao, escalaX, esca
         largura = altura * (razaoLargura / razaoAltura);
     }
     if (dimensoesBase && Number(dimensoesBase.width) > 0 && Number(dimensoesBase.height) > 0) {
-        largura = Math.min(larguraMaxima, Number(dimensoesBase.width));
-        altura = Math.min(alturaMaxima, Number(dimensoesBase.height));
+        // Em celulares, limitar largura e altura separadamente deformava o
+        // pop-up. Aplicamos um único fator para preservar a proporção original.
+        const fatorAjuste = Math.min(
+            1,
+            larguraMaxima / Number(dimensoesBase.width),
+            alturaMaxima / Number(dimensoesBase.height)
+        );
+        largura = Number(dimensoesBase.width) * fatorAjuste;
+        altura = Number(dimensoesBase.height) * fatorAjuste;
     }
 
     elemento.style.width = `${largura}px`;
