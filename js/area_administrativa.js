@@ -255,7 +255,7 @@
         <div id="ifm-admin-menu" class="ifm-escolhas">
           <button type="button" id="ifm-edit-existing" class="ifm-escolha"><b>Editar sala existente</b><span>Altere textos, horários e a posição de uma sala já cadastrada.</span></button>
           <button type="button" id="ifm-create-new" class="ifm-escolha"><b>Criar uma nova sala</b><span>Cadastre uma sala que ainda não existe no mapa.</span></button>
-          <button type="button" id="ifm-create-popup" class="ifm-escolha"><b>Criar pop-up</b><span>Crie uma janela independente de imagens no térreo ou no 1º andar.</span></button>
+          <button type="button" id="ifm-create-popup" class="ifm-escolha"><b>Criar pop-up</b><span>Crie uma janela independente de imagens no térreo.</span></button>
           <button type="button" id="ifm-resize-popups" class="ifm-escolha"><b>Redimensionar pop-ups</b><span>Ajuste a largura e a altura de cada janela.</span></button>
           <button type="button" id="ifm-edit-corridor" class="ifm-escolha"><b>Editar corredores</b><span>Altere corredores já cadastrados no mapa.</span></button>
           <button type="button" id="ifm-create-corridor" class="ifm-escolha"><b>Criar corredor</b><span>Adicione um corredor ao mapa.</span></button>
@@ -274,7 +274,7 @@
               <legend>Identificação</legend>
               <label class="ifm-campo"><span>Nome do pop-up</span><input id="ifm-new-popup-name" type="text" maxlength="70" required placeholder="Ex.: Laboratório novo"></label>
               <div class="ifm-grade" style="margin-top:12px">
-                <label class="ifm-campo"><span>Andar</span><select id="ifm-new-popup-floor"><option value="terreo">Térreo</option><option value="primeiro">1º andar</option></select></label>
+                <label class="ifm-campo"><span>Andar</span><input type="text" value="Térreo" disabled></label>
                 <label class="ifm-campo"><span>Formato da janela</span><select id="ifm-new-popup-shape"><option value="quadrado">Quadrado</option><option value="horizontal">Retângulo horizontal</option><option value="vertical">Retângulo vertical</option><option value="personalizado">Dimensões personalizadas</option></select></label>
               </div>
             </fieldset>
@@ -600,12 +600,10 @@
     terreoSq: { aba: 'terreo', titulo: 'Quadradinho no mapa geral do térreo', popup: false, botao: false, ratio: [2047, 2400] },
     popupSq: { aba: 'terreo', titulo: 'Quadradinho dentro do pop-up', popup: true, botao: false },
     popupBtn: { aba: 'terreo', titulo: 'Botão verde dentro do pop-up', popup: true, botao: true },
-    popupPrimeiroSq: { aba: 'primeiro', titulo: 'Quadradinho dentro do pop-up do 1º andar', popup: true, botao: false },
-    popupPrimeiroBtn: { aba: 'primeiro', titulo: 'Botão verde dentro do pop-up do 1º andar', popup: true, botao: true },
     primSq: { aba: 'primeiro', titulo: 'Quadradinho no mapa do 1º andar', popup: false, botao: false, ratio: [3375, 6000] },
     primBtn: { aba: 'primeiro', titulo: 'Botão verde no mapa do 1º andar', popup: false, botao: true, ratio: [3375, 6000] }
   };
-  const ORDEM_CATS = ['terreoSq', 'popupSq', 'popupBtn', 'primSq', 'primBtn', 'popupPrimeiroSq', 'popupPrimeiroBtn'];
+  const ORDEM_CATS = ['terreoSq', 'popupSq', 'popupBtn', 'primSq', 'primBtn'];
   const POPUP_NOMES = { cineteatro: 'Cine Teatro', biblioteca: 'Biblioteca', blocoAeB: 'Bloco A e B', blocoCeD: 'Bloco C e D', refeitorio: 'Refeitório', quadra: 'Quadra e piscina', hall: 'Hall', cantina: 'Cantina' };
   const popupId = k => String(k).replace(/^.*\//, '').replace(/\.png$/i, '');
   const popupRotulo = k => { const id = popupId(k); if (POPUP_NOMES[id]) return POPUP_NOMES[id]; try { const p = JSON.parse(localStorage.getItem('ifm-admin-map-elements') || '{}').popup || []; const found = p.find(x => x && x.id === k); if (found) return found.nome; } catch (_) {} return id; };
@@ -621,7 +619,7 @@
       const k = norm(nome);
       if (!k) return null;
       let r = mapa.get(k);
-      if (!r) { r = { chave: k, nome: limpa(nome), dados: null, geo: { terreoSq: [], popupSq: [], popupBtn: [], primSq: [], primBtn: [], popupPrimeiroSq: [], popupPrimeiroBtn: [] } }; mapa.set(k, r); }
+      if (!r) { r = { chave: k, nome: limpa(nome), dados: null, geo: { terreoSq: [], popupSq: [], popupBtn: [], primSq: [], primBtn: [] } }; mapa.set(k, r); }
       return r;
     };
     Object.keys(D.dadosSalas || {}).forEach(n => { const r = obter(n); r.nome = n; r.dados = D.dadosSalas[n]; });
@@ -698,8 +696,7 @@
   const padraoGeo = cat => {
     const c = CATS[cat];
     const o = c.botao ? { x: 50, y: 50, w: 10, h: 4, fs: 2 } : { x: 0, y: 0, w: 10, h: 10 };
-    const andarPopup = (cat === 'popupPrimeiroSq' || cat === 'popupPrimeiroBtn') ? 'primeiro' : 'terreo';
-    o.popup = c.popup ? (popupsDisponiveis().find(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); return p ? p.andar === andarPopup : andarPopup === 'terreo'; }) || '') : '';
+    o.popup = c.popup ? (popupsDisponiveis().find(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); return !p || p.andar === 'terreo'; }) || '') : '';
     return o;
   };
 
@@ -943,7 +940,6 @@
   $('ifm-create-popup').addEventListener('click', () => {
     $('ifm-popup-create-form').reset(); $('ifm-new-popup-width').value = 320; $('ifm-new-popup-height').value = 320;
     popupShape.value = 'quadrado'; $('ifm-new-popup-width').disabled = true; $('ifm-new-popup-height').disabled = true;
-    $('ifm-new-popup-floor').value = location.pathname.includes('primeiro_andar') ? 'primeiro' : 'terreo';
     $('ifm-new-popup-message').textContent = ''; $('ifm-new-popup-message').classList.add('ifm-oculto');
     atualizarPreviaNovoPopup(); mostrar('ifm-popup-create-screen');
   });
@@ -967,7 +963,7 @@
       return;
     }
     const id = 'ifm-popup-' + Date.now() + '-' + Math.random().toString(36).slice(2,7);
-    all.popup.push({ id, nome, andar: $('ifm-new-popup-floor').value, formato: popupShape.value, largura:w, altura:h, x, y });
+    all.popup.push({ id, nome, andar: 'terreo', formato: popupShape.value, largura:w, altura:h, x, y });
     localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(all));
     window.dispatchEvent(new CustomEvent('ifm:dynamic-popups-updated'));
     $('ifm-new-popup-message').textContent = 'Pop-up criado neste dispositivo. Sincronizando…';
@@ -1035,8 +1031,8 @@
       let rooms = {}; try { rooms = JSON.parse(localStorage.getItem('ifm-admin-room-overrides') || '{}'); } catch (_) {}
       Object.values(rooms).forEach(room => {
         const pos = room && room.posicoes || {};
-        ['popupSq','popupPrimeiroSq'].forEach(k => (pos[k] || []).filter(g => g.popup === alvo).forEach(g => adicionar(g,'sala')));
-        ['popupBtn','popupPrimeiroBtn'].forEach(k => (pos[k] || []).filter(g => g.popup === alvo).forEach(g => adicionar(g,'botao')));
+        ['popupSq'].forEach(k => (pos[k] || []).filter(g => g.popup === alvo).forEach(g => adicionar(g,'sala')));
+        ['popupBtn'].forEach(k => (pos[k] || []).filter(g => g.popup === alvo).forEach(g => adicionar(g,'botao')));
       });
       const el = lerElementosSalvos();
       (el.corredor || []).filter(o => o.popup === alvo && !o._deleted).forEach(o => adicionar({x:o.x,y:o.y,w:o.direcao==='h'?o.comprimento:o.espessura,h:o.direcao==='h'?o.espessura:o.comprimento},'corredor'));
@@ -1382,7 +1378,7 @@
     $('ifm-admin-corpo').scrollTop = 0;   // senão o formulário abria rolado, herdando a posição da lista
     const dica = document.createElement('p'); dica.className = 'ifm-dica';
     dica.textContent = 'Os dados são guardados localmente. X e Y (canto superior esquerdo), comprimento' + (ehCorredor ? ' e espessura' : '') + ' são porcentagens do mapa.';
-    const opcoesPopup = popupsDisponiveis().map(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); const andarPopup = p ? p.andar : 'terreo'; return '<option value="' + esc(k) + '" data-andar="' + andarPopup + '">' + esc(popupRotulo(k)) + '</option>'; }).join('');
+    const opcoesPopup = popupsDisponiveis().filter(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); return !p || p.andar === 'terreo'; }).map(k => '<option value="' + esc(k) + '">' + esc(popupRotulo(k)) + '</option>').join('');
     const form = document.createElement('form'); form.noValidate = true;
     form.innerHTML =
       '<div class="ifm-geo-corpo"><div class="ifm-prev-caixa" id="ifm-element-prev"></div><div class="ifm-geo-campos">' +
@@ -1404,10 +1400,8 @@
     const campoPopup = campo('popup'), campoAndar = campo('andar'), campoPopupWrap = $('ifm-popup-location-field');
     const atualizarCampoPopup = () => {
       const andarAtual = campoAndar.value;
-      [...campoPopup.options].forEach(op => { if (!op.value) return; op.hidden = op.dataset.andar !== andarAtual; });
-      const selecionada = campoPopup.selectedOptions[0];
-      if (selecionada && selecionada.value && selecionada.dataset.andar !== andarAtual) campoPopup.value = '';
-      campoPopupWrap.hidden = false;
+      if (andarAtual === 'primeiro') campoPopup.value = '';
+      campoPopupWrap.hidden = andarAtual === 'primeiro';
     };
     atualizarCampoPopup();
     campoAndar.addEventListener('change', () => { atualizarCampoPopup(); atualizarPrev(); });
@@ -1428,7 +1422,7 @@
     };
     atualizarPrev();
 
-    form.addEventListener('submit', e => {
+    form.addEventListener('submit', async e => {
       e.preventDefault();
       const v = {};
       ['nome', 'andar', 'direcao', 'popup'].forEach(k => { const c = campo(k); if (c) v[k] = c.value.trim(); });
@@ -1442,7 +1436,6 @@
         const ruim = form.querySelector('[aria-invalid=true]'); if (ruim) ruim.focus();
         return;
       }
-      if (v.popup) v.andar = 'terreo';   // pop-ups só existem no térreo
       if (v.andar === 'primeiro') v.popup = '';
       const todos = lerElementosSalvos();
       if (ehEdicao) {
@@ -1463,12 +1456,14 @@
       window.dispatchEvent(new Event('ifm-admin-elements-updated'));
       if (ehEdicao) elementoListar();
       else elementoFormulario({ nome: '', andar: v.andar, x: 10, y: 10, comprimento: 5, espessura: ESPESSURA_PADRAO, direcao: 'h' }, -1);   // formulário em branco, para criar o próximo
-      elementoAviso('Elemento salvo neste navegador.', 'ok', true);
+      elementoAviso('Elemento salvo neste navegador. Sincronizando com o Supabase…', 'ok', true);
+       try { if (typeof window.IFM_syncNow !== 'function') throw new Error('A sincronização não está disponível nesta página.'); await window.IFM_syncNow(); elementoAviso('Elemento salvo e sincronizado com os demais dispositivos.', 'ok', true); }
+       catch (erro) { elementoAviso('O elemento ficou apenas neste dispositivo. Não foi possível sincronizar: ' + erro.message, 'erro', true); }
     });
     form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); atualizarPrev(); });
 
     const del = form.querySelector('[data-acao=deletar]');
-    if (del) del.addEventListener('click', () => {
+    if (del) del.addEventListener('click', async () => {
       if (!window.confirm('Você tem certeza que quer deletar esse elemento?')) return;
       const alvo = elementoLista[indice];
       const todos = lerElementosSalvos();
@@ -1479,7 +1474,9 @@
       elementoLista = storageElementos()[tipo];
       window.dispatchEvent(new Event('ifm-admin-elements-updated'));
       elementoListar();
-      elementoAviso('Elemento deletado.', 'ok', true);
+       elementoAviso('Elemento deletado neste navegador. Sincronizando…', 'ok', true);
+       try { if (typeof window.IFM_syncNow !== 'function') throw new Error('A sincronização não está disponível nesta página.'); await window.IFM_syncNow(); elementoAviso('Elemento deletado e sincronizado com os demais dispositivos.', 'ok', true); }
+       catch (erro) { elementoAviso('A exclusão ficou apenas neste dispositivo. Não foi possível sincronizar: ' + erro.message, 'erro', true); }
     });
   }
 
@@ -1657,7 +1654,7 @@
       ctx.botoes = ((D.botoesDosPopups || {})[cfg.popup] || []).filter(o => o && !fora(o, cfg.excluirBotoes));
       // Também inclui elementos adicionados pelo painel (inclusive em pop-ups
       // recém-criados), para a miniatura refletir o conteúdo real da janela.
-      const categoriasPopup = ['popupSq','popupBtn','popupPrimeiroSq','popupPrimeiroBtn'];
+      const categoriasPopup = ['popupSq','popupBtn'];
       let overrides = {};
       try { overrides = JSON.parse(localStorage.getItem('ifm-admin-room-overrides') || '{}') || {}; } catch (_) {}
       Object.values(overrides).forEach(room => {
@@ -1894,7 +1891,7 @@
     r.posicoes = {}; ORDEM_CATS.forEach(c => { r.posicoes[c] = m.geo[c]; });
     return r;
   }
-  $('ifm-admin-form').addEventListener('submit', e => {
+  $('ifm-admin-form').addEventListener('submit', async e => {
     e.preventDefault();
     const erros = validar();
     if (erros.length) { mensagem('<b>Corrija antes de salvar:</b><ul>' + erros.map(x => '<li>' + x + '</li>').join('') + '</ul>', 'erro'); const bad = $('ifm-admin-form').querySelector('[aria-invalid=true]'); if (bad) bad.focus(); return; }
@@ -1930,10 +1927,12 @@
       $('ifm-admin-sub').textContent = 'As alterações só valem depois de salvar.';
       $('ifm-delete').classList.remove('ifm-oculto');
       configurarVoltar('Voltar para a lista de salas');
-      mensagem('<b>Alterações salvas.</b> O Supabase sincroniza os dados autorizados entre os dispositivos. Recarregue a página para atualizar os elementos desenhados no mapa.<details><summary>Ver dados salvos</summary><pre>' + esc(JSON.stringify(value, null, 2)) + '</pre></details>', 'ok');
+      mensagem('<b>Alterações salvas neste dispositivo. Sincronizando com o Supabase…</b>', 'ok');
+       try { if (typeof window.IFM_syncNow !== 'function') throw new Error('A sincronização não está disponível nesta página.'); await window.IFM_syncNow(); mensagem('<b>Alterações salvas e sincronizadas com os demais dispositivos.</b> Recarregue a página para atualizar o mapa.<details><summary>Ver dados salvos</summary><pre>' + esc(JSON.stringify(value, null, 2)) + '</pre></details>', 'ok'); }
+       catch (syncError) { mensagem('<b>A sala foi salva apenas neste dispositivo.</b> O Supabase recusou a sincronização: ' + esc(syncError.message) + '<details><summary>Ver dados salvos</summary><pre>' + esc(JSON.stringify(value, null, 2)) + '</pre></details>', 'erro'); }
     } catch (err) { mensagem('Não foi possível salvar neste dispositivo. Verifique o armazenamento do navegador.', 'erro'); }
   });
-  $('ifm-delete').addEventListener('click', () => {
-    if (window.confirm('Tem certeza de que deseja deletar esta sala? Ela não poderá ser recuperada, a menos que seja recriada manualmente ou que o sistema seja restaurado às configurações de fábrica.')) { try { const k='ifm-admin-room-overrides'; const saved=JSON.parse(localStorage.getItem(k)||'{}'); if (sala) delete saved[sala.nome]; localStorage.setItem(k,JSON.stringify(saved)); mensagem('Registro local removido. Para remover a sala dos arquivos do mapa, a edição dos arquivos-fonte ainda será necessária.', 'ok'); } catch (_) { mensagem('Não foi possível excluir neste dispositivo.', 'erro'); } }
+  $('ifm-delete').addEventListener('click', async () => {
+    if (window.confirm('Tem certeza de que deseja deletar esta sala? Ela não poderá ser recuperada, a menos que seja recriada manualmente ou que o sistema seja restaurado às configurações de fábrica.')) { try { const k='ifm-admin-room-overrides'; const saved=JSON.parse(localStorage.getItem(k)||'{}'); if (sala) delete saved[sala.nome]; localStorage.setItem(k,JSON.stringify(saved)); mensagem('Sala removida neste dispositivo. Sincronizando…', 'ok'); await window.IFM_syncNow(); mensagem('Registro da sala removido e sincronizado. Para remover a sala dos arquivos do mapa, a edição dos arquivos-fonte ainda será necessária.', 'ok'); } catch (_) { mensagem('Não foi possível excluir neste dispositivo.', 'erro'); } }
   });
 })();

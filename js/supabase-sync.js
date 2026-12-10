@@ -11,7 +11,8 @@
   window.IFM_AUTH_USER = null;
   window.IFM_AUTH_ROLE = null;
   window.IFM_SYNC_STATUS = pronto ? 'connecting' : 'not-configured';
-  const KEYS = ['ifm-admin-room-overrides', 'ifm-admin-map-elements', 'ifm-admin-popup-scales'];
+  // A RPC do banco exige as cinco chaves administrativas; omitir duas fazia toda gravação falhar.
+  const KEYS = ['ifm-admin-room-overrides', 'ifm-admin-map-elements', 'ifm-admin-popup-scales', 'ifm-admin-popup-triggers', 'ifm-admin-popup-deleted'];
 
   function aviso(msg) { window.dispatchEvent(new CustomEvent('ifm:notice', { detail: msg })); }
   let carregandoEstado = false;
@@ -102,8 +103,11 @@
     clearTimeout(gravacaoPendente);
     const state = {};
     KEYS.forEach(k => {
-      try { state[k] = JSON.parse(localStorage.getItem(k) || (k.includes('map-elements') ? '{"corredor":[],"parede":[]}' : '{}')); }
-      catch (_) { state[k] = {}; }
+      try {
+        const padrao = k.includes('map-elements') ? '{"corredor":[],"parede":[],"popup":[]}' : '{}';
+        state[k] = JSON.parse(localStorage.getItem(k) || padrao);
+        if (!state[k] || typeof state[k] !== 'object' || Array.isArray(state[k])) state[k] = {};
+      } catch (_) { state[k] = k.includes('map-elements') ? { corredor: [], parede: [], popup: [] } : {}; }
     });
     const { error } = await window.IFM_SUPABASE_CLIENT.rpc('ifm_save_site_state', { p_state: state });
     if (error) { window.IFM_SYNC_STATUS = 'error'; throw error; }
