@@ -8,13 +8,13 @@
     .ifm-dynamic-popup-trigger{position:absolute;z-index:30;transform:translate(-50%,-50%);min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;color:transparent;box-shadow:none;opacity:0;cursor:pointer;overflow:hidden} .ifm-dynamic-popup-trigger:focus-visible{opacity:1;outline:3px solid #247a3c;outline-offset:1px}
     .ifm-dynamic-popup-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;box-sizing:border-box;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease}
     .ifm-dynamic-popup-overlay.aberto{opacity:1;visibility:visible}
-    .ifm-dynamic-popup-window{position:relative;display:flex;flex-direction:column;box-sizing:border-box;max-width:95vw;max-height:95vh;padding:14px;border-radius:24px;background:rgba(255,255,255,.103);box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden;transform:scale(.85);opacity:0;transition:transform .35s ease,opacity .35s ease}
+    .ifm-dynamic-popup-window{position:relative;display:flex;flex-direction:column;box-sizing:border-box;max-width:95vw;max-height:95vh;padding:14px;border-radius:24px;background:transparent;box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden;transform:scale(.85);opacity:0;transition:transform .35s ease,opacity .35s ease}
     .ifm-dynamic-popup-overlay.aberto .ifm-dynamic-popup-window{transform:scale(1);opacity:1}
     .ifm-dynamic-popup-head{position:absolute;inset:14px 14px auto;z-index:2;display:flex;justify-content:flex-end;pointer-events:none}
     .ifm-dynamic-popup-head span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
     .ifm-dynamic-popup-close{pointer-events:auto;width:38px;height:38px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(20,20,20,.35);color:#fff;font-size:18px;font-weight:300;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:.85}
     .ifm-dynamic-popup-body{min-width:0;min-height:0;flex:1;overflow:auto;padding:0;line-height:0}
-    .ifm-dynamic-popup-canvas{position:relative;width:100%;height:100%;min-height:120px;background:#fff;overflow:hidden;line-height:normal}
+    .ifm-dynamic-popup-canvas{position:relative;width:100%;height:100%;min-height:120px;background:transparent;overflow:hidden;line-height:normal}
     .ifm-dynamic-room{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2px;border:1px solid #333;background:#faf8c0;color:#111;font:600 11px/1.1 Arial;text-align:center;white-space:pre-line;box-sizing:border-box}
     .ifm-dynamic-room.button{background:#cdeccd;border-color:#5aa874;border-radius:4px}
     .ifm-dynamic-corridor{position:absolute;background:#e7e693;pointer-events:none}
