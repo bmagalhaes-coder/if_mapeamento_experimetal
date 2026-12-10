@@ -49,8 +49,11 @@
     const maxHeight = Math.max(140, window.innerHeight - 32);
     const width = Math.min(900, Math.max(160, +p.largura || 320), maxWidth);
     const height = Math.min(900, Math.max(140, +p.altura || 320), maxHeight);
-    const finalX = Math.min(sx, maxWidth / width);
-    const finalY = Math.min(sy, maxHeight / height);
+    // A escala afeta apenas o conteúdo interno, não a janela. Não limitar
+    // o percentual pela viewport: o conteúdo pode ultrapassar a área visível
+    // e ser recortado pelo canvas, exatamente como na prévia do editor.
+    const finalX = sx;
+    const finalY = sy;
     win.style.width = width + 'px';
     win.style.height = height + 'px';
     win.style.transform = 'none';
