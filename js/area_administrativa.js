@@ -1038,10 +1038,13 @@
     if (!popupEmEdicao) return;
     const alvo = popupEmEdicao.id;
     const caixa = $('ifm-popup-content-map-preview');
-    // A janela real usa padding interno de 14 px em cada lado. A prévia
-    // representa a área útil interna, mantendo exatamente a proporção do canvas.
-    const largura = Math.max(1, (Number($('ifm-edit-popup-width').value) || popupEmEdicao.largura || 320) - 28);
-    const altura = Math.max(1, (Number($('ifm-edit-popup-height').value) || popupEmEdicao.altura || 320) - 28);
+    // Nos pop-ups personalizados, largura/altura representam a caixa externa,
+    // então descontamos os 14 px de padding de cada lado para pré-visualizar o canvas.
+    // Nos pop-ups originais, esses valores representam diretamente a imagem interna
+    // (.popup-imagem-wrapper), que recebe a escala real; não descontar o padding.
+    const margemInterna = popupEmEdicao.original ? 0 : 28;
+    const largura = Math.max(1, (Number($('ifm-edit-popup-width').value) || popupEmEdicao.largura || 320) - margemInterna);
+    const altura = Math.max(1, (Number($('ifm-edit-popup-height').value) || popupEmEdicao.altura || 320) - margemInterna);
     const fator = Math.min(280 / largura, 300 / altura);
     const larguraPreview = Math.max(1, Math.round(largura * fator));
     const alturaPreview = Math.max(1, Math.round(altura * fator));
