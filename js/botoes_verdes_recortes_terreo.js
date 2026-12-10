@@ -551,7 +551,9 @@ function inicializarBotoesRecortesTerreo() {
 
     let gatilhosEditados = {};
     try { gatilhosEditados = JSON.parse(localStorage.getItem('ifm-admin-popup-triggers') || '{}') || {}; } catch (_) {}
-    botoesparaverpopup.forEach(infoBase => {
+    let popupsExcluidos = {};
+    try { popupsExcluidos = JSON.parse(localStorage.getItem('ifm-admin-popup-deleted') || '{}') || {}; } catch (_) {}
+    botoesparaverpopup.filter(infoBase => !popupsExcluidos[infoBase.imagem]).forEach(infoBase => {
         const info = Object.assign({}, infoBase, gatilhosEditados[infoBase.imagem] || {});
         info.w = Number(info.botaoLargura) || infoBase.w;
         info.h = Number(info.botaoAltura) || infoBase.h;
