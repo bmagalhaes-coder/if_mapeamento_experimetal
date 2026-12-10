@@ -19,7 +19,7 @@
     .ifm-dynamic-popup-head span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
     .ifm-dynamic-popup-close{pointer-events:auto;width:38px;height:38px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(20,20,20,.35);color:#fff;font-size:18px;font-weight:300;line-height:1;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:.85}
     .ifm-dynamic-popup-body{position:relative;display:block;flex:1 1 auto;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;padding:0;line-height:normal}
-    .ifm-dynamic-popup-canvas{position:relative;display:block;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;background:#fff;container-type:inline-size}
+    .ifm-dynamic-popup-canvas{position:relative;display:block;width:100%;height:100%;min-width:0;min-height:0;overflow:hidden;background:transparent;container-type:inline-size}
     .ifm-dynamic-popup-content{position:absolute;inset:0;transform-origin:center center}
     .ifm-dynamic-popup-layer{position:absolute;inset:0}
     .ifm-dynamic-popup-corridors{z-index:1;pointer-events:none}
@@ -74,8 +74,8 @@
     popupAberto = p;
     title.textContent = p.nome || 'Pop-up';
 
-    const baseWidth = clamp(p.largura, 160, 900, 320);
-    const baseHeight = clamp(p.altura, 140, 900, 320);
+    const baseWidth = clamp(p.largura, 160, 1200, 320);
+    const baseHeight = clamp(p.altura, 140, 1200, 320);
     // Reduz a área branca interna com um único fator. O padding de 14px
     // continua fixo em cada lado, como nos pop-ups antigos, sem deformar
     // o conteúdo quando a viewport é estreita.
