@@ -292,5 +292,5 @@ begin
 end;
 $function$;
 
-revoke all on function public.ifm_restore_deleted_popup(bigint,text) from public;
+revoke all on function public.ifm_restore_deleted_popup(bigint,text) from public, anon;
 grant execute on function public.ifm_restore_deleted_popup(bigint,text) to authenticated;
