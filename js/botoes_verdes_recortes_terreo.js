@@ -341,7 +341,7 @@ const TAMANHO_FECHAR_MINIMO_PX = 23;
 // (em telas giradas/baixas a caixa do popup encolhe bem mais que nas
 // verticais, e sem isso o X ficava com o tamanho fixo de sempre — enorme
 // perto de um popup pequeno).
-function aplicarTamanhoPopup(elemento, wrapperElemento, proporcao, escalaX, escalaY, btnFechar, dimensoesBase) {
+function aplicarTamanhoPopup(elemento, wrapperElemento, proporcao, escalaX, escalaY, btnFechar) {
 
     const [razaoLargura, razaoAltura] = proporcao
         .split('/')
@@ -352,7 +352,7 @@ function aplicarTamanhoPopup(elemento, wrapperElemento, proporcao, escalaX, esca
     const folga = 2 * (20 + 14);
     const larguraDisponivel = (window.innerWidth - folga) / escalaX;
     const alturaDisponivel = (window.innerHeight - folga) / escalaY;
-    const larguraMaxima = Math.min(dimensoesBase && Number(dimensoesBase.width) > 0 ? 900 : 420, larguraDisponivel);
+    const larguraMaxima = Math.min(420, larguraDisponivel);
     const alturaMaxima = Math.min((window.innerHeight * 0.85) / escalaY, alturaDisponivel);
 
     let largura = larguraMaxima;
@@ -360,10 +360,6 @@ function aplicarTamanhoPopup(elemento, wrapperElemento, proporcao, escalaX, esca
     if (altura > alturaMaxima) {
         altura = alturaMaxima;
         largura = altura * (razaoLargura / razaoAltura);
-    }
-    if (dimensoesBase && Number(dimensoesBase.width) > 0 && Number(dimensoesBase.height) > 0) {
-        largura = Math.min(larguraMaxima, Number(dimensoesBase.width));
-        altura = Math.min(alturaMaxima, Number(dimensoesBase.height));
     }
 
     elemento.style.width = `${largura}px`;
@@ -467,31 +463,16 @@ function inicializarBotoesRecortesTerreo() {
             imagemPopup,
             popupImagemWrapper,
             proporcaoRecortes[popupAberto.imagem] || "1 / 1",
-            1, 1,
-            btnFechar,
-            popupAberto.dimensoes
+            popupAberto.escalaFinalX,
+            popupAberto.escalaFinalY,
+            btnFechar
         );
-        const camadaEscalada = popupImagemWrapper.querySelector('.ifm-popup-elements-transform');
-        if (camadaEscalada) {
-            camadaEscalada.style.transform = `scale(${popupAberto.escalaFinalX}, ${popupAberto.escalaFinalY})`;
-            camadaEscalada.style.transformOrigin = popupAberto.origemPopup || 'center center';
-        }
+        popupConteudo.style.transform = `scale(${popupAberto.escalaFinalX}, ${popupAberto.escalaFinalY})`;
+        popupConteudo.style.transformOrigin = popupAberto.origemPopup || 'center center';
 
     };
 
     window.addEventListener('resize', window.__resizeListenerPopupTerreo);
-
-    if (window.__ifmPopupTriggerUpdateListener) {
-        window.removeEventListener('ifm:popup-triggers-updated', window.__ifmPopupTriggerUpdateListener);
-    }
-    window.__ifmPopupTriggerUpdateListener = () => {
-        // A mudança de andar exige remover o gatilho do mapa atual e
-        // recriá-lo no mapa de destino quando essa página estiver aberta.
-        inicializarBotoesRecortesTerreo();
-        if (typeof ligarQuadradinhosPopupsTerreo === 'function') ligarQuadradinhosPopupsTerreo();
-        if (typeof ligarParedesPopupsTerreo === 'function') ligarParedesPopupsTerreo();
-    };
-    window.addEventListener('ifm:popup-triggers-updated', window.__ifmPopupTriggerUpdateListener);
 
     // Fecha o pop-up do recorte também pela tecla Esc. O listener anterior
     // é removido antes de registrar outro, evitando duplicação caso o
@@ -544,60 +525,36 @@ function inicializarBotoesRecortesTerreo() {
         return btn;
     }
 
-    let gatilhosEditados = {};
-    try { gatilhosEditados = JSON.parse(localStorage.getItem('ifm-admin-popup-triggers') || '{}') || {}; } catch (_) {}
-    let popupsExcluidos = {};
-    try { popupsExcluidos = JSON.parse(localStorage.getItem('ifm-admin-popup-deleted') || '{}') || {}; } catch (_) {}
-    const andarAtual = location.pathname.includes('primeiro_andar') ? 'primeiro' : 'terreo';
-    botoesparaverpopup.filter(infoBase => !popupsExcluidos[infoBase.imagem] &&
-        ((gatilhosEditados[infoBase.imagem] || {}).andar || 'terreo') === andarAtual).forEach(infoBase => {
-        const info = Object.assign({}, infoBase, gatilhosEditados[infoBase.imagem] || {});
-        info.w = Number(info.botaoLargura) || infoBase.w;
-        info.h = Number(info.botaoAltura) || infoBase.h;
+    botoesparaverpopup.forEach(info => {
 
         const btn = criarBotao(
             info,
             'ponto-mapa ponto-mapa-terreo'
         );
-        btn.dataset.popupImage = info.imagem;
 
         btn.addEventListener('click', () => {
 
             // Escala desktop x celular (precisa vir antes do tamanho
             // da caixa, ver aplicarTamanhoPopup)
+            const escalaDesktop = info.scale || 1;
+            const escalaCelular = info.scalecelular || escalaDesktop;
+            const baseEscala = window.innerWidth <= 700 ? escalaCelular : escalaDesktop;
             let configuracoesEscala = {};
             try { configuracoesEscala = JSON.parse(localStorage.getItem('ifm-admin-popup-scales') || '{}') || {}; } catch (_) {}
             const ajustePopup = configuracoesEscala[info.imagem] || {};
             const legado = Math.min(3, Math.max(0.2, Number(ajustePopup.scale) || 1));
             const multiplicadorX = Math.min(3, Math.max(0.2, Number(ajustePopup.scaleX === undefined ? legado : ajustePopup.scaleX) || 1));
             const multiplicadorY = Math.min(3, Math.max(0.2, Number(ajustePopup.scaleY === undefined ? legado : ajustePopup.scaleY) || 1));
-            const escalaFinalX = multiplicadorX;
-            const escalaFinalY = multiplicadorY;
+            const escalaFinalX = baseEscala * multiplicadorX;
+            const escalaFinalY = baseEscala * multiplicadorY;
             const origensValidas = ['center center','left top','center top','right top','right center','right bottom','center bottom','left bottom','left center'];
             const origemPopup = origensValidas.includes(ajustePopup.anchor) ? ajustePopup.anchor : 'center center';
 
             // Tamanho (px) da caixa do pop-up, respeitando largura e altura.
-            const dimensoesBase = { width: Number(ajustePopup.widthPx) || 0, height: Number(ajustePopup.heightPx) || 0 };
-            aplicarTamanhoPopup(imagemPopup, popupImagemWrapper, proporcaoRecortes[info.imagem] || "1 / 1", 1, 1, btnFechar, dimensoesBase);
-            popupAberto = { imagem: info.imagem, escalaFinalX, escalaFinalY, origemPopup, dimensoes: dimensoesBase };
-            // A imagem de fundo permanece no lugar; somente as salas, botões,
-            // corredores e paredes internos recebem a transformação escolhida.
-            setTimeout(() => {
-                let camada = popupImagemWrapper.querySelector('.ifm-popup-elements-transform');
-                if (!camada) {
-                    camada = document.createElement('div');
-                    camada.className = 'ifm-popup-elements-transform';
-                    camada.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;transform-origin:center center;pointer-events:none;z-index:8';
-                    popupImagemWrapper.appendChild(camada);
-                }
-                const salasLayer = popupImagemWrapper.querySelector('.camada-salas-popup');
-                const paredesLayer = popupImagemWrapper.querySelector('.camada-paredes-popup');
-                if (salasLayer) camada.appendChild(salasLayer);
-                if (paredesLayer) camada.appendChild(paredesLayer);
-                popupImagemWrapper.querySelectorAll('.botao-popup').forEach(el => { el.style.pointerEvents = 'auto'; camada.appendChild(el); });
-                camada.style.transform = `scale(${escalaFinalX}, ${escalaFinalY})`;
-                camada.style.transformOrigin = origemPopup;
-            }, 0);
+            aplicarTamanhoPopup(imagemPopup, popupImagemWrapper, proporcaoRecortes[info.imagem] || "1 / 1", escalaFinalX, escalaFinalY, btnFechar);
+            popupAberto = { imagem: info.imagem, escalaFinalX, escalaFinalY, origemPopup };
+            popupConteudo.style.transform = `scale(${escalaFinalX}, ${escalaFinalY})`;
+            popupConteudo.style.transformOrigin = origemPopup;
 
             popup.querySelectorAll('.botao-popup')
                 .forEach(btn => btn.remove());
