@@ -15,7 +15,7 @@
     .ifm-dynamic-popup-close{pointer-events:auto;width:38px;height:38px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(20,20,20,.35);color:#fff;font-size:18px;font-weight:300;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:.85}
     .ifm-dynamic-popup-body{min-width:0;min-height:0;flex:1;overflow:auto;padding:0;line-height:0}
     .ifm-dynamic-popup-canvas{position:relative;width:100%;height:100%;min-height:120px;background:transparent;overflow:hidden;line-height:normal}
-    .ifm-dynamic-room{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2px;border:1px solid #333;background:#faf8c0;color:#111;font:600 11px/1.1 Arial;text-align:center;white-space:pre-line;box-sizing:border-box}
+    .ifm-dynamic-room{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2px;border:1px solid #333;background:#faf8c0;color:#111;font:600 11px/1.1 Arial;text-align:center;white-space:pre-line;box-sizing:border-box;cursor:pointer}.ifm-dynamic-room:focus-visible{outline:2px solid #247a3c;outline-offset:2px}
     .ifm-dynamic-room.button{background:rgb(61,221,21);color:#fff;border:0;border-radius:8px;cursor:pointer}
     .ifm-dynamic-corridor{position:absolute;background:#e7e693;pointer-events:none}
     .ifm-dynamic-wall{position:absolute;background:#171717;pointer-events:none}
@@ -29,12 +29,14 @@
   const title = overlay.querySelector('.ifm-dynamic-popup-head span');
   const body = overlay.querySelector('.ifm-dynamic-popup-body');
   const read = key => { try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (_) { return {}; } };
-  const close = () => overlay.classList.remove('aberto');
+  let popupAtivo = null;
+  const close = () => { overlay.classList.remove('aberto'); popupAtivo = null; };
   overlay.querySelector('button').addEventListener('click', close);
   overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 
   function drawPopup(p) {
+    popupAtivo = p;
     title.textContent = p.nome || 'Pop-up';
     const scales = read('ifm-admin-popup-scales');
     const scale = scales[p.id] || {};
@@ -79,13 +81,21 @@
     Object.values(rooms).forEach(room => {
       const positions = room && room.posicoes || {};
       categories.forEach(cat => (positions[cat] || []).filter(g => g && g.popup === p.id).forEach(g => {
-        const d = document.createElement('div');
         const isButton = cat.toLowerCase().includes('btn');
+        // As áreas e os botões de salas em pop-ups personalizados abrem os dados
+        // da sala; usar button também nos quadradinhos garante clique e acessibilidade.
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.setAttribute('aria-label', 'Abrir informações de ' + (room.nome || 'sala'));
         d.className = 'ifm-dynamic-room' + (isButton ? ' button' : '');
         d.style.left = Number(g.x || 0) + '%'; d.style.top = Number(g.y || 0) + '%';
         d.style.width = Number(g.w || 0) + '%'; d.style.height = Number(g.h || 0) + '%';
         d.textContent = (isButton ? (room.nomeBotao || room.nome || '') : '');
         d.title = room.nome || '';
+        d.addEventListener('click', event => {
+          event.stopPropagation();
+          if (typeof window.mostrarInfoSala === 'function') window.mostrarInfoSala(room.nome || room.nomeBotao || '');
+        });
         canvas.appendChild(d);
       }));
     });
@@ -116,6 +126,9 @@
     });
   }
   window.addEventListener('ifm:dynamic-popups-updated', render);
+  // O editor administrativo salva corredores e paredes no mesmo documento local.
+  // O evento é necessário porque o evento nativo 'storage' não dispara na própria aba.
+  window.addEventListener('ifm-admin-elements-updated', () => { if (popupAtivo) drawPopup(popupAtivo); });
   window.addEventListener('storage', e => { if (!e.key || e.key === KEY || e.key === ROOM_KEY || e.key === 'ifm-admin-popup-scales') render(); });
   window.addEventListener('ifm:remote-update', render);
   window.addEventListener('pageshow', render);
