@@ -13,8 +13,9 @@
     .ifm-dynamic-popup-head{position:absolute;inset:14px 14px auto;z-index:2;display:flex;justify-content:flex-end;pointer-events:none}
     .ifm-dynamic-popup-head span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
     .ifm-dynamic-popup-close{pointer-events:auto;width:38px;height:38px;border:1px solid rgba(255,255,255,.2);border-radius:50%;background:rgba(20,20,20,.35);color:#fff;font-size:18px;font-weight:300;cursor:pointer;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 20px rgba(0,0,0,.25);opacity:.85}
-    .ifm-dynamic-popup-body{min-width:0;min-height:0;flex:1;overflow:auto;padding:0;line-height:0}
+    .ifm-dynamic-popup-body{min-width:0;min-height:0;flex:1;overflow:hidden;padding:0;line-height:0}
     .ifm-dynamic-popup-canvas{position:relative;width:100%;height:100%;min-height:120px;background:#fff;overflow:hidden;line-height:normal}
+    .ifm-dynamic-popup-content{position:absolute;inset:0;transform-origin:center center}
     .ifm-dynamic-room{position:absolute;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:2px;border:1px solid #333;background:#faf8c0;color:#111;font:600 11px/1.1 Arial;text-align:center;white-space:pre-line;box-sizing:border-box}
     .ifm-dynamic-room.button{background:#cdeccd;border-color:#5aa874;border-radius:4px}
     .ifm-dynamic-corridor{position:absolute;background:#e7e693;pointer-events:none}
@@ -56,23 +57,28 @@
     body.replaceChildren();
     const canvas = document.createElement('div');
     canvas.className = 'ifm-dynamic-popup-canvas';
-    canvas.style.transform = 'scale(' + finalX + ',' + finalY + ')';
-    canvas.style.transformOrigin = anchor;
     body.appendChild(canvas);
+    // A janela e o canvas mantêm as dimensões originais. Somente esta camada,
+    // que contém os elementos do mapa, recebe a escala independente X/Y.
+    const content = document.createElement('div');
+    content.className = 'ifm-dynamic-popup-content';
+    content.style.transform = 'scale(' + finalX + ',' + finalY + ')';
+    content.style.transformOrigin = anchor;
+    canvas.appendChild(content);
     const state = read(KEY);
     (state.corredor || []).filter(e => e && e.popup === p.id && !e._deleted).forEach(e => {
       const d = document.createElement('i'); d.className = 'ifm-dynamic-corridor';
       d.style.left = Number(e.x || 0) + '%'; d.style.top = Number(e.y || 0) + '%';
       if (e.direcao === 'h') { d.style.width = Number(e.comprimento || 0) + '%'; d.style.height = Number(e.espessura || 1.2) + '%'; }
       else { d.style.width = Number(e.espessura || 1.2) + '%'; d.style.height = Number(e.comprimento || 0) + '%'; }
-      canvas.appendChild(d);
+      content.appendChild(d);
     });
     (state.parede || []).filter(e => e && e.popup === p.id && !e._deleted).forEach(e => {
       const d = document.createElement('i'); d.className = 'ifm-dynamic-wall';
       d.style.left = Number(e.x || 0) + '%'; d.style.top = Number(e.y || 0) + '%';
       if (e.direcao === 'h') d.style.cssText += ';width:' + Number(e.comprimento || 0) + '%;height:1px';
       else d.style.cssText += ';width:1px;height:' + Number(e.comprimento || 0) + '%';
-      canvas.appendChild(d);
+      content.appendChild(d);
     });
     const rooms = read(ROOM_KEY);
     const categories = ['popupSq','popupBtn','popupPrimeiroSq','popupPrimeiroBtn'];
@@ -86,7 +92,7 @@
         d.style.width = Number(g.w || 0) + '%'; d.style.height = Number(g.h || 0) + '%';
         d.textContent = (isButton ? (room.nomeBotao || room.nome || '') : '');
         d.title = room.nome || '';
-        canvas.appendChild(d);
+        content.appendChild(d);
       }));
     });
     overlay.classList.add('aberto');
