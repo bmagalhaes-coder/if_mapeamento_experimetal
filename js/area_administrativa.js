@@ -662,8 +662,8 @@
 
   const popupsDisponiveis = () => {
     const ks = new Set([...Object.keys(D.quadradinhosDosPopups || {}), ...Object.keys(D.botoesDosPopups || {}), ...Object.keys(D.proporcaoRecortes || {})]);
-    try { (JSON.parse(localStorage.getItem('ifm-admin-map-elements') || '{}').popup || []).forEach(p => { if (p && p.id && !p._deleted) ks.add(p.id); }); } catch (_) {}
-    return [...ks];
+    try { (JSON.parse(localStorage.getItem('ifm-admin-map-elements') || '{}').popup || []).forEach(p => { if (p && p.id && !p._deleted && p.andar === 'terreo') ks.add(p.id); }); } catch (_) {}
+    return [...ks].sort((a, b) => popupRotulo(a).localeCompare(popupRotulo(b), 'pt-BR'));
   };
   function razaoDe(cat, popup) {
     if (CATS[cat].ratio) return CATS[cat].ratio;
@@ -1050,11 +1050,18 @@
   }
   function atualizarOpcoesPopups() {
     const sel = $('ifm-popup-scale-target');
+    const selecionado = sel.value;
     [...sel.querySelectorAll('option[data-dynamic="1"]')].forEach(o => o.remove());
-    const popups = lerElementosSalvos().popup || [];
-    popups.filter(p => p && p.id && !p._deleted).forEach(p => {
-      const op = document.createElement('option'); op.value = p.id; op.textContent = p.nome + ' (' + (p.andar === 'primeiro' ? '1º andar' : 'Térreo') + ')'; op.dataset.dynamic = '1'; sel.appendChild(op);
+    const popups = (lerElementosSalvos().popup || []).filter(p => p && p.id && !p._deleted && p.andar === 'terreo');
+    popups.sort((a, b) => String(a.nome || a.id).localeCompare(String(b.nome || b.id), 'pt-BR'));
+    popups.forEach(p => {
+      const op = document.createElement('option');
+      op.value = p.id;
+      op.textContent = (p.nome || p.id) + ' (Térreo)';
+      op.dataset.dynamic = '1';
+      sel.appendChild(op);
     });
+    if ([...sel.options].some(op => op.value === selecionado)) sel.value = selecionado;
   }
   function carregarControlesPopup() {
     const c = configPopupAtual();
@@ -1793,8 +1800,8 @@
       const l = document.createElement('label'); l.className = 'ifm-campo'; l.style.gridColumn = '1/-1';
       const s = document.createElement('span'); s.textContent = 'Pop-up';
       const sel = document.createElement('select');
-      const andarPopup = (cat === 'popupPrimeiroSq' || cat === 'popupPrimeiroBtn') ? 'primeiro' : 'terreo';
-      const ks = popupsDisponiveis().filter(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); return p ? p.andar === andarPopup : andarPopup === 'terreo'; }); if (it.popup && !ks.includes(it.popup)) ks.push(it.popup);
+      const ks = popupsDisponiveis();
+      if (it.popup && !ks.includes(it.popup)) it.popup = '';
       ks.forEach(k => { const op = document.createElement('option'); op.value = k; op.textContent = popupRotulo(k); sel.appendChild(op); });
       sel.value = it.popup;
       sel.addEventListener('change', () => { it.popup = sel.value; redesenhar(); });
@@ -1917,6 +1924,7 @@
       }
       saved[value.nome] = value;
       localStorage.setItem(key, JSON.stringify(saved));
+      window.dispatchEvent(new CustomEvent('ifm-admin-room-updated'));
       D.dadosSalas = D.dadosSalas || {}; D.dadosSalas[value.nome] = value; montarIndice();
       // montarIndice() recria todos os objetos de `salas`; sem apontar `sala` para o novo,
       // o 2º clique em Salvar acusava "Já existe outra sala com o nome ..." para a própria sala.
