@@ -108,9 +108,11 @@
   #ifm-admin-panel .ifm-chip-terreo[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}
   #ifm-admin-panel .ifm-chip-primeiro[aria-pressed=true]{background:#0b6bcb;border-color:#0b6bcb;color:#fff}
   #ifm-admin-panel .ifm-popup-content-preview{width:100%;min-height:180px;max-height:330px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px dashed var(--linha);border-radius:10px;background:var(--superficie);padding:10px}
-  #ifm-admin-panel #ifm-popup-content-map-preview{display:flex;align-items:center;justify-content:center;max-width:100%;max-height:300px;overflow:visible}
-  #ifm-admin-panel #ifm-popup-content-map-preview .ifm-mm{flex:none}
-  #ifm-admin-panel #ifm-new-popup-map-preview,#ifm-admin-panel #ifm-edit-popup-map-preview{width:100%;max-height:420px;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:10px;background:var(--superficie);border:1px solid var(--linha);border-radius:10px}
+  #ifm-admin-panel #ifm-popup-content-map-preview{display:flex;align-items:center;justify-content:center;flex:none;max-width:100%;max-height:300px;overflow:hidden;border:1px solid var(--linha);border-radius:4px;background:#fff}
+  #ifm-admin-panel #ifm-popup-content-map-preview .ifm-mm{flex:none;border:0;border-radius:0}
+  #ifm-admin-panel .ifm-mm-conteudo{position:absolute;inset:0;transform-origin:center center}
+  #ifm-admin-panel #ifm-new-popup-map-preview,#ifm-admin-panel #ifm-edit-popup-map-preview{width:100%;max-height:420px;overflow:auto;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:10px;background:var(--superficie);border:1px solid var(--linha);border-radius:10px}
+  #ifm-admin-panel #ifm-new-popup-map-preview .ifm-mm-legenda,#ifm-admin-panel #ifm-edit-popup-map-preview .ifm-mm-legenda{display:block;width:100%;max-width:100%;margin-top:6px;text-align:center}
   #ifm-admin-panel .ifm-popup-anchor-grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,42px);max-width:250px}
   #ifm-admin-panel .ifm-popup-anchor-grid button{min-height:42px}
   #ifm-admin-panel .ifm-popup-anchor-grid button:nth-child(1){grid-column:1;grid-row:1}
@@ -1019,12 +1021,24 @@
     if (!popupEmEdicao) return;
     const alvo = popupEmEdicao.id;
     const caixa = $('ifm-popup-content-map-preview');
-    montarMiniatura(caixa, { andar: popupEmEdicao.andar, popup: alvo, alvos: [], descricao: 'elementos internos do pop-up' });
-    const mm = caixa.querySelector('.ifm-mm');
-    if (mm) {
-      mm.style.transform = 'scale(' + limitarEscalaPopup($('ifm-edit-popup-scale-x').value) + ',' + limitarEscalaPopup($('ifm-edit-popup-scale-y').value) + ')';
-      mm.style.transformOrigin = ancoraPopupEdicao();
-    }
+    const largura = Math.max(1, Number($('ifm-edit-popup-width').value) || popupEmEdicao.largura || 320);
+    const altura = Math.max(1, Number($('ifm-edit-popup-height').value) || popupEmEdicao.altura || 320);
+    const fator = Math.min(280 / largura, 300 / altura);
+    const larguraPreview = Math.max(1, Math.round(largura * fator));
+    const alturaPreview = Math.max(1, Math.round(altura * fator));
+    caixa.style.width = larguraPreview + 'px';
+    caixa.style.height = alturaPreview + 'px';
+    caixa.style.maxWidth = '100%';
+    montarMiniatura(caixa, {
+      andar: popupEmEdicao.andar, popup: alvo, alvos: [],
+      descricao: 'conteúdo interno — escala aplicada em conjunto',
+      proporcao: [largura, altura], maxLargura: larguraPreview, maxAltura: alturaPreview,
+      escalaConteudo: [
+        limitarEscalaPopup($('ifm-edit-popup-scale-x').value),
+        limitarEscalaPopup($('ifm-edit-popup-scale-y').value)
+      ],
+      origemConteudo: ancoraPopupEdicao(), semLegenda: true
+    });
     $('ifm-edit-popup-scale-x-value').textContent = Math.round(limitarEscalaPopup($('ifm-edit-popup-scale-x').value) * 100) + '%';
     $('ifm-edit-popup-scale-y-value').textContent = Math.round(limitarEscalaPopup($('ifm-edit-popup-scale-y').value) * 100) + '%';
   }
@@ -1211,7 +1225,7 @@
   });
   ['ifm-edit-popup-x','ifm-edit-popup-y','ifm-edit-popup-trigger-width','ifm-edit-popup-trigger-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaEdicaoPopup));
   $('ifm-edit-popup-floor').addEventListener('change', atualizarPreviaEdicaoPopup);
-  ['ifm-edit-popup-scale-x','ifm-edit-popup-scale-y'].forEach(id => $(id).addEventListener('input', atualizarPreviaConteudoPopup));
+  ['ifm-edit-popup-scale-x','ifm-edit-popup-scale-y','ifm-edit-popup-width','ifm-edit-popup-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaConteudoPopup));
   $('ifm-edit-popup-anchor-grid').addEventListener('click', e => {
     const b = e.target.closest('button[data-anchor]'); if (!b) return;
     selecionarAncoraPopupEdicao(b.dataset.anchor); atualizarPreviaConteudoPopup();
@@ -1833,9 +1847,14 @@
 
   // cfg: contexto (acima) + { alvos: [{x, y, w, h, centro, principal, dir?}], descricao }
   function montarMiniatura(caixa, cfg) {
-    const [rw, rh] = razaoMapa(cfg.andar, cfg.popup);
-    // Em telas estreitas a miniatura encolhe para caber ao lado/acima dos campos.
-    const fator = Math.min(Math.min(MM_MAX_LARGURA, Math.max(160, window.innerWidth - 80)) / rw, MM_MAX_ALTURA / rh);
+    const proporcao = Array.isArray(cfg.proporcao) && cfg.proporcao.length === 2 &&
+      Number(cfg.proporcao[0]) > 0 && Number(cfg.proporcao[1]) > 0
+      ? cfg.proporcao.map(Number) : razaoMapa(cfg.andar, cfg.popup);
+    const [rw, rh] = proporcao;
+    // Limites próprios permitem representar a janela real sem distorcer sua proporção.
+    const maxLargura = Number(cfg.maxLargura) || Math.min(MM_MAX_LARGURA, Math.max(160, window.innerWidth - 80));
+    const maxAltura = Number(cfg.maxAltura) || MM_MAX_ALTURA;
+    const fator = Math.min(maxLargura / rw, maxAltura / rh);
     const titulo = cfg.popup ? 'Pop-up: ' + popupRotulo(cfg.popup) : MM_NOME_ANDAR[cfg.andar === 'primeiro' ? 'primeiro' : 'terreo'];
 
     const mm = document.createElement('div');
@@ -1843,7 +1862,7 @@
     mm.style.width = Math.round(rw * fator) + 'px';
     mm.style.height = Math.round(rh * fator) + 'px';
     mm.setAttribute('role', 'img');
-    mm.setAttribute('aria-label', 'Miniatura — ' + titulo + '. Em verde, o que está sendo editado' + (cfg.descricao ? ': ' + cfg.descricao : '') + '.');
+    mm.setAttribute('aria-label', 'Miniatura — ' + titulo + (cfg.semLegenda ? '' : '. Em verde, o que está sendo editado') + (cfg.descricao ? ': ' + cfg.descricao : '') + '.');
 
     const desenhar = (classe, o, centro) => {
       const i = document.createElement('i');
@@ -1864,12 +1883,23 @@
     cfg.alvos.filter(o => !o.principal).forEach(o => desenhar('ifm-mm-alvo2', o, o.centro));
     // Sempre por cima e translúcido: um corredor que fica sob uma sala (ex.: sob o cine teatro) continua visível em verde.
     cfg.alvos.filter(o => o.principal).forEach(o => desenhar('ifm-mm-alvo', o, o.centro));
-    const legenda = document.createElement('span');
-    legenda.className = 'ifm-mm-legenda';
-    legenda.setAttribute('aria-hidden', 'true');   // o rótulo da miniatura já diz isso
-    legenda.textContent = titulo + ' — em verde, o que você está editando.';
+    if (cfg.escalaConteudo) {
+      const camada = document.createElement('div');
+      camada.className = 'ifm-mm-conteudo';
+      camada.style.transform = 'scale(' + limitarEscalaPopup(cfg.escalaConteudo[0]) + ',' + limitarEscalaPopup(cfg.escalaConteudo[1]) + ')';
+      camada.style.transformOrigin = cfg.origemConteudo || 'center center';
+      while (mm.firstChild) camada.appendChild(mm.firstChild);
+      mm.appendChild(camada);
+    }
     caixa.innerHTML = '';
-    caixa.append(mm, legenda);
+    caixa.appendChild(mm);
+    if (!cfg.semLegenda) {
+      const legenda = document.createElement('span');
+      legenda.className = 'ifm-mm-legenda';
+      legenda.setAttribute('aria-hidden', 'true');   // o rótulo da miniatura já diz isso
+      legenda.textContent = titulo + ' — em verde, o que você está editando.';
+      caixa.appendChild(legenda);
+    }
   }
 
   // Prévia para o formulário de sala (quadradinho ou botão verde, no térreo, no 1º andar ou num recorte).
