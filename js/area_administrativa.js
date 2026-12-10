@@ -1077,14 +1077,12 @@
   popupShape.addEventListener('change', () => {
     const presets = { quadrado:[320,320], horizontal:[440,250], vertical:[250,420] };
     if (presets[popupShape.value]) { $('ifm-new-popup-width').value = presets[popupShape.value][0]; $('ifm-new-popup-height').value = presets[popupShape.value][1]; }
-    $('ifm-new-popup-width').disabled = popupShape.value !== 'personalizado';
-    $('ifm-new-popup-height').disabled = popupShape.value !== 'personalizado';
   });
   $('ifm-create-popup').addEventListener('click', async () => {
     $('ifm-popup-create-form').reset();
     $('ifm-new-popup-width').value = 320; $('ifm-new-popup-height').value = 320;
     $('ifm-new-popup-trigger-width').value = 8; $('ifm-new-popup-trigger-height').value = 6;
-    popupShape.value = 'quadrado'; $('ifm-new-popup-width').disabled = true; $('ifm-new-popup-height').disabled = true;
+    popupShape.value = 'quadrado';
     $('ifm-new-popup-floor').value = location.pathname.includes('primeiro_andar') ? 'primeiro' : 'terreo';
     mensagemPopupNova('');
     try { await prepararDadosMiniMapa(); atualizarPreviaNovoPopup(); }
