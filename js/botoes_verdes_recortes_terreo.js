@@ -481,7 +481,10 @@ function inicializarBotoesRecortesTerreo() {
 
     window.addEventListener('resize', window.__resizeListenerPopupTerreo);
 
-    window.addEventListener('ifm:popup-triggers-updated', () => {
+    if (window.__ifmPopupTriggerUpdateListener) {
+        window.removeEventListener('ifm:popup-triggers-updated', window.__ifmPopupTriggerUpdateListener);
+    }
+    window.__ifmPopupTriggerUpdateListener = () => {
         let overrides = {};
         try { overrides = JSON.parse(localStorage.getItem('ifm-admin-popup-triggers') || '{}') || {}; } catch (_) {}
         document.querySelectorAll('.ponto-mapa-terreo[data-popup-image]').forEach(el => {
@@ -492,7 +495,8 @@ function inicializarBotoesRecortesTerreo() {
             el.style.width = Number(cfg.botaoLargura) + '%';
             el.style.height = Number(cfg.botaoAltura) + '%';
         });
-    });
+    };
+    window.addEventListener('ifm:popup-triggers-updated', window.__ifmPopupTriggerUpdateListener);
 
     // Fecha o pop-up do recorte também pela tecla Esc. O listener anterior
     // é removido antes de registrar outro, evitando duplicação caso o
