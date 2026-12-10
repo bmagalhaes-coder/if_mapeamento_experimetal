@@ -349,7 +349,7 @@
             </fieldset>
             <fieldset class="ifm-bloco">
               <legend>Elementos que estão dentro do pop-up</legend>
-              <p class="ifm-dica">Ajuste a escala para reduzir ou ampliar conjuntamente salas, botões, corredores e paredes. A prévia mostra o mapa interno real. A ancoragem define o ponto que permanece fixo durante a transformação.</p>
+              <p class="ifm-dica">A prévia mostra o formato real da janela e os elementos que estão dentro dela. Use a única linha de ajuste abaixo para diminuir ou ampliar todos os elementos internos juntos, sem alterar o tamanho da janela.</p>
               <div id="ifm-popup-content-preview" class="ifm-popup-content-preview"><div id="ifm-popup-content-map-preview"></div></div>
               <label class="ifm-campo" style="display:block;margin-top:14px">
                 <span>Tamanho dos elementos internos: <strong id="ifm-edit-popup-scale-value">100%</strong></span>
