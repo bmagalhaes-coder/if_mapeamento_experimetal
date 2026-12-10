@@ -29,12 +29,14 @@
   const title = overlay.querySelector('.ifm-dynamic-popup-head span');
   const body = overlay.querySelector('.ifm-dynamic-popup-body');
   const read = key => { try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (_) { return {}; } };
-  const close = () => overlay.classList.remove('aberto');
+  let popupAtivo = null;
+  const close = () => { overlay.classList.remove('aberto'); popupAtivo = null; };
   overlay.querySelector('button').addEventListener('click', close);
   overlay.addEventListener('click', e => { if (e.target === overlay) close(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 
   function drawPopup(p) {
+    popupAtivo = p;
     title.textContent = p.nome || 'Pop-up';
     const scales = read('ifm-admin-popup-scales');
     const scale = scales[p.id] || {};
@@ -79,13 +81,21 @@
     Object.values(rooms).forEach(room => {
       const positions = room && room.posicoes || {};
       categories.forEach(cat => (positions[cat] || []).filter(g => g && g.popup === p.id).forEach(g => {
-        const d = document.createElement('div');
         const isButton = cat.toLowerCase().includes('btn');
+        const d = document.createElement(isButton ? 'button' : 'div');
+        if (isButton) {
+          d.type = 'button';
+          d.setAttribute('aria-label', 'Abrir informações de ' + (room.nome || 'sala'));
+        }
         d.className = 'ifm-dynamic-room' + (isButton ? ' button' : '');
         d.style.left = Number(g.x || 0) + '%'; d.style.top = Number(g.y || 0) + '%';
         d.style.width = Number(g.w || 0) + '%'; d.style.height = Number(g.h || 0) + '%';
         d.textContent = (isButton ? (room.nomeBotao || room.nome || '') : '');
         d.title = room.nome || '';
+        if (isButton) d.addEventListener('click', event => {
+          event.stopPropagation();
+          if (typeof window.mostrarInfoSala === 'function') window.mostrarInfoSala(room.nome || room.nomeBotao || '');
+        });
         canvas.appendChild(d);
       }));
     });
@@ -116,6 +126,9 @@
     });
   }
   window.addEventListener('ifm:dynamic-popups-updated', render);
+  // O editor administrativo salva corredores e paredes no mesmo documento local.
+  // O evento é necessário porque o evento nativo 'storage' não dispara na própria aba.
+  window.addEventListener('ifm-admin-elements-updated', () => { if (popupAtivo) drawPopup(popupAtivo); });
   window.addEventListener('storage', e => { if (!e.key || e.key === KEY || e.key === ROOM_KEY || e.key === 'ifm-admin-popup-scales') render(); });
   window.addEventListener('ifm:remote-update', render);
   window.addEventListener('pageshow', render);
