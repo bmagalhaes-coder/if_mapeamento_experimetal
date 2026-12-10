@@ -323,7 +323,10 @@
             <fieldset class="ifm-bloco">
               <legend>Identificação</legend>
               <label class="ifm-campo"><span>Nome do pop-up</span><input id="ifm-edit-popup-name" type="text" maxlength="70" required></label>
-              <label class="ifm-campo" style="margin-top:10px"><span>Andar</span><select id="ifm-edit-popup-floor"><option value="terreo">Térreo</option><option value="primeiro">1º andar</option></select></label>
+              <div class="ifm-grade" style="margin-top:10px">
+                <label class="ifm-campo"><span>Andar</span><select id="ifm-edit-popup-floor"><option value="terreo">Térreo</option><option value="primeiro">1º andar</option></select></label>
+                <label class="ifm-campo"><span>Formato da janela</span><select id="ifm-edit-popup-shape"><option value="quadrado">Quadrado</option><option value="horizontal">Retângulo horizontal</option><option value="vertical">Retângulo vertical</option><option value="personalizado">Dimensões personalizadas</option></select></label>
+              </div>
             </fieldset>
             <fieldset class="ifm-bloco">
               <legend>Posição e tamanho do botão invisível</legend>
@@ -1059,6 +1062,8 @@
     $('ifm-edit-popup-name').disabled = !!p.original;
     $('ifm-edit-popup-floor').value = p.andar || 'terreo';
     $('ifm-edit-popup-floor').disabled = !!p.original;
+    $('ifm-edit-popup-shape').value = p.formato || 'personalizado';
+    $('ifm-edit-popup-shape').disabled = !!p.original;
     $('ifm-edit-popup-x').value = p.x;
     $('ifm-edit-popup-y').value = p.y;
     $('ifm-edit-popup-trigger-width').value = p.botaoLargura;
@@ -1118,6 +1123,13 @@
     catch (e) { mostrarTelaPopupLista(); mensagemPopupEdicao('Alguns dados do mapa não puderam ser carregados: ' + e.message, true); }
   });
   $('ifm-edit-popup-cancel').addEventListener('click', mostrarTelaPopupLista);
+  $('ifm-edit-popup-shape').addEventListener('change', () => {
+    const presets = { quadrado:[320,320], horizontal:[440,250], vertical:[250,420] };
+    if (presets[$('ifm-edit-popup-shape').value]) {
+      $('ifm-edit-popup-width').value = presets[$('ifm-edit-popup-shape').value][0];
+      $('ifm-edit-popup-height').value = presets[$('ifm-edit-popup-shape').value][1];
+    }
+  });
   ['ifm-edit-popup-x','ifm-edit-popup-y','ifm-edit-popup-trigger-width','ifm-edit-popup-trigger-height'].forEach(id => $(id).addEventListener('input', atualizarPreviaEdicaoPopup));
   ['ifm-edit-popup-scale-x','ifm-edit-popup-scale-y'].forEach(id => $(id).addEventListener('input', atualizarPreviaConteudoPopup));
   $('ifm-edit-popup-anchor-grid').addEventListener('click', e => {
@@ -1144,7 +1156,7 @@
     } else {
       const all = lerElementosSalvos(), idx = all.popup.findIndex(p => p && p.id === popupEmEdicao.id);
       if (idx < 0) { mensagemPopupEdicao('O pop-up foi removido enquanto você o editava.', true); return; }
-      all.popup[idx] = { ...all.popup[idx], nome:$('ifm-edit-popup-name').value.trim(), andar:$('ifm-edit-popup-floor').value, x,y,botaoLargura,botaoAltura,largura,altura };
+      all.popup[idx] = { ...all.popup[idx], nome:$('ifm-edit-popup-name').value.trim(), andar:$('ifm-edit-popup-floor').value, formato:$('ifm-edit-popup-shape').value, x,y,botaoLargura,botaoAltura,largura,altura };
       localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(all));
       window.dispatchEvent(new CustomEvent('ifm:dynamic-popups-updated'));
     }
