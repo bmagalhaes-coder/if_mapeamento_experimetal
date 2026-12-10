@@ -679,10 +679,13 @@
     return a;
   }
 
+  const registroPopup = id => (lerElementosSalvos().popup || []).find(p => p && p.id === id && !p._deleted) || null;
   const popupsDisponiveis = () => {
+    // Releia o estado salvo a cada abertura do formulário: o editor pode ter
+    // sido carregado antes da criação/sincronização de um pop-up personalizado.
     const ks = new Set([...Object.keys(D.quadradinhosDosPopups || {}), ...Object.keys(D.botoesDosPopups || {}), ...Object.keys(D.proporcaoRecortes || {})]);
-    try { (JSON.parse(localStorage.getItem('ifm-admin-map-elements') || '{}').popup || []).forEach(p => { if (p && p.id && !p._deleted) ks.add(p.id); }); } catch (_) {}
-    return [...ks];
+    (lerElementosSalvos().popup || []).forEach(p => { if (p && p.id && !p._deleted) ks.add(p.id); });
+    return [...ks].filter(k => !registroPopup(k) || !registroPopup(k)._deleted);
   };
   function razaoDe(cat, popup) {
     if (CATS[cat].ratio) return CATS[cat].ratio;
@@ -716,7 +719,7 @@
     const c = CATS[cat];
     const o = c.botao ? { x: 50, y: 50, w: 10, h: 4, fs: 2 } : { x: 0, y: 0, w: 10, h: 10 };
     const andarPopup = (cat === 'popupPrimeiroSq' || cat === 'popupPrimeiroBtn') ? 'primeiro' : 'terreo';
-    o.popup = c.popup ? (popupsDisponiveis().find(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); return p ? p.andar === andarPopup : andarPopup === 'terreo'; }) || '') : '';
+    o.popup = c.popup ? (popupsDisponiveis().find(k => { return andarDoPopup(k) === andarPopup; }) || '') : '';
     return o;
   };
 
@@ -1443,7 +1446,7 @@
   // Filtros da lista (guardados enquanto o editor está aberto, para não zerarem ao voltar do formulário).
   let elFiltro = { local: '', popup: '', q: '' };
   // Onde o elemento fica: térreo (mapa geral), 1º andar ou um recorte/pop-up do térreo.
-  const andarDoPopup = id => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === id); return p ? p.andar : 'terreo'; };
+  const andarDoPopup = id => { const p = registroPopup(id); return p ? p.andar : 'terreo'; };
   const localDoElemento = it => it.popup ? { k: 'popup', rot: 'Pop-up · ' + popupRotulo(it.popup), andar: andarDoPopup(it.popup) }
     : it.andar === 'primeiro' ? { k: 'primeiro', rot: '1º andar', andar: 'primeiro' } : { k: 'terreo', rot: 'Térreo', andar: 'terreo' };
 
@@ -1542,7 +1545,7 @@
     $('ifm-admin-corpo').scrollTop = 0;   // senão o formulário abria rolado, herdando a posição da lista
     const dica = document.createElement('p'); dica.className = 'ifm-dica';
     dica.textContent = 'Os dados são guardados localmente. X e Y (canto superior esquerdo), comprimento' + (ehCorredor ? ' e espessura' : '') + ' são porcentagens do mapa.';
-    const opcoesPopup = popupsDisponiveis().map(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); const andarPopup = p ? p.andar : 'terreo'; return '<option value="' + esc(k) + '" data-andar="' + andarPopup + '">' + esc(popupRotulo(k)) + '</option>'; }).join('');
+    const opcoesPopup = popupsDisponiveis().map(k => { const andarPopup = andarDoPopup(k); return '<option value="' + esc(k) + '" data-andar="' + andarPopup + '">' + esc(popupRotulo(k)) + '</option>'; }).join('');
     const form = document.createElement('form'); form.noValidate = true;
     form.innerHTML =
       '<div class="ifm-geo-corpo"><div class="ifm-prev-caixa" id="ifm-element-prev"></div><div class="ifm-geo-campos">' +
@@ -1973,7 +1976,7 @@
       const s = document.createElement('span'); s.textContent = 'Pop-up';
       const sel = document.createElement('select');
       const andarPopup = (cat === 'popupPrimeiroSq' || cat === 'popupPrimeiroBtn') ? 'primeiro' : 'terreo';
-      const ks = popupsDisponiveis().filter(k => { const p = (lerElementosSalvos().popup || []).find(x => x && x.id === k); return p ? p.andar === andarPopup : andarPopup === 'terreo'; }); if (it.popup && !ks.includes(it.popup)) ks.push(it.popup);
+      const ks = popupsDisponiveis().filter(k => andarDoPopup(k) === andarPopup); if (it.popup && !ks.includes(it.popup)) ks.push(it.popup);
       ks.forEach(k => { const op = document.createElement('option'); op.value = k; op.textContent = popupRotulo(k); sel.appendChild(op); });
       sel.value = it.popup;
       sel.addEventListener('change', () => { it.popup = sel.value; redesenhar(); });
