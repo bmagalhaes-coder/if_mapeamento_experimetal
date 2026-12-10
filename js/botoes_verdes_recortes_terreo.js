@@ -488,6 +488,8 @@ function inicializarBotoesRecortesTerreo() {
         // A mudança de andar exige remover o gatilho do mapa atual e
         // recriá-lo no mapa de destino quando essa página estiver aberta.
         inicializarBotoesRecortesTerreo();
+        if (typeof ligarQuadradinhosPopupsTerreo === 'function') ligarQuadradinhosPopupsTerreo();
+        if (typeof ligarParedesPopupsTerreo === 'function') ligarParedesPopupsTerreo();
     };
     window.addEventListener('ifm:popup-triggers-updated', window.__ifmPopupTriggerUpdateListener);
 
