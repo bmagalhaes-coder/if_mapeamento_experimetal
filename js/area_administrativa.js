@@ -363,7 +363,7 @@
               </div>
             </fieldset>
             <div id="ifm-edit-popup-message" class="ifm-tela-aviso ifm-oculto" role="status"></div>
-            <div class="ifm-popup-acoes"><button type="submit" class="ifm-btn ifm-verde">Salvar alterações</button><button type="button" id="ifm-edit-popup-cancel" class="ifm-btn ifm-neutro">Voltar à lista</button></div>
+            <div class="ifm-popup-acoes"><button type="submit" class="ifm-btn ifm-verde">Salvar alterações</button><button type="button" id="ifm-edit-popup-delete" class="ifm-btn ifm-perigo">Deletar pop-up</button></div>
           </form>
         </section>
         <div id="ifm-admin-search" class="ifm-oculto">
@@ -887,6 +887,26 @@
           blocoDetalhes.appendChild(listaDetalhes);
           li.appendChild(blocoDetalhes);
         }
+        const recuperaveisPopups = item.recoverable_popups && typeof item.recoverable_popups === 'object' ? Object.keys(item.recoverable_popups) : [];
+        recuperaveisPopups.forEach(idPopup => {
+          const snapshot = item.recoverable_popups[idPopup] || {};
+          const nomePopup = snapshot.popup && snapshot.popup.nome ? snapshot.popup.nome : idPopup;
+          const acoes = document.createElement('div'); acoes.className = 'ifm-popup-acoes';
+          const recuperar = document.createElement('button'); recuperar.type = 'button'; recuperar.className = 'ifm-btn ifm-neutro ifm-mini'; recuperar.textContent = 'Recuperar pop-up';
+          recuperar.addEventListener('click', async () => {
+            if (!window.confirm('Recuperar o pop-up "' + nomePopup + '" com os quadradinhos, paredes, corredores e botões que estavam associados a ele?')) return;
+            recuperar.disabled = true; recuperar.textContent = 'Recuperando…';
+            try {
+              await window.IFM_restoreDeletedPopup(item.id, idPopup);
+              mensagemHistorico('Pop-up "' + nomePopup + '" e seus elementos internos recuperados. O mapa será atualizado.', false);
+              await carregarHistorico();
+            } catch (erro) {
+              recuperar.disabled = false; recuperar.textContent = 'Recuperar pop-up';
+              mensagemHistorico('Não foi possível recuperar o pop-up: ' + erro.message, true);
+            }
+          });
+          acoes.appendChild(recuperar); li.appendChild(acoes);
+        });
         const recuperaveis = item.recoverable_rooms && typeof item.recoverable_rooms === 'object' ? Object.keys(item.recoverable_rooms) : [];
         recuperaveis.forEach(chaveSala => {
           const acoes = document.createElement('div'); acoes.className = 'ifm-popup-acoes';
@@ -944,6 +964,7 @@
   const popupShape = $('ifm-new-popup-shape');
   const IFM_POPUP_SCALE_KEY = 'ifm-admin-popup-scales';
   const IFM_POPUP_TRIGGER_KEY = 'ifm-admin-popup-triggers';
+  const IFM_POPUP_DELETED_KEY = 'ifm-admin-popup-deleted';
   const limitarEscalaPopup = n => Math.min(3, Math.max(0.2, Number(n) || 1));
   const ANCORA_POPUP_VALIDAS = ['center center','left top','right top','left bottom','right bottom'];
   let popupEmEdicao = null;
@@ -1016,7 +1037,8 @@
     $('ifm-edit-popup-anchor-grid').querySelectorAll('button[data-anchor]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.anchor === value)));
   }
   function popupOriginals() {
-    const keys = Object.keys(D.quadradinhosDosPopups || {});
+    let excluidos = {}; try { excluidos = JSON.parse(localStorage.getItem(IFM_POPUP_DELETED_KEY) || '{}') || {}; } catch (_) {}
+    const keys = Object.keys(D.quadradinhosDosPopups || {}).filter(id => !excluidos[id]);
     const triggers = Array.isArray(D.botoesPopup) ? D.botoesPopup : [];
     return keys.map(id => {
       const base = triggers.find(p => p && p.imagem === id) || {};
@@ -1122,7 +1144,64 @@
     try { await prepararDadosMiniMapa(); mostrarTelaPopupLista(); }
     catch (e) { mostrarTelaPopupLista(); mensagemPopupEdicao('Alguns dados do mapa não puderam ser carregados: ' + e.message, true); }
   });
-  $('ifm-edit-popup-cancel').addEventListener('click', mostrarTelaPopupLista);
+  $('ifm-edit-popup-delete').addEventListener('click', async () => {
+    if (!popupEmEdicao || !['admin','editor'].includes(window.IFM_AUTH_ROLE)) {
+      mensagemPopupEdicao('Sua conta não tem permissão para deletar este pop-up.', true); return;
+    }
+    const p = popupEmEdicao, id = String(p.id || '');
+    const nome = p.nome || id;
+    const confirmacao = p.original
+      ? 'Deletar o pop-up "' + nome + '"? Ele deixará de aparecer no mapa. Os elementos originais do arquivo-base serão preservados para que a restauração seja possível.'
+      : 'Deletar o pop-up "' + nome + '"? Os quadradinhos, paredes, corredores e botões associados serão retirados dos dados ativos. Você poderá recuperar tudo pelo histórico nas próximas 100 atualizações.';
+    if (!window.confirm(confirmacao)) return;
+    const botao = $('ifm-edit-popup-delete');
+    botao.disabled = true; botao.textContent = 'Deletando…';
+    try {
+      const escalas = lerEscalasPopups();
+      const gatilhos = lerGatilhosPopups();
+      if (p.original) {
+        let excluidos = {};
+        try { excluidos = JSON.parse(localStorage.getItem(IFM_POPUP_DELETED_KEY) || '{}') || {}; } catch (_) {}
+        excluidos[id] = true;
+        localStorage.setItem(IFM_POPUP_DELETED_KEY, JSON.stringify(excluidos));
+      } else {
+        const elementos = lerElementosSalvos();
+        if (!(elementos.popup || []).some(item => item && item.id === id)) {
+          throw new Error('O pop-up já não existe nos dados atuais.');
+        }
+        elementos.popup = elementos.popup.filter(item => !item || item.id !== id);
+        ['parede','corredor'].forEach(tipo => {
+          elementos[tipo] = (elementos[tipo] || []).filter(item => !item || item.popup !== id);
+        });
+        localStorage.setItem(ELEMENTOS_CHAVE, JSON.stringify(elementos));
+
+        let salas = {};
+        try { salas = JSON.parse(localStorage.getItem('ifm-admin-room-overrides') || '{}') || {}; } catch (_) {}
+        Object.keys(salas).forEach(chave => {
+          const sala = salas[chave];
+          if (!sala || !sala.posicoes) return;
+          Object.keys(sala.posicoes).forEach(tipo => {
+            if (!Array.isArray(sala.posicoes[tipo])) return;
+            sala.posicoes[tipo] = sala.posicoes[tipo].filter(posicao => !posicao || posicao.popup !== id);
+          });
+        });
+        localStorage.setItem('ifm-admin-room-overrides', JSON.stringify(salas));
+        window.dispatchEvent(new CustomEvent('ifm:dynamic-popups-updated'));
+      }
+      delete escalas[id]; delete gatilhos[id];
+      localStorage.setItem(IFM_POPUP_SCALE_KEY, JSON.stringify(escalas));
+      localStorage.setItem(IFM_POPUP_TRIGGER_KEY, JSON.stringify(gatilhos));
+      if (p.original) window.dispatchEvent(new CustomEvent('ifm:popup-triggers-updated'));
+      await window.IFM_syncNow();
+      popupEmEdicao = null;
+      mensagemHistorico('Pop-up "' + nome + '" deletado. O registro de recuperação foi enviado ao histórico.', false);
+      mostrarTelaPopupLista();
+      window.alert('Pop-up deletado e sincronizado. Para recuperá-lo, use o botão "Recuperar pop-up" no histórico de atualizações.');
+    } catch (erro) {
+      mensagemPopupEdicao('Não foi possível concluir a exclusão/sincronização: ' + erro.message, true);
+      botao.disabled = false; botao.textContent = 'Deletar pop-up';
+    }
+  });
   $('ifm-edit-popup-shape').addEventListener('change', () => {
     const presets = { quadrado:[320,320], horizontal:[440,250], vertical:[250,420] };
     if (presets[$('ifm-edit-popup-shape').value]) {
@@ -1194,6 +1273,7 @@
       localStorage.removeItem('ifm-admin-map-elements');
       localStorage.removeItem('ifm-admin-popup-scales');
       localStorage.removeItem('ifm-admin-popup-triggers');
+      localStorage.removeItem('ifm-admin-popup-deleted');
       window.alert('Configurações-base do IFMA 2026 restauradas. O site será recarregado.');
       location.reload();
     } catch (e) {
