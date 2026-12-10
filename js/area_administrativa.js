@@ -108,7 +108,7 @@
   #ifm-admin-panel .ifm-chip-terreo[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}
   #ifm-admin-panel .ifm-chip-primeiro[aria-pressed=true]{background:#0b6bcb;border-color:#0b6bcb;color:#fff}
   #ifm-admin-panel .ifm-popup-content-preview{width:100%;min-height:180px;max-height:330px;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px dashed var(--linha);border-radius:10px;background:var(--superficie);padding:10px}
-  #ifm-admin-panel #ifm-popup-content-map-preview{display:flex;align-items:center;justify-content:center;flex:none;max-width:100%;max-height:300px;overflow:hidden;border:1px solid var(--linha);border-radius:4px;background:#fff}
+  #ifm-admin-panel #ifm-popup-content-map-preview{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex:none;max-width:100%;max-height:300px;overflow:hidden;border:1px solid var(--linha);border-radius:4px;background:#fff}
   #ifm-admin-panel #ifm-popup-content-map-preview .ifm-mm{flex:none;border:0;border-radius:0}
   #ifm-admin-panel .ifm-mm-conteudo{position:absolute;inset:0;transform-origin:center center}
   #ifm-admin-panel #ifm-new-popup-map-preview,#ifm-admin-panel #ifm-edit-popup-map-preview{width:100%;max-height:420px;overflow:auto;display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:10px;background:var(--superficie);border:1px solid var(--linha);border-radius:10px}
